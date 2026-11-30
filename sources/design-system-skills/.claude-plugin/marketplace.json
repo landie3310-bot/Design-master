@@ -1,0 +1,19 @@
+{
+  "name": "design-system-marketplace",
+  "owner": {
+    "name": "Dylan Tarre",
+    "email": "me@dylantarre.com"
+  },
+  "metadata": {
+    "description": "Token generators, component patterns, accessibility guidance, and framework integrations",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "design-system-skills",
+      "description": "Design system toolkit: tokens, components, accessibility, and framework integrations",
+      "version": "1.0.0",
+      "source": "./"
+    }
+  ]
+}

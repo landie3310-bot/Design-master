@@ -1,0 +1,11 @@
+node_modules/
+playwright-report/
+test-results/
+artifacts/
+marketing/assets/demo/
+.DS_Store
+.env
+.env.*
+evolution/inbox/*.json
+evolution/reports/*.md
+evolution/proposals/*.md

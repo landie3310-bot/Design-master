@@ -1,0 +1,49 @@
+{
+  "browser": "Chromium via Playwright 1.62",
+  "method": "Local static server, real asset loading, reduced-motion deterministic baselines, task-state checks, screenshot inspection, and axe serious/critical audit",
+  "viewports": [
+    { "viewport": "320x568", "horizontal_overflow": false, "console_errors": [], "visual_baseline": "PASS" },
+    { "viewport": "375x812", "horizontal_overflow": false, "console_errors": [], "visual_baseline": "PASS" },
+    { "viewport": "390x844", "horizontal_overflow": false, "console_errors": [], "visual_baseline": "PASS" },
+    { "viewport": "768x1024", "horizontal_overflow": false, "console_errors": [], "visual_baseline": "PASS" },
+    { "viewport": "1440x900", "horizontal_overflow": false, "console_errors": [], "visual_baseline": "PASS" },
+    { "viewport": "1920x1080", "horizontal_overflow": false, "console_errors": [], "visual_baseline": "PASS" }
+  ],
+  "critical_paths_each_viewport": {
+    "dead_hash_links": 0,
+    "critical_content_visible_reduced_motion": true,
+    "critical_pointer_targets_44px": true,
+    "production_family_pressed_state_updated": true,
+    "production_family_evidence_updated": true,
+    "rfq_brief_generated_locally": true,
+    "rfq_output_focus_received": true
+  },
+  "contrast_checks": {
+    "carbon_on_signal": 5.10,
+    "signal_ink_on_paper": 4.53,
+    "steel_on_paper": 5.96,
+    "steel_on_paper_deep": 5.08,
+    "inspection_green_on_carbon": 11.27,
+    "footer_utility_on_carbon": 8.81
+  },
+  "automated_accessibility": {
+    "tool": "axe-core via Playwright",
+    "viewports": ["320x568", "1440x900"],
+    "serious_or_critical_violations": 0
+  },
+  "lab_performance": [
+    { "viewport": "390x844", "lcp_ms": 208, "cls": 0, "task_response_proxy_ms": 1, "resource_transfer_kb": 265 },
+    { "viewport": "1440x900", "lcp_ms": 180, "cls": 0, "task_response_proxy_ms": 9, "resource_transfer_kb": 265 }
+  ],
+  "field_core_web_vitals": "not measured; requires representative deployment and field population",
+  "performance_note": "The response proxy measures production-family click to next animation frame and must not be represented as field INP.",
+  "defects_found_and_fixed": [
+    "Tablet and phone layouts originally removed the primary section navigation; a compact persistent navigation row now preserves direct access.",
+    "Fictional AS9100D wording was revised from an implied workflow claim to clearly qualified alignment language.",
+    "Phone-width horizontal overflow caused by an unbreakable oversized process heading.",
+    "Low-contrast steel utility text was darkened, with explicit overrides on orange and carbon surfaces.",
+    "The mobile process heading was recomposed to preserve whole words rather than clipping or arbitrary word breaks."
+    ,"One orange token was incorrectly reused as both light-surface text and dark-text background; separate signal and signal-ink roles now pass contrast."
+    ,"The quality ledger used non-definition span children inside a dl group; statuses are now semantic dd elements."
+  ]
+}

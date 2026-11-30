@@ -2,127 +2,204 @@
 
 # 🎨 Design Master — Full
 
-**Единая библиотека дизайн-скилов для ИИ-агентов: 13 лучших открытых коллекций,
-≈270 уникальных скилов и один оркестратор, который ведёт агента от брифа до ревью.**
+**Единая библиотека дизайн-скилов для ИИ-агентов: 30 открытых коллекций,
+≈350 уникальных скилов и один оркестратор, который ведёт агента от брифа до ревью.**
 
-[![Skills](https://img.shields.io/badge/skills-~270%2F440-8A2BE2)](INDEX.md)
-[![Sources](https://img.shields.io/badge/collections-13-blue)](#состав-библиотеки)
-[![Size](https://img.shields.io/badge/size-~220%20MB-lightgrey)](#состав-библиотеки)
-[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-yellow)](#лицензии)
-[![Platforms](https://img.shields.io/badge/agents-Claude%20Code%20·%20Codex%20·%20Cursor%20·%20Windsurf%20·%20Copilot%20·%20Gemini%20·%20DSH-green)](#установка)
+[![Version](https://img.shields.io/badge/version-v2.0.0-8A2BE2)](SKILL.md)
+[![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
+[![Skills](https://img.shields.io/badge/skills-~350%20%2F%20548%20SKILL.md-8A2BE2)](INDEX.md)
+[![Sources](https://img.shields.io/badge/collections-30-blue)](#состав-библиотеки)
+[![Size](https://img.shields.io/badge/size-~286%20MB-lightgrey)](#состав-библиотеки)
+[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0%20%2F%20CC--BY--4.0-yellow)](#лицензии)
+[![Agents](https://img.shields.io/badge/agents-Claude%20Code%20·%20Codex%20·%20Cursor%20·%20Windsurf%20·%20Copilot%20·%20Gemini%20·%20DSH-green)](#установка)
 
-*English TL;DR: a curated library of the best open-source design skill collections
-(Anthropic, Google, Emil Kowalski, taste-skill, impeccable, oil-ui, and more), kept
-verbatim (~220 MB), plus one orchestrator `SKILL.md` that routes any web/UI design task
-through them stage by stage — brief → art direction → design system → build → polish →
-review — with conflict-resolution rules and ready-made skill bundles per task.*
+*English TL;DR: a curated library of open-source design skill collections (Anthropic,
+Google, Emil Kowalski, LottieFiles, taste-skill, impeccable, oil-ui, Apple HIG /
+Material 3 packs, data-viz packs and more), kept verbatim (~286 MB), plus one
+orchestrator `SKILL.md` that routes any web/UI design task through them stage by stage
+— brief → art direction → design system → build → polish → review — with
+conflict-resolution rules and ready-made skill bundles per task. Pin table:
+`SOURCES.lock.md`.*
 
 </div>
 
 ---
 
+## Быстрый старт
+
+Установка одной командой (skills-CLI):
+
+```bash
+npx skills add landie3310-bot/Design-master
+```
+
+Или скопируйте папку репозитория в каталог скилов агента —
+[таблица путей](#установка) для Claude Code / Codex / Cursor / DSH и других.
+
+**Промпт, с которого всё начинается** (скопируйте и подставьте свой продукт):
+
+```text
+Прочитай SKILL.md.
+Задача: собери лендинг для [продукт]. Бриф: [2–5 строк].
+Иди по стадиям 1→7: Понять → Арт-дирекшн → Токены/DESIGN.md → Копирайт → Сборка → Моушн → Ревью.
+Не читай библиотеку подряд — только маршруты из §5 и то, на что они ссылаются.
+Перед сдачей прогони anti-slop (§3.4) и ревью-гейт (Stage 7). Отчёт — по §7.
+```
+
+Оркестратор сам выберет, какие из 30 коллекций открыть (обычно 1–3 скила на задачу).
+
+**Lite-режим** — если контекст агента ограничен, добавьте в промпт «работай в Lite
+mode»: оркестратор + ровно пять коллекций — `frontend-design` (Anthropic),
+`taste-skill`, `emil-skills`, `better-interface` (jakub), `baseline-ui` (ibelick).
+Все маршруты деградируют до этой связки, отчёт это помечает.
+
+## Что нового в v2.0.0
+
+- **17 новых коллекций** (13 → 30): моушн (`motion-design-skill` от LottieFiles,
+  `design-motion-principles`), де-слоп (`unslop`, ★23k), дэшборды и **data-viz**
+  (`dashboard-design-skill`, `dataviz-design-skill`, `data-visualization-skill` —
+  Бертен/Тафти, `karthik-dataviz` — 17 скилов), **дизайн-токены и мульти-темы**
+  (`design-tokens-skill` — DTCG, `design-system-skills` — 29 скилов),
+  **нативные платформы** (`platform-design-skills` — iOS/macOS/watchOS/**Android/M3**/Web,
+  `material-design-3`, `hig-agent-skills` — Apple HIG), **UX-райтинг**
+  (`ux-writing-skill`), DESIGN.md (`claude-skill-design-md`), веб-ОС
+  (`world-class-web-design-os` — 17 скилов, `global-design-skill`,
+  `juliano-designer-skills`).
+- **Оркестратор v2**: блок MUST FOLLOW, стоп-условия (узкая задача → узкий маршрут,
+  ревью → сразу Stage 7, моушн → Stage 6), Lite-режим, 6 новых маршрутов (R6–R12:
+  Figma→code, Data Viz, iOS, Android, токены/темы, Content Design), усиленный
+  Content Design как отдельный этап (Stage 4), карта источников истины по data-viz,
+  токенам и платформам.
+- **`SOURCES.lock.md`** — все 30 источников запинены на конкретные коммиты +
+  процедура обновления без поломки conflict map, + скрипт проверки
+  `scripts/verify-references`.
+- **INDEX.md** — карта «маршрут → primary-скилы» и секции всех новых источников.
+
 ## Зачем это нужно
 
 ИИ-агенты одинаково рисуют «AI-мусор»: Inter везде, фиолетовые градиенты, карточки в
-карточках. Лучшие практики дизайна уже написаны — но они разбросаны по десяткам
-репозиториев с разной структурой, подходами и конфликтующими правилами, и агент физически
-не может прочитать сотни мегабайт инструкций.
+карточках, радужные графики. Лучшие практики дизайна уже написаны — но они разбросаны
+по десяткам репозиториев с разной структурой и конфликтующими правилами.
 
 **Design Master — Full** решает это тремя слоями:
 
-1. **Оригинальная библиотека** — 13 коллекций скилов, скопированных байт-в-байт, как есть:
-   все SKILL.md, references, скрипты, ассеты, примеры и данные. Ничего не сокращено и не
-   переписано.
-2. **Оркестратор [`SKILL.md`](SKILL.md)** — единственная точка входа: объясняет агенту,
-   как использовать библиотеку поэтапно, какой скил для какой задачи, в каком порядке
-   читать, кто источник истины по значениям и как разрешать конфликты между школами.
-3. **Опись [`INDEX.md`](INDEX.md)** — подробный разбор каждой коллекции + полный
-   инвентарь всех скилов с описаниями из их frontmatter.
+1. **Оригинальная библиотека** — 30 коллекций, скопированных как есть: SKILL.md,
+   references, скрипты, ассеты, базы данных. Ничего не сокращено и не переписано.
+2. **Оркестратор [`SKILL.md`](SKILL.md)** — единственная точка входа: MUST FOLLOW,
+   стоп-условия, этапы, маршруты «задача → связка скилов», кто источник истины по
+   значениям, Lite-режим.
+3. **Опись [`INDEX.md`](INDEX.md)** — карта «маршрут → primary-скилы» + инвентарь всех
+   скилов с описаниями из их frontmatter. Версии — в [`SOURCES.lock.md`](SOURCES.lock.md).
 
 ## Как это работает
 
-Оркестратор превращает любую дизайн-задачу в маршрут по библиотеке:
-
 ```mermaid
 flowchart LR
-    A[Задача] --> B{Триаж}
-    B -->|лендинг/сайт| C[Этапы 1-7]
-    B -->|дэшборд/SaaS| C
-    B -->|ревью/аудит| G[Ревью-движок]
-    B -->|диаграмма| D[diagram-design]
-    B -->|Figma → код| E[build-design]
-    B -->|направления| F[oil-ui + variant]
-    C --> C1[1. Понять]
-    C1 --> C2[2. Арт-дирекшн]
-    C2 --> C3[3. Система: токены + DESIGN.md]
-    C3 --> C4[4. Копирайт]
-    C4 --> C5[5. Сборка]
-    C5 --> C6[6. Полировка: моушн, состояния]
-    C6 --> G
-    G --> H[Отчёт + анти-слоп контроль]
+    A[Задача] --> S{Стоп-условия}
+    S -->|мелкий твик| T[Один topic-скил]
+    S -->|только ревью| G[Stage 7 сразу]
+    S -->|только моушн| M[Stage 6 + R14]
+    S -->|полная задача| B{Триаж маршрута}
+    B -->|лендинг/сайт| C[R1: этапы 1-7]
+    B -->|дэшборд/SaaS| D[R2 + R8 data-viz]
+    B -->|charts/data| DV[R8: Bertin → selector → color → eval]
+    B -->|iOS| IOS[R9: HIG-пак]
+    B -->|Android| AND[R10: M3-пак]
+    B -->|токены/темы| TK[R11: DTCG + scales + dark-mode]
+    B -->|копирайт| CD[R12: ux-writing]
+    B -->|Figma| FG[R6: build-design]
+    B -->|выглядит как AI| US[R4: unslop + design-deslop]
+    C --> P[Полировка] --> G2[Ревью-гейт + anti-slop]
+    G2 --> R[Отчёт §7]
 ```
 
 Ключевые правила оркестратора:
 
-- **Прогрессивное чтение** — агент открывает только 1–3 первичных скила и references,
-  на которые они сами ссылаются; никогда не читает библиотеку подряд.
+- **MUST FOLLOW** — читать только маршрутизированное; значения брать из канона §3;
+  бриф и `DESIGN.md` проекта выше любого скила; без anti-slop-контроля и ревью-гейта
+  сдавать нельзя; платформенные пакеты не смешивать.
+- **Стоп-условия** — мелкий твик не запускает цикл; «только ревью» → сразу Stage 7;
+  «только моушн» → Stage 6; контекст-бюджет → Lite.
 - **Карта источников истины** — при конфликтах школ значения берутся из канона:
   моушн → `emil-skills`, WCAG-номера → `better-accessibility`, диаграммы →
-  `diagram-design`, арт-дирекшн → `oil-ui` + `frontend-design`, каталоги стилей/палитр →
-  `ui-ux-pro-max`, DESIGN.md → `create-design-md`.
-- **Приоритеты**: бриф пользователя и `DESIGN.md` проекта → первичный скил режима →
-  карта значений → обязательный анти-слоп контроль перед сдачей.
-- **14 готовых сценариев-связок** — от «собери лендинг» до «3 разных направления,
-  а не 3 оттенка одного»: для каждого — список скилов в порядке чтения.
+  `diagram-design`, арт-дирекшн → `oil-ui` + `frontend-design`, каталоги →
+  `ui-ux-pro-max`, DESIGN.md → `create-design-md`, **графики → Бертен/Тафти +
+  `dataviz-selector`/`dataviz-color`, токены → DTCG + `design-system-skills`,
+  iOS → HIG-пак, Android → `material-design-3` + M3-правила, микрокопирайт →
+  `ux-writing-skill`**.
+- **25 готовых маршрутов-связок** (R1–R18) — от «собери лендинг» до «Android-приложение
+  по Material 3».
 
 ## Состав библиотеки
 
-**Итого: 13 коллекций · 440 SKILL.md (≈270 уникальных скилов) · 10 893 файла · ~220 МБ**
-(снапшот ветки `main` каждого репозитория на 30.11.2026; зеркальные сборки под разные
-инструменты в счёт уникальных не входят).
+**Итого: 30 коллекций · 548 SKILL.md (≈350 уникальных скилов) · ~12 400 файлов · ~286 МБ**
+(снапшоты `main` на 30.11.2026, коммиты запинены в [`SOURCES.lock.md`](SOURCES.lock.md);
+зеркальные сборки под разные инструменты в счёт уникальных не входят).
 
-| # | Коллекция | Автор | Лицензия | Скилов | Объём | Ключевое содержание |
-|---|---|---|---|---:|---:|---|
-| 1 | [anthropics/skills](https://github.com/anthropics/skills) | Anthropic | Apache-2.0 | 20 | 11,5 МБ | `frontend-design` — первоисточник анти-дефолтной школы; `canvas-design` (со шрифтами), `brand-guidelines`, `theme-factory`, `web-artifacts-builder` |
-| 2 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | NextLevelBuilder | MIT | 7 | 22,2 МБ | BM25-поиск по базам: 80 UI-стилей, 194 палитры, 74 пары шрифтов, 34 паттерна лендингов, 141 UX-правило, 194 индустриальных reasoning-правила, генератор дизайн-систем |
-| 3 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Leonxlnx | MIT | 1 | 35,6 МБ | `design-taste-frontend` v2.5: сборка сайтов уровня figma.com/x.ai — kinds, deal палитр, скрипты проверки в headless Chrome и финиш-гейт |
-| 4 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Paul Bakaus | Apache-2.0 | 1 (47 плейбуков) | 92 МБ | v4.12: 24 команды (shape/critique/audit/polish/harden/animate/…), детектор AI-мусора (62 правила), PRODUCT.md/DESIGN.md, live-режим |
-| 5 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | Cathryn Lavery | MIT | 1 | 32,1 МБ | Диаграммы без слопа: 52 типа, бюджеты, 6 правил коннекторов, импорт draw.io/Mermaid/Excalidraw, экспорт SVG/PNG/PDF, 115+ примеров |
-| 6 | [emilkowalski/skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT | 20 | 1,0 МБ | Канон моушна: `emil-design-eng` (точные значения), `animate`, `review-animations` (10 стандартов), `choreograph`, `apple-design` (физика), глоссарий |
-| 7 | [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) | Google Labs | Apache-2.0 | 16 | 0,5 МБ | Скилы для Stitch MCP: generate-design, design-md, enhance-prompt, taste-design, shadcn-ui, stitch-loop |
-| 8 | [Dammyjay93/interface-design](https://github.com/Dammyjay93/interface-design) | Dammyjay93 | MIT | 1+2 | 0,1 МБ | Craft для дэшбордов/SaaS: intent-first, иерархия через вес/пространство, команды `/design-review` и `/design-deslop` |
-| 9 | [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | Jakub Krehel | MIT | 16 | 0,3 МБ | `better-colors/typography/layout/motion/accessibility/ui/writing` — точные значения везде + ревью-движок `better-interface` (13 блок-триггеров) |
-| 10 | [ibelick/ui-skills](https://github.com/ibelick/ui-skills) | ibelick | MIT | 12 | 3,3 МБ | `baseline-ui` (анти-слоп базлайн), `create-design-md` (протокол DESIGN.md), `improve-ui` (evidence-гейт), 18 реальных DESIGN.md (Vercel, Clerk, Atlassian…) |
-| 11 | [Owl-Listener/designer-skills](https://github.com/Owl-Listener/designer-skills) | MC Dean | MIT | 111 | 0,8 МБ | 9 плагинов по циклу дизайна: ui-design, interaction-design (формы, состояния, Gestalt), design-systems, visual-critique (7 критик), research/ops |
-| 12 | [wondelai/skills](https://github.com/wondelai/skills) | Wondel.ai | MIT** | 66 | 17,0 МБ | Скилы из бестселлеров: `top-design` (Awwwards-уровень + скоринг), `web-typography`, `refactoring-ui`, `ux-heuristics`, `microinteractions`, `design-everyday-things` |
-| 13 | [oil-oil/oil-ui](https://github.com/oil-oil/oil-ui) | oil-oil | MIT | 2 | 3,5 МБ | Арт-дирекшн: teardown бенчмарков, tone-диалы, перевод мутных слов, direction-карта, difference check; feel-таблица пружин; ревью субагентом (контент ZH/EN) |
+### Ядро (v1)
 
-**Не включены в эту публичную поставку** (нет open-source лицензии — используйте их
-отдельно из оригиналов, локально):
+| # | Коллекция | Автор | Лицензия | Скилов | Ключевое содержание |
+|---|---|---|---|---:|---|
+| 1 | [anthropics/skills](https://github.com/anthropics/skills) | Anthropic | Apache-2.0 | 20 | `frontend-design` — первоисточник анти-дефолтной школы; `canvas-design`, `brand-guidelines`, `theme-factory` |
+| 2 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | NextLevelBuilder | MIT | 7 | BM25-поиск: 80 стилей, 194 палитры, 74 пары шрифтов, 34 паттерна, генератор дизайн-систем |
+| 3 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Leonxlnx | MIT | 1 | `design-taste-frontend` v2.5: сборка сайтов уровня figma.com/x.ai, финиш-гейт в headless Chrome |
+| 4 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Paul Bakaus | Apache-2.0 | 1 (47 плейбуков) | 24 команды, детектор AI-мусора (62 правила), PRODUCT.md/DESIGN.md |
+| 5 | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | Cathryn Lavery | MIT | 1 | Диаграммы без слопа: 52 типа, бюджеты, 6 правил коннекторов |
+| 6 | [emilkowalski/skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT | 20 | Канон моушна: точные значения, стандарты ревью, физика Apple |
+| 7 | [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) | Google Labs | Apache-2.0 | 16 | Скилы для Stitch MCP: generate-design, design-md, shadcn-ui |
+| 8 | [Dammyjay93/interface-design](https://github.com/Dammyjay93/interface-design) | Dammyjay93 | MIT | 1+2 | Craft для дэшбордов/SaaS: intent-first, `/design-review`, `/design-deslop` |
+| 9 | [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | Jakub Krehel | MIT | 16 | `better-colors/typography/layout/motion/accessibility/ui/writing` + ревью-движок `better-interface` |
+| 10 | [ibelick/ui-skills](https://github.com/ibelick/ui-skills) | ibelick | MIT | 12 | `baseline-ui`, `create-design-md`, `improve-ui`, 18 реальных DESIGN.md |
+| 11 | [Owl-Listener/designer-skills](https://github.com/Owl-Listener/designer-skills) | MC Dean | MIT | 111 | 9 плагинов: ui-design, interaction-design, design-systems, visual-critique |
+| 12 | [wondelai/skills](https://github.com/wondelai/skills) | Wondel.ai | MIT** | 66 | Скилы из бестселлеров: `top-design`, `web-typography`, `refactoring-ui`, `ux-heuristics` |
+| 13 | [oil-oil/oil-ui](https://github.com/oil-oil/oil-ui) | oil-oil | MIT | 2 | Арт-дирекшн: teardown бенчмарков, tone-диалы, feel-таблица пружин (ZH/EN) |
 
-- [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide) — официальный
-  workflow Figma Dev Mode MCP (design-to-code). Регулируется Figma Developer Terms.
-- [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) —
-  Web Interface Guidelines, react-best-practices. Правила WIG доступны в MIT-апстриме
-  [web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines).
+### Добавления (v2)
 
-Оркестратор полностью работает и без них: для Figma-задач используется
-`jakub-skills/skills/build-design`, для ревью — связка `better-interface` +
-`visual-critique` + `ux-heuristics`.
+| # | Коллекция | Автор | Лицензия | Скилов | Ключевое содержание |
+|---|---|---|---|---:|---|
+| 14 | [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) | LottieFiles | MIT | 1 | Моушн-принципы: тайминг, easing, хореография, Disney-принципы |
+| 15 | [kylezantos/design-motion-principles](https://github.com/kylezantos/design-motion-principles) | Kyle Zantos | MIT | 1 | Моушн-кукбук + анти-чеклист, два режима (build/review) |
+| 16 | [heydamir/unslop](https://github.com/heydamir/unslop) | heydamir | CC-BY-4.0 | 1 | «Вайбкод» → осмысленный дизайн: направление из продукта, до/после |
+| 17 | [abdiraimov-otabek/dashboard-design-skill](https://github.com/abdiraimov-otabek/dashboard-design-skill) | Otabek Abdiraimov | MIT | 1 | Честный дэшборд: KPI-плитки, графики, date-pickers, web + SwiftUI |
+| 18 | [Dheemant19/dataviz-design-skill](https://github.com/Dheemant19/dataviz-design-skill) | Dheemant | MIT | 1 | Правила выбора и ревью графиков |
+| 19 | [vikast908/data-visualization-skill](https://github.com/vikast908/data-visualization-skill) | Vikas | MIT | 1 | Бертен «Semiology of Graphics» + Тафт: честность, плотность |
+| 20 | [skthewimp/karthik-data-visualization-skill](https://github.com/skthewimp/karthik-data-visualization-skill) | Karthik | MIT | 17×2 | Полный data-viz конвейер: selector, color, annotations, precision, eval, fix |
+| 21 | [ilikescience/design-tokens-skill](https://github.com/ilikescience/design-tokens-skill) | ilikescience | MIT | 1 | Дизайн-токены по спецификации DTCG: формат, валидация, трансформации |
+| 22 | [moesuito/claude-skill-design-md](https://github.com/moesuito/claude-skill-design-md) | moesuito | Apache-2.0 | 1 | Визуальная айдентика → DESIGN.md + design-showcase.html |
+| 23 | [dylantarre/design-system-skills](https://github.com/dylantarre/design-system-skills) | Dylan Tarre | MIT | 29 | Токен-масштабы (OKLCH, spacing, type, motion, z-index), dark-mode, React/Vue/Angular/Svelte, figma/style-dictionary |
+| 24 | [staurus86/global-design-skill](https://github.com/staurus86/global-design-skill) | staurus86 | MIT | 1 | Design OS: blueprints, токены, валидаторы, паттерны † |
+| 25 | [justinwetch/HIGAgentSkills](https://github.com/justinwetch/HIGAgentSkills) | Justin Wetch | MIT | 1 | Apple HIG как справочник для агентов |
+| 26 | [ehmo/platform-design-skills](https://github.com/ehmo/platform-design-skills) | ehmo | MIT | 8 | 300+ правил: iOS, iPadOS, macOS, watchOS, tvOS, visionOS, Android (M3), Web/WCAG 2.2 |
+| 27 | [skydashnet/material-design-3-ui-skill](https://github.com/skydashnet/material-design-3-ui-skill) | skydashnet | MIT | 1 | Material 3 / Material You / M3 Expressive: дизайн + ревью |
+| 28 | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill) | content-designer | MIT | 1 | Системный UX-райтинг: кнопки, ошибки, empty states, онбординг |
+| 29 | [Lrinvl1203/world-class-web-design-os](https://github.com/Lrinvl1203/world-class-web-design-os) | Lrinvl1203 | MIT | 17 | Веб-ОС: art-direction, design-system, frontend-implementation, motion-engine, visual-qa, creative-web (3D/WebGL) |
+| 30 | [julianoczkowski/designer-skills](https://github.com/julianoczkowski/designer-skills) | julianoczkowski | Apache-2.0 | 8 | Воркфлоу: grill-me, design-brief, brief-to-tasks, information-architecture, design-review |
 
-\** Скилы Wondel — парафраз книг (On Web Typography, Refactoring UI, Don't Make Me
-Think и др.); книги и авторы указаны внутри каждого скила.
+\** Wondelai — парафраз книг с указанием авторов. † `global-design-skill` идёт без
+демо-галерей `examples/` и `redesigns/` апстрима (~188 МБ PNG) — сам скилл полон.
 
-> 📋 **Полная опись** всех скилов — путями и описаниями — в [`INDEX.md`](INDEX.md).
+> **Не включены** (нет open-source лицензии): [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide),
+> [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills),
+> [markj81/ux-writing](https://github.com/markj81/ux-writing) — используйте напрямую из
+> оригиналов локально; маршруты работают и без первых двух.
+
+📋 Полная опись всех скилов — путями и описаниями — в [`INDEX.md`](INDEX.md);
+карта «маршрут → primary-скилы» — в его начале.
 
 ## Установка
 
-### Вариант 1 — целиком как один скил
+### Вариант 1 — одной командой
 
-Скопируйте папку `design-master-full` в каталог скилов агента. Агент прочитает
-`SKILL.md`-оркестратор и дальше будет маршрутизировать сам.
+```bash
+npx skills add landie3310-bot/Design-master
+```
 
-| Агент | Куда копировать (проект) | Куда копировать (глобально) |
+### Вариант 2 — целиком как один скил
+
+Скопируйте папку репозитория в каталог скилов агента:
+
+| Агент | Проект | Глобально |
 |---|---|---|
 | Claude Code | `.claude/skills/design-master-full/` | `~/.claude/skills/design-master-full/` |
 | Codex / Antigravity / универсально | `.agents/skills/design-master-full/` | `~/.agents/skills/design-master-full/` |
@@ -132,134 +209,179 @@ Think и др.); книги и авторы указаны внутри кажд
 | Gemini CLI | `.gemini/skills/design-master-full/` | `~/.gemini/config/skills/…` |
 | DeepSeek Harness | `.dsh/skills/design-master-full/` | `~/.dsh/skills/design-master-full/` |
 
-### Вариант 2 — точечно
+### Вариант 3 — точечно
 
-Библиотека велика (~220 МБ), а для задачи обычно нужны 1–3 скила. Найдите нужный по
-[`INDEX.md`](INDEX.md) и скопируйте только его папку (путь указан в описи). Например:
+Библиотека велика, а для задачи нужны 1–3 скила. Найдите нужный по
+[`INDEX.md`](INDEX.md) и скопируйте только его папку:
 
 ```bash
 cp -r sources/jakub-skills/skills/better-interface  .claude/skills/better-interface
 cp -r sources/taste-skill/skills/taste-skill       .claude/skills/design-taste-frontend
 ```
 
-### Вариант 3 — гибрид
+### Вариант 4 — гибрид
 
-Держите библиотеку локально как справочник и указывайте агенту путь в промпте:
+Держите библиотеку локально и указывайте путь в промпте:
 
 ```text
-Прочитай design-master-full/SKILL.md и собери лендинг для кофейни.
-При сборке сверяйся с sources/taste-skill и sources/oil-ui.
+Прочитай design-master-full/SKILL.md и собери дэшборд аналитики для [продукт].
+Маршрут R2 + R8. Перед сдачей anti-slop + dataviz-eval.
 ```
 
-### Штатные установщики авторов
+## Использование: промпт → маршрут
 
-Коллекции сохранены как есть, поэтому работают и родные установщики (они ставят хуки и
-субагентов там, где это поддерживается): `npx impeccable install`, `npx skills add emilkowalski/skills`,
-`npx skills add jakubkrehel/skills`, `npm i -g ui-ux-pro-max-cli && uipro init --ai claude` и т.п.
-Команды для каждой коллекции собраны в [`INDEX.md`](INDEX.md).
+| Промпт | Маршрут | Что подключит оркестратор |
+|---|---|---|
+| «Собери лендинг для кофейни по этому брифу» | R1 | Этапы 1–7: oil-ui + frontend-design → deal палитр (taste-skill, каталог) → копирайт (Stage 4) → сборка → ревью-гейт |
+| «Собери SaaS-дашборд аналитики» | R2 + R8 | interface-design + dashboard-design-skill; каждый график — data-viz маршрут; формы/состояния из interaction-design |
+| «Нарисуй графики для этого датасета» | R8 | data-visualization (Бертен/Тафт) → dataviz-selector → dataviz-color → annotations → dataviz-eval |
+| «Сделай приложение для iOS» | R9 | platform-design-skills/ios + hig-agent-skills + apple-design (физика) |
+| «Сделай приложение под Android по Material» | R10 | platform-design-skills/android + material-design-3 (никакого HIG) |
+| «Настрой токены + тёмную тему» | R11 | design-tokens-skill (DTCG) + design-system-skills (scales, dark-mode) + style-dictionary |
+| «Перепиши тексты интерфейса» | R12 | ux-writing-skill + better-writing; empty/error states — обязательный подэтап |
+| «Этот интерфейс выглядит как AI-мусор» | R4 | unslop + design-deslop + baseline-ui + ban-лист oil-ui + ai-smell-detector |
+| «Покритикуй чекаут, без правок» | R3 | better-interface → visual-critique → impeccable audit → severity 0–4 |
+| «Перенеси дизайн из Figma» | R6 | build-design (без MCP) + figma token-sync; отчёт о fidelity |
+| «Дай 3 разных направления» | R7 | oil-ui direction workflow + variant + difference check |
+| «Добавь анимации» | R14 | emil-design-eng → animate → choreograph → review-animations; Lottie — motion-design-skill |
+| «Архитектурная диаграмма системы» | R5 | diagram-design: бюджеты, 6 правил коннекторов |
 
-## Использование
+## Кейсы: до / после
 
-Скил срабатывает на любую дизайн-задачу. Примеры промптов:
+Разборы-сценарии типовых задач: что приносит «до» (типовые AI-паттерны) и что меняет
+маршрут оркестратора. Иллюстрации — реальные файлы из состава библиотеки.
 
-| Промпт | Что сделает оркестратор |
-|---|---|
-| «Собери лендинг для кофейни по этому брифу» | Этапы 1–7: направление (oil-ui + frontend-design) → deal палитры (taste-skill, каталог) → копирайт → сборка → проверка в браузере → ревью-гейт |
-| «Этот дэшборд выглядит как AI-мусор, почини» | design-deslop + baseline-ui + калибровка frontend-design + ban-лист oil-ui, затем ревью-гейт |
-| «Покритикуй мой чекаут, только без правок» | Ревью-движок better-interface: линзы → visual-critique → impeccable critique → severity 0–4 |
-| «Нарисуй архитектурную диаграмму нашей системы» | diagram-design: бюджеты, 6 правил коннекторов, render-and-look |
-| «Перенеси дизайн из этой Figma-ссылки» | build-design: работа по ссылке на файл/скриншоту с токенами проекта, отчёт о fidelity |
-| «Дай 3 разных направления, не 3 оттенка одного» | oil-ui direction-workflow + jakub variant + difference check (≤1 общий аспект из 4) |
-| «Добавь анимации» | Канон emil-design-eng: таблица частоты → точные кривые/длительности → хореография → стандарты ревью |
+### Кейс 1 — Лендинг: «вайбкод» → осмысленный дизайн
+
+**До** (типовые признаки): дефолтный Inter + фиолетовый градиент, hero-степлер из
+стоковых фото, карточки в карточках, копирайт «Мы — команда профессионалов…».
+**Маршрут**: R1 (этапы 1–7) + R4, если уже сгенерировано. **Что меняют скилы**:
+`oil-ui` разбирает бенчмарки на 6–10 элементов и ставит tone-диалы → `taste-skill`
+определяет kind (product/service) и «спорит» палитру и типографику → `frontend-design`
+проводит two-pass самопроверку против дефолтов → `unslop` возвращает характер: направление
+из самого продукта, цвет и иконки вместо стоков. Финал — ревью-гейт Stage 7.
+Иллюстрация из состава (`sources/unslop/skills/unslop/references/refs/`):
+![unslop hero after](sources/unslop/skills/unslop/references/refs/unslop-hero-after.webp)
+
+### Кейс 2 — SaaS-дашборд: от «радужных графиков» к честным
+
+**До**: пирог-чарт на 12 секторов, радужная палитра, KPI-плитки без контекста,
+случайная плотность. **Маршрут**: R2 + R8. **Что меняют скилы**: `data-visualization-skill`
+(Бертен/Тафт) задаёт кодирование и честность → `dataviz-selector` выбирает типы графиков
+(бары вместо пирога, сортировка, одна серия — один акцент) → `dataviz-color` — палитра,
+переживающая CVD и grayscale → `dashboard-design-skill` — KPI-плитки, date-pickers,
+ранжированные списки и плотность сетки. Каждый рендер проходит `dataviz-eval`.
+Примеры целевого вида (`sources/dashboard-design-skill/docs/images/`):
+![dashboard example](sources/dashboard-design-skill/docs/images/example-sales.jpg)
+
+### Кейс 3 — Редизайн существующего продукта на токены + тёмную тему
+
+**До**: цвета хардкодом, нет шкал, «тёмная тема» — инверсия. **Маршрут**: R11 + R16
+порциями. **Что меняют скилы**: `design-tokens-skill` фиксирует DTCG-формат →
+`design-system-skills` строит архитектуру primitive → semantic → component и шкалы
+(OKLCH, spacing, type, motion) → `dark-mode` вводит семантические токены вместо инверсии →
+`style-dictionary` собирает пайплайн в CSS/iOS/Android → `better-colors` проверяет
+рампы и контраст → ревью-гейт после каждой партии миграции. Референс целевого уровня —
+демо из `world-class-web-design-os`:
+![web design os demo](sources/world-class-web-design-os/site/assets/web-design-os-demo.webp)
 
 ## Требования
 
 - **Базовый набор**: любой агент с поддержкой Agent Skills (папка + SKILL.md).
 - **Опциональные инструменты внутри коллекций**: `taste-skill` — Node 22+ и
-  Chrome/Edge/Chromium (проверка страниц); `ui-ux-pro-max` — Python 3 (stdlib only);
-  `impeccable` — движок скачивается при первом запуске; `diagram-design` — Python для
-  экспорта; Stitch-скилы — Stitch MCP-сервер.
+  Chrome/Edge; `ui-ux-pro-max` — Python 3 (stdlib only); `impeccable` — движок
+  скачивается при первом запуске; `diagram-design` — Python для экспорта;
+  `karthik-dataviz` — работает как инструкции (MCP-сервер опционален).
 
-## Компактная версия
+## Обновление библиотеки (без поломки conflict map)
 
-Рядом существует **`design-master`** — сконденсированный слиток тех же источников: один
-скил на 23 файла (~120 КБ), где конфликтующие школы уже разрешены и темы переписаны
-единым голосом (в Releases этого репозитория приложен архив `design-master.zip`).
-Используйте его, когда важна лёгкость контекста; полную версию — когда нужна
-максимальная глубина, все инструменты и оригинальные формулировки.
+Все версии запинены в [`SOURCES.lock.md`](SOURCES.lock.md). Процедура: скачать tarball
+нужного источника → заменить папку `sources/<имя>/` → обновить SHA в lock-файле →
+прогнать `scripts/verify-references.ps1|sh` (проверяет, что каждый путь из SKILL.md §3
+и карты маршрутов INDEX.md существует) → обновить итоги в README и INDEX. Полный чеклист
+из 7 шагов — в конце [`SOURCES.lock.md`](SOURCES.lock.md). Правило: **слабый источник
+заменяется добавлением нового слага, а не перезаписью старого**.
 
 ## Структура репозитория
 
 ```
 design-master-full/
-├── SKILL.md             ← оркестратор: этапы, сценарии → связки, приоритеты, правила чтения
-├── INDEX.md             ← опись: 13 коллекций и инвентарь всех скилов
+├── SKILL.md             ← оркестратор: MUST FOLLOW, стоп-условия, этапы, маршруты R1–R18
+├── INDEX.md             ← опись: карта «маршрут → primary» + 30 коллекций и инвентарь
+├── SOURCES.lock.md      ← запиненные коммиты 30 источников + процедура обновления
 ├── README.md            ← этот файл
-└── sources/             ← 13 оригинальных репозиториев, байт-в-байт
-    ├── anthropics-skills/    ├── ibelick-ui-skills/
-    ├── ui-ux-pro-max/        ├── designer-skills/
-    ├── taste-skill/          ├── wondelai-skills/
-    ├── impeccable/           ├── oil-ui/
-    ├── diagram-design/       ├── stitch-skills/
-    ├── emil-skills/          └── interface-design/
-    └── jakub-skills/
+├── scripts/             ← verify-references: проверка путей оркестратора
+└── sources/             ← 30 оригинальных репозиториев, как есть
+    ├── anthropics-skills/  ├── karthik-dataviz/          ├── material-design-3/
+    ├── ui-ux-pro-max/      ├── design-tokens-skill/      ├── ux-writing-skill/
+    ├── taste-skill/        ├── design-system-skills/     ├── world-class-web-design-os/
+    ├── impeccable/         ├── global-design-skill/      ├── juliano-designer-skills/
+    ├── diagram-design/     ├── hig-agent-skills/         ├── motion-design-skill/
+    ├── emil-skills/        ├── platform-design-skills/   ├── design-motion-principles/
+    ├── stitch-skills/      ├── unslop/                   ├── dashboard-design-skill/
+    ├── interface-design/   ├── claude-skill-design-md/   ├── dataviz-design-skill/
+    ├── jakub-skills/       ├── designer-skills/          ├── data-visualization-skill/
+    ├── ibelick-ui-skills/  ├── wondelai-skills/          └── oil-ui/
 ```
 
-Копия сделана из tarball-экспортов GitHub, поэтому внутри нет `.git`. В `wondelai-skills`
-зеркальные папки `.claude/skills/...` — симлинки оригинала и в копии не развёрнуты;
-всё содержимое доступно через `plugins/` и корневые папки. Обновление: перекачайте
-tarball нужного источника и замените его папку.
+Копия сделана из tarball-экспортов GitHub, поэтому внутри нет `.git`. В
+`wondelai-skills` и `karthik-dataviz` зеркальные папки под разные инструменты —
+дубли контента, а не разные скилы. Обновление — через `SOURCES.lock.md`.
 
 ## Лицензии
 
-Содержимое `sources/` принадлежит авторам соответствующих коллекций и распространяется
-на их условиях:
+Содержимое `sources/` принадлежит авторам коллекций и распространяется на их условиях:
 
 | Лицензия | Коллекции |
 |---|---|
-| MIT | ui-ux-pro-max · taste-skill · diagram-design · emil-skills · interface-design · jakub-skills · ibelick-ui-skills · designer-skills · wondelai-skills · oil-ui |
-| Apache-2.0 | anthropics-skills · impeccable · stitch-skills |
+| MIT | ui-ux-pro-max · taste-skill · diagram-design · emil-skills · interface-design · jakub-skills · ibelick-ui-skills · designer-skills · wondelai-skills · oil-ui · motion-design-skill · design-motion-principles · dashboard-design-skill · dataviz-design-skill · data-visualization-skill · karthik-dataviz · design-tokens-skill · design-system-skills · global-design-skill · hig-agent-skills · platform-design-skills · material-design-3 · ux-writing-skill · world-class-web-design-os |
+| Apache-2.0 | anthropics-skills · impeccable · stitch-skills · claude-skill-design-md · juliano-designer-skills |
+| CC-BY-4.0 | unslop — при переиспользовании сохраняйте атрибуцию © heydamir |
 
-Две коллекции без open-source лицензии (figma/mcp-server-guide, vercel-labs/agent-skills)
-в эту публичную поставку **не включены** — используйте их напрямую из оригиналов
-локально. Публикуя форк, проверяйте лицензии добавляемых коллекций.
-
-Прочее: шрифты в `anthropics-skills/skills/canvas-design` — OFL (файлы `*-OFL.txt`),
-иконки в `diagram-design` — Tabler (MIT) и Simple Icons (CC0); скилы Wondel ссылаются на
-книги — тексты являются парафразом с указанием авторов; торговые марки (Figma, Vercel,
-Apple, Google и т.д.) принадлежат их владельцам. В текстах wondelai сохранены
-партнёрские ссылки Amazon — как в оригинале.
+Три коллекции без open-source лицензии (figma/mcp-server-guide, vercel-labs/agent-skills,
+markj81/ux-writing) в эту поставку **не включены**. Публикуя форк, проверяйте лицензии
+добавляемых коллекций. Прочее: шрифты в `anthropics-skills/skills/canvas-design` — OFL;
+иконки в `diagram-design` — Tabler (MIT) и Simple Icons (CC0); в текстах wondelai
+сохранены партнёрские ссылки Amazon — как в оригинале.
 
 ## Благодарности
 
 Эта библиотека — компиляция. Всё merit принадлежит авторам оригиналов:
 
-**Anthropic** (frontend-design, canvas-design и др.) · **NextLevelBuilder** (UI UX Pro Max) ·
-**Leonxlnx** (taste-skill) · **Paul Bakaus** (impeccable) · **Cathryn Lavery / LittleMight**
-(diagram-design) · **Emil Kowalski** (skills) · **Vercel Labs** (agent-skills,
-Web Interface Guidelines) · **Google Labs** (stitch-skills) · **Dammyjay93**
-(interface-design) · **Figma** (mcp-server-guide) · **Jakub Krehel** (skills) ·
-**ibelick** (ui-skills) · **MC Dean / Owl-Listener** (designer-skills) · **Wondel.ai**
-(skills) · **oil-oil** (oil-ui).
+**Anthropic** · **NextLevelBuilder** · **Leonxlnx** · **Paul Bakaus** ·
+**Cathryn Lavery / LittleMight** · **Emil Kowalski** · **Google Labs** · **Dammyjay93** ·
+**Jakub Krehel** · **ibelick** · **MC Dean / Owl-Listener** · **Wondel.ai** · **oil-oil** ·
+**LottieFiles** · **Kyle Zantos** · **heydamir** · **Otabek Abdiraimov** · **Dheemant** ·
+**Vikas** · **Karthik** · **ilikescience** · **moesuito** · **Dylan Tarre** ·
+**staurus86** · **Justin Wetch** · **ehmo** · **skydashnet** · **content-designer** ·
+**Lrinvl1203** · **julianoczkowski**.
 
-Ссылки на оригиналы — в таблице [«Состав библиотеки»](#состав-библиотеки); лучшая
-благодарность авторам — звёзды их репозиториям.
+Ссылки на оригиналы — в таблицах [«Состав библиотеки»](#состав-библиотеки) и
+[`SOURCES.lock.md`](SOURCES.lock.md); лучшая благодарность авторам — звёзды их репозиториям.
 
 ## FAQ
 
 <details>
 <summary><b>Почему репозиторий такой большой?</b></summary>
 Полная версия — это оригиналы целиком: скрипты проверок, базы данных (194 палитры,
-74 пары шрифтов), примеры, шрифты, ассеты. Агент при этом читает килобайты, а не
-мегабайты — маршрутизацию держит SKILL.md. Если размер критичен, ставьте точечно
-(вариант 2) или возьмите компактный `design-master` из Releases.
+74 пары шрифтов), шрифты, ассеты. Агент читает килобайты, а не мегабайты — маршрутизацию
+держит SKILL.md. Если размер критичен: точечная установка (вариант 3), Lite-режим или
+компактный <code>design-master</code> из Releases.
 </details>
 
 <details>
 <summary><b>Скилы конфликтуют между собой — чей прав риск?</b></summary>
-Оркестратор фиксирует источник истины по каждому домену значений (моушн — Emil,
-WCAG — better-accessibility и т.д.) и порядок приоритетов: бриф → DESIGN.md проекта →
+Оркестратор фиксирует источник истины по каждому домену значений (моушн — Emil, WCAG —
+better-accessibility, графики — Бертен/Тафт + karthik, токены — DTCG + design-system-skills,
+iOS — HIG, Android — Material 3) и порядок приоритетов: бриф → DESIGN.md проекта →
 первичный скил режима. См. раздел 3 SKILL.md.
+</details>
+
+<details>
+<summary><b>Как обновить коллекцию, не сломав оркестратор?</b></summary>
+Через <code>SOURCES.lock.md</code>: tarball → замена папки → новый SHA → скрипт
+<code>verify-references</code> → диф процедур из 7 шагов в конце lock-файла. Слабый
+источник заменяется добавлением нового слага, маршруты правятся в том же коммите.
 </details>
 
 <details>
@@ -270,21 +392,15 @@ Windsurf, GitHub Copilot, Gemini CLI, OpenCode, DeepSeek Harness и др.
 </details>
 
 <details>
-<summary><b>Можно ли добавить свою коллекцию скилов?</b></summary>
-Да: положите папку в <code>sources/</code>, добавьте строку в таблицу «Состав» и секцию
-в <code>INDEX.md</code>, при необходимости — маршрут в SKILL.md (§4/§5).
+<summary><b>Можно ли добавить свою коллекцию?</b></summary>
+Да: положите папку в <code>sources/</code>, запишите её коммит в
+<code>SOURCES.lock.md</code>, добавьте строку в таблицы «Состав» и секцию в
+<code>INDEX.md</code>, при необходимости — маршрут R… в SKILL.md §5.
 </details>
 
 <details>
-<summary><b>Где Figma- и Vercel-коллекции?</b></summary>
-Они не включены в публичную поставку из-за отсутствия лицензии. Установите их отдельно
-локально: <code>npx skills add vercel-labs/agent-skills</code> и клон
-<code>github.com/figma/mcp-server-guide</code> — после этого маршруты оркестратора для
-них оживут (см. «Не включены в эту публичную поставку»).
-</details>
-
-<details>
-<summary><b>Как обновить коллекцию?</b></summary>
-Скачайте свежий tarball (<code>https://github.com/&lt;owner&gt;/&lt;repo&gt;/archive/refs/heads/main.tar.gz</code>),
-распакуйте с заменой папки <code>sources/&lt;имя&gt;/</code> и обновите дату снапшота в README.
+<summary><b>Где Figma-, Vercel- и markj81-коллекции?</b></summary>
+Не включены из-за отсутствия лицензии. Установите их отдельно локально:
+<code>npx skills add vercel-labs/agent-skills</code> и клон
+<code>github.com/figma/mcp-server-guide</code> — маршруты оживут (см. «Не включены»).
 </details>

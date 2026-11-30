@@ -1,6 +1,6 @@
-# Design Master — Full. The complete collection: 15 sources, as-is
+# Design Master — Full. The complete collection: 30 sources, as-is
 
-Snapshot of 2026-11-30 (the `main` branch of every repository). Nothing has been changed, shortened, or rewritten — the content was copied byte-for-byte from the originals. This public distribution: 13 collections, 10,893 files, ~220 MB. Two unlicensed collections (figma/mcp-server-guide, vercel-labs/agent-skills) are not included — see the note below.
+Snapshot of 2026-11-30 (the `main` branch of every repository; pinned commits in `SOURCES.lock.md`). Nothing has been changed, shortened, or rewritten — the content was copied byte-for-byte from the originals. This public distribution: 30 collections, ~12,400 files, ~286 MB (v1: 13 collections · v2 additions integrated 2026-11-30). Not included: figma/mcp-server-guide, vercel-labs/agent-skills, markj81/ux-writing (no open-source license); `global-design-skill` ships without upstream demo galleries — see the note below.
 
 The copy was made from GitHub tarballs, so there is no `.git` inside. In the wondelai-skills repository some mirror folders (`.claude/skills/...` and similar) are symlinks; tar did not expand them — all content is available under `plugins/` and at the root.
 
@@ -20,8 +20,52 @@ The copy was made from GitHub tarballs, so there is no `.git` inside. In the won
 - **13. Owl-Listener/designer-skills — 9 design-practice plugins** — 111 skill(s), 0.8 MB · 205 files, MIT
 - **14. wondelai/skills — ~66 skills distilled from bestsellers** — 199 skill(s), 17.0 MB · 1324 files, MIT
 - **15. oil-oil/oil-ui — art direction & review (Chinese + English)** — 2 skill(s), 3.5 MB · 88 files, MIT
+- **16. LottieFiles/motion-design-skill — motion principles for agents** — 1 skill(s), 0.1 MB · 21 files, MIT
+- **17. kylezantos/design-motion-principles — motion cookbook & anti-checklist** — 1 skill(s), 0.2 MB · 18 files, MIT
+- **18. heydamir/unslop — de-slop: vibecoded → designed** — 1 skill(s), 1.5 MB · 29 files, CC-BY-4.0
+- **19. abdiraimov-otabek/dashboard-design-skill — honest dashboard UI** — 1 skill(s), 4.0 MB · 41 files, MIT
+- **20. Dheemant19/dataviz-design-skill — chart selection & review** — 1 skill(s), 0.9 MB · 30 files, MIT
+- **21. vikast908/data-visualization-skill — Bertin + Tufte grammar** — 1 skill(s), 0.5 MB · 47 files, MIT
+- **22. skthewimp/karthik-data-visualization-skill — full dataviz pipeline** — 17 skill(s) ×2 tool mirrors, 1.1 MB · 125 files, MIT
+- **23. ilikescience/design-tokens-skill — DTCG design tokens** — 1 skill(s), 0.1 MB · 14 files, MIT
+- **24. moesuito/claude-skill-design-md — identity → DESIGN.md** — 1 skill(s), 0.2 MB · 10 files, Apache-2.0
+- **25. dylantarre/design-system-skills — token scales, dark-mode, frameworks** — 29 skill(s), 0.4 MB · 41 files, MIT
+- **26. staurus86/global-design-skill — design operating system** — 1 skill(s), 5.7 MB · 322 files, MIT †
+- **27. justinwetch/HIGAgentSkills — Apple HIG reference for agents** — 1 skill(s), 7.0 MB · 414 files, MIT
+- **28. ehmo/platform-design-skills — iOS/macOS/watchOS/Android/Web rules** — 8 skill(s), 2.6 MB · 39 files, MIT
+- **29. skydashnet/material-design-3-ui-skill — Material 3 / Material You** — 1 skill(s), 0.1 MB · 37 files, MIT
+- **30. content-designer/ux-writing-skill — systematic UX writing** — 1 skill(s), 0.1 MB · 10 files, MIT
+- **31. Lrinvl1203/world-class-web-design-os — end-to-end web design OS** — 17 skill(s), 41.8 MB · 276 files, MIT
+- **32. julianoczkowski/designer-skills — brief → tasks → build → review** — 8 skill(s), 0.4 MB · 16 files, Apache-2.0
 
-> **Not included in this public distribution** (no open-source license): `figma/mcp-server-guide` and `vercel-labs/agent-skills`. Their full sections exist in the local/original build; install them separately into `sources/` if needed.
+> **Not included in this public distribution** (no open-source license): `figma/mcp-server-guide`, `vercel-labs/agent-skills` and `markj81/ux-writing`. Their full sections exist in the local/original build (the first two); install them separately into `sources/` if needed.
+>
+> † `global-design-skill` ships without the upstream `examples/` (≈167 MB) and `redesigns/` (≈21 MB) demo galleries — the skill itself is complete; re-add them from upstream if you need the before/after showcases. Pinned commits for all sources: `SOURCES.lock.md`.
+
+## Route → primary skills (the orchestrator's §5 map)
+
+Which skill is **primary** per route — read it first, then the supporting skills it points to.
+
+| Route (SKILL.md §5) | Primary | Support |
+|---|---|---|
+| R1 Landing / company site | `taste-skill/skills/taste-skill` | `oil-ui`, `anthropics-skills/frontend-design`, `ux-writing-skill`, `ui-ux-pro-max` |
+| R2 Dashboard / SaaS | `interface-design` + `dashboard-design-skill` | `jakub-skills/better-layout`, `ibelick-ui-skills/baseline-ui`, `designer-skills/interaction-design` |
+| R3 Critique / review / audit | `jakub-skills/better-interface` | `designer-skills/visual-critique`, `impeccable`, `wondelai-skills/ux-heuristics` |
+| R4 De-slop ("looks AI-made") | `unslop/skills/unslop` | `interface-design/design-deslop`, `baseline-ui`, `world-class-web-design-os/ai-smell-detector`, `oil-ui` ban list |
+| R5 Architecture / flow diagram | `diagram-design` | — |
+| R6 Figma → code | `jakub-skills/build-design` | `design-system-skills/tools/figma` |
+| R7 3 directions | `oil-ui` direction workflow | `jakub-skills/variant`, `emil-skills/prototype` |
+| R8 Data viz / charts | `data-visualization-skill/skill` (Bertin/Tufte) | `karthik-dataviz` (dataviz-selector, dataviz-color, chart-annotations, dataviz-precision, dataviz-eval), `dataviz-design-skill`, `dashboard-design-skill` (layout) |
+| R9 Native iOS | `platform-design-skills/skills/ios` | `hig-agent-skills`, `emil-skills/apple-design`, `wondelai-skills/ios-hig-design` |
+| R10 Native Android | `platform-design-skills/skills/android` | `material-design-3`, `jakub-skills/better-layout` |
+| R11 Design tokens / multi-theme / dark mode | `design-tokens-skill` + `design-system-skills/skills/tokens/*` | `design-system-skills/patterns/dark-mode`, `tools/style-dictionary`, `jakub-skills/better-colors`, `ibelick-ui-skills/create-design-md` |
+| R12 Content design | `ux-writing-skill` | `jakub-skills/better-writing`, `taste-skill` copy references |
+| R13 Design system / DESIGN.md | `ibelick-ui-skills/create-design-md` | `design-system-skills`, `claude-skill-design-md`, `juliano-designer-skills/design-tokens` |
+| R14 Motion / animations | `emil-skills` (emil-design-eng, animate) | `motion-design-skill`, `design-motion-principles`, `oil-ui/references/motion` |
+| R15 Palette / fonts for industry | `ui-ux-pro-max` (search.py) | `jakub-skills/better-colors`, `better-typography`, `wondelai-skills/web-typography` |
+| R16 A11y audit | `jakub-skills/better-accessibility` | `design-system-skills/skills/accessibility/*`, `ibelick-ui-skills/fixing-accessibility`, `platform-design-skills/skills/web` |
+| R17 Photos / icons / imagery | `oil-ui/references/media` | `taste-skill` photos/icons references, `jakub-skills/better-ui` |
+| R18 Web project, OS-style | `world-class-web-design-os/.codex/skills/web-design-orchestrator` | this SKILL.md as the value map |
 
 How to use: see README.md. Below — a detailed breakdown of each source with a full skill inventory.
 
@@ -666,3 +710,349 @@ How to use: see README.md. Below — a detailed breakdown of each source with a 
 |---|---|---|
 | `oil-ui` | `SKILL.md` | UI/UX design skill for Claude Code, Cursor, Codex & AI coding agents: design, refine, and review frontend interfaces for websites, apps, dashboards, and components with visual direction exploration, 3-direction side-by-side HTML comparison on request, DESIGN.md conflict checks, and real-browser screenshot & lightweight UX review. Defers to oil-ui-pro when installed. Design, improve, and review the interfaces of websites, apps, admin panels, and components: explore design directions, generate multi-style side-by-side comparison pages on request, check for design-spec (DESIGN.md) conflicts, and polish visual hierarchy based on real screenshots; deliver comparison pages, design rationale, mockups, or a runnable interface on request. Handles design judgment only — not pure business logic, API work, code cleanup with no UI change, or routine edits whose fix is already fully clear (copy changes, quantity tweaks, removing a named element, reusing existing styles — even when they say "optimize"). When oil-ui-pro is installed, defer to oil-ui-pro. (translated from Chinese) |
 | `oil-motion-effect` | `skills/oil-motion-effect/SKILL.md` | Design, implement, and optimize web & app interface motion: press and toggle feedback, state transitions, overlay and page transitions, one-take camera moves, first-screen entrances, list add/remove, number changes, scroll and pointer choreography; first fix the cheap default patterns, then run the script health-check and review the feel frame by frame. Use when the user asks to improve a website or app's animation and motion experience, add transitions, improve the feel, or debug cheap or janky motion; not for static layout (leave that to Oil UI) or animations that require AI-generated video. (translated from Chinese) |
+
+
+## 16. LottieFiles/motion-design-skill — motion principles for agents
+
+- **Author:** LottieFiles
+- **License:** MIT
+- **Size:** 0.1 MB · 21 files
+- **What it is:** Universal motion design principles for AI agents: timing, easing, choreography, and Disney animation principles applied to emotionally-driven, technically sound UI motion; includes export-and-render guidance and a director layer (Disney principles, context adaptation).
+- **Where the skills live:** `skills/motion-design/`
+- **Installation:** `npx skills add LottieFiles/motion-design-skill` or copy the skill folder.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `motion-design` | `skills/motion-design/SKILL.md` | Applies motion design principles to create emotionally-driven, technically sound animations and transitions. Provides timing, easing, choreography, and Disney a… |
+
+
+## 17. kylezantos/design-motion-principles — motion cookbook & anti-checklist
+
+- **Author:** Kyle Zantos
+- **License:** MIT
+- **Size:** 0.2 MB · 18 files
+- **What it is:** Motion and interaction design expertise in two modes — building interactive components with purposeful motion and reviewing motion work; references include a motion cookbook, output format, demo shell, report template and an anti-checklist of motion anti-patterns.
+- **Where the skills live:** `skills/design-motion-principles/`
+- **Installation:** copy the skill folder.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `design-motion-principles` | `skills/design-motion-principles/SKILL.md` | Motion and interaction design expert based on Emil Kowalski, Jakub Krehel, and Jhey Tompkins' techniques. Two modes — build interactive components with purpose… |
+
+
+## 18. heydamir/unslop — de-slop: vibecoded → designed
+
+- **Author:** heydamir
+- **License:** CC-BY-4.0 (keep attribution when reusing)
+- **Size:** 1.5 MB · 29 files
+- **What it is:** A skill that turns vibecoded, AI-looking UI into a designed interface: finds a direction from the product itself, then fixes spacing, color, icons, copy and composition; ships real before/after reference images (`references/refs/`).
+- **Where the skills live:** `skills/unslop/`
+- **Installation:** `npx skills add heydamir/unslop` or copy the skill folder.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `unslop` | `skills/unslop/SKILL.md` | Turns vibecoded, AI-looking UI into a designed interface with its own character. Finds a direction from the product itself, then fixes spacing, color, icons, co… |
+
+
+## 19. abdiraimov-otabek/dashboard-design-skill — honest dashboard UI
+
+- **Author:** Otabek Abdiraimov
+- **License:** MIT
+- **Size:** 4.0 MB · 41 files (mostly `docs/images/` examples)
+- **What it is:** Clean, honest dashboard UI for web and SwiftUI: KPI cards, charts, heatmaps, bullet graphs, funnels, cohort grids, uptime bars, leaderboards, comparison periods, date pickers and layout patterns; documentation images show target examples.
+- **Where the skills live:** `skills/dashboard-design/`
+- **Installation:** copy the skill folder.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `dashboard-design` | `skills/dashboard-design/SKILL.md` | Clean, honest dashboard UI for web and SwiftUI — KPI cards, charts, heatmaps, bullet graphs, funnels, cohort grids, uptime bars, leaderboards, comparison period… |
+
+
+## 20. Dheemant19/dataviz-design-skill — chart selection & review
+
+- **Author:** Dheemant
+- **License:** MIT
+- **Size:** 0.9 MB · 30 files
+- **What it is:** Design rules, chart selection guidance and review checklists for charts, graphs, plots and dashboards; example images demonstrate highlight/sort/color rules.
+- **Where the skills live:** `skills/dataviz-design/`
+- **Installation:** copy the skill folder.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `dataviz-design` | `skills/dataviz-design/SKILL.md` | Design rules, chart selection and review checklists for charts, graphs, plots and dashboards. Use this skill whenever you are about to create, choose, critique… |
+
+
+## 21. vikast908/data-visualization-skill — Bertin + Tufte grammar
+
+- **Author:** Vikas
+- **License:** MIT
+- **Size:** 0.5 MB · 47 files
+- **What it is:** Applies Bertin's *Semiology of Graphics* (visual-encoding grammar) and Tufte's *Visual Display of Quantitative Information* (integrity, density, craft) to any chart or dashboard; references include dedicated `bertin.md` and `tufte.md` digests. Repo also carries benchmark artifacts and a packaged `.skill` archive — informational.
+- **Where the skills live:** `skill/`
+- **Installation:** copy the `skill/` folder.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `data-visualization` | `skill/SKILL.md` | Apply Bertin's *Semiology of Graphics* (visual-encoding grammar) and Tufte's *Visual Display of Quantitative Information* (integrity, density, craft) to any cha… |
+
+
+## 22. skthewimp/karthik-data-visualization-skill — full dataviz pipeline
+
+- **Author:** Karthik (skthewimp)
+- **License:** MIT
+- **Size:** 1.1 MB · 125 files
+- **What it is:** Seventeen specialized data-visualization skills (dataset→visual story pipeline: analysis planning, cleaning, chart selection, color, annotations, precision, critique, eval, fix, orchestrator, plus table/slide/R styles), each mirrored per tool — `claude/` and `codex/` builds of the same skill. Paths below use the canonical `claude/` build; the `codex/` mirror is identical.
+- **Where the skills live:** `<skill>/claude/SKILL.md` (+ `<skill>/codex/SKILL.md` mirrors)
+- **Installation:** copy the needed `<skill>/claude/` folders (or the whole repo for the MCP variant, optional).
+
+### Skill inventory (17)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `dataviz-orchestrator` | `dataviz-orchestrator/claude/SKILL.md` | Orchestrate dataset-to-visual-story work by routing context, artifacts, and decisions through specialized visualization skills. |
+| `dataviz-selector` | `dataviz-selector/claude/SKILL.md` | Choose charts for data stories, including S-curves, knee-bends, inflections, local peaks, and misleading/decorative forms. |
+| `dataviz-color` | `dataviz-color/claude/SKILL.md` | Choose and assign chart colours for a specific graph - by contrast, series distinctness, CVD and grayscale survival, and focal-plus-grey. Brand takes precedence… |
+| `chart-annotations` | `chart-annotations/claude/SKILL.md` | Choose, rank, word, and place chart annotations without clutter. |
+| `dataviz-precision` | `dataviz-precision/claude/SKILL.md` | Choose how many significant digits to show for chart and table numbers - keyed to the spread (max-min), not individual values, one uniform place per column. Nev… |
+| `dataviz-critique` | `dataviz-critique/claude/SKILL.md` | Critique charts with the question-data-visual triangle, semantic clarity, and evidence-fit principles. |
+| `dataviz-eval` | `dataviz-eval/claude/SKILL.md` | Decide whether a rendered chart can be sent as it is, needs a revision, or needs a different form, and list every real problem ranked by how much it matters. |
+| `dataviz-fix` | `dataviz-fix/claude/SKILL.md` | Iteratively repair an uploaded or pasted data visualization, revise from feedback, then improve the owning dataviz skill from the accepted result. |
+| `chart-explainer` | `chart-explainer/claude/SKILL.md` | Explain what a chart or table says with concise, evidence-grounded context. |
+| `dataset-question-generator` | `dataset-question-generator/claude/SKILL.md` | Generate fresh, visualisable analysis questions from raw datasets and filter them for evidence and purpose. |
+| `karthik-analysis-planner` | `karthik-analysis-planner/claude/SKILL.md` | Turn an analytical question into an explicit, evidence-aware analysis contract before coding or charting. |
+| `karthik-data-cleaning` | `karthik-data-cleaning/claude/SKILL.md` | Clean and validate data with context-sensitive, human-supervised rules before analysis or visualization. |
+| `karthik-data-visualization` | `karthik-data-visualization/claude/SKILL.md` | Create or review charts, dashboards, and data visualizations in Karthik's style. Use for plots, labels, palettes, annotations, and visual analysis. |
+| `karthik-table-style` | `karthik-table-style/claude/SKILL.md` | Format tables as visualizations in Karthik's style - emphasis, decimal alignment, precision, column widths, minimal rules, tabular figures, and deliberate condi… |
+| `karthik-powerpoint-style` | `karthik-powerpoint-style/claude/SKILL.md` | Create or critique analytical and teaching slides in Karthik's style: plain titles, sparse layouts, direct labels, minimal decoration, and facilitator cue-card… |
+| `karthik-r-analysis-style` | `karthik-r-analysis-style/claude/SKILL.md` | Karthik-style R analysis: local-precedent scratchpads, analyst-first probes, tidyverse/tidytable, quick plots, domain branching. |
+| `karthik-r-code-style` | `karthik-r-code-style/claude/SKILL.md` | Karthik's R code layout: one pipe per line, right-assigned pipelines, expanded multi-arg calls, +-per-line ggplot, 2-space indent. |
+
+
+## 23. ilikescience/design-tokens-skill — DTCG design tokens
+
+- **Author:** ilikescience
+- **License:** MIT
+- **Size:** 0.1 MB · 14 files
+- **What it is:** Expert skill for design tokens using the W3C DTCG specification: `$value`/`$type` format, validation, naming, transformations between formats, and tooling (Style Dictionary and friends — see `reference/tools.md`).
+- **Where the skills live:** `SKILL.md` at the root
+- **Installation:** `npx skills add ilikescience/design-tokens-skill` or copy the repo root.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `design-tokens` | `SKILL.md` | Expert in design tokens using the DTCG specification. Use this skill when users ask about design tokens, DTCG format, token validation, formatting, transformati… |
+
+
+## 24. moesuito/claude-skill-design-md — identity → DESIGN.md
+
+- **Author:** moesuito
+- **License:** Apache-2.0
+- **Size:** 0.2 MB · 10 files
+- **What it is:** Turn any visual identity into a paired DESIGN.md + design-showcase.html: brand tokens, prose rules and a one-page visual proof; frontmatter format reference and templates included.
+- **Where the skills live:** `SKILL.md` at the root
+- **Installation:** copy the repo root.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `design-md` | `SKILL.md` | Author a DESIGN.md file — a single markdown document that captures a brand's visual identity in tokens + prose so AI agents can build pixel-consistent UI from i… |
+
+
+## 25. dylantarre/design-system-skills — token scales, dark-mode, frameworks
+
+- **Author:** Dylan Tarre
+- **License:** MIT
+- **Size:** 0.4 MB · 41 files
+- **What it is:** A 29-skill design-system plugin: token architecture (primitive → semantic → component) and every scale you need (OKLCH color, spacing, type, responsive type, motion, radius, shadow, z-index, breakpoints), patterns (dark mode, compound components, layout primitives, icon system, animation principles), frameworks (React, Vue, Angular, Svelte), tools (Figma, Framer, Storybook, Style Dictionary), accessibility patterns and documentation generators.
+- **Where the skills live:** `skills/<area>/<name>/`
+- **Installation:** copy the needed skill folders (see `skills/getting-started`).
+
+### Skill inventory (29)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `getting-started` | `skills/getting-started/SKILL.md` | Introduction to the design system skills plugin. Use when first installing the plugin, exploring available skills, or planning a design system implementation. |
+| `design-tokens-structure` | `skills/tokens/design-tokens-structure/SKILL.md` | Architects token systems with primitive, semantic, and component layers. Use when structuring tokens from scratch, adding multi-theme support, setting up token … |
+| `color-scale` | `skills/tokens/color-scale/SKILL.md` | Generates perceptually uniform OKLCH color palettes from brand colors. Use when creating color systems, theme palettes, or converting hex values to 11-step scal… |
+| `spacing-scale` | `skills/tokens/spacing-scale/SKILL.md` | Generates consistent spacing tokens using base values and ratios. Use when creating margin/padding systems, gap tokens, or layout spacing. Outputs CSS custom pr… |
+| `type-scale` | `skills/tokens/type-scale/SKILL.md` | Generates typography scales using modular ratios with auto-calculated line heights. Use when setting up font-size tokens, heading hierarchy (h1-h6), or text siz… |
+| `responsive-typography` | `skills/tokens/responsive-typography/SKILL.md` | Implements fluid typography using CSS clamp() that scales with viewport. Use when creating responsive font sizes, viewport-aware headings, or type that adapts s… |
+| `motion-scale` | `skills/tokens/motion-scale/SKILL.md` | Generates animation duration, easing curves, and delay tokens with prefers-reduced-motion support. Use when creating transition timing, animation speed, or moti… |
+| `radius-scale` | `skills/tokens/radius-scale/SKILL.md` | Generates border-radius tokens from sharp to pill shapes. Use when creating corner rounding systems, button radius, card corners, or input styling. Outputs CSS,… |
+| `shadow-scale` | `skills/tokens/shadow-scale/SKILL.md` | Generates layered box-shadow elevation tokens for depth hierarchy. Use when creating elevation systems, card shadows, modal depth, or dark mode shadow variants.… |
+| `z-index-scale` | `skills/tokens/z-index-scale/SKILL.md` | Generates systematic z-index tokens for layering management. Use when organizing stacking contexts, modal/dropdown z-index, tooltip layers, or fixing z-index co… |
+| `breakpoints` | `skills/tokens/breakpoints/SKILL.md` | Generates responsive breakpoint tokens for media queries and container queries. Use when setting up responsive design, mobile-first layouts, or viewport-based s… |
+| `dark-mode` | `skills/patterns/dark-mode/SKILL.md` | Implements theme switching with semantic tokens and prefers-color-scheme detection. Use when adding dark mode, light/dark themes, color scheme toggles, or conve… |
+| `compound-components` | `skills/patterns/compound-components/SKILL.md` | Builds accessible composable components using Radix/Headless UI patterns. Use when creating Select, Dialog, Tabs, Accordion, Menu, or Dropdown components with p… |
+| `layout-primitives` | `skills/patterns/layout-primitives/SKILL.md` | Builds composable layout components (Stack, Cluster, Grid, Sidebar, Center, Cover). Use when creating layout systems, spacing compositions, or Every Layout-styl… |
+| `icon-system` | `skills/patterns/icon-system/SKILL.md` | Implements scalable icon systems with SVG sprites or React/Vue components. Use when setting up icon libraries, creating icon sizing tokens, optimizing SVGs, or … |
+| `animation-principles` | `skills/patterns/animation-principles/SKILL.md` | Applies Disney's 12 animation principles to UI motion design. Use when improving animation quality, designing micro-interactions, creating easing curves, or mak… |
+| `react` | `skills/frameworks/react/SKILL.md` | Builds token-driven React components with TypeScript and modern patterns. Use when creating React component libraries, integrating CSS custom properties, or bui… |
+| `vue` | `skills/frameworks/vue/SKILL.md` | Builds token-driven Vue 3 components with Composition API and TypeScript. Use when creating Vue component libraries, integrating design tokens, or building Nuxt… |
+| `angular` | `skills/frameworks/angular/SKILL.md` | Builds token-driven Angular components with signals and standalone components. Use when creating Angular component libraries, integrating design tokens, or buil… |
+| `svelte` | `skills/frameworks/svelte/SKILL.md` | Builds token-driven Svelte 5 components with runes ($state, $props) and TypeScript. Use when creating Svelte component libraries, integrating design tokens, or … |
+| `figma` | `skills/tools/figma/SKILL.md` | Syncs design tokens between code and Figma using Variables API or Tokens Studio plugin. Use when establishing Figma-to-code workflows, exporting Figma tokens, o… |
+| `framer` | `skills/tools/framer/SKILL.md` | Integrates design tokens with Framer for prototyping and production sites. Use when adding CSS custom properties to Framer projects, creating code components, o… |
+| `storybook` | `skills/tools/storybook/SKILL.md` | Documents components with Storybook using CSF 3.0, controls, and MDX. Use when creating component catalogs, interactive examples, visual testing setups, or desi… |
+| `style-dictionary` | `skills/tools/style-dictionary/SKILL.md` | Transforms design tokens into platform-specific formats (CSS, SCSS, iOS Swift, Android XML). Use when setting up multi-platform token pipelines, creating build … |
+| `aria-patterns` | `skills/accessibility/aria-patterns/SKILL.md` | Provides ARIA roles, states, and properties for interactive components. Use when building custom widgets, fixing screen reader issues, or implementing modals, t… |
+| `color-contrast` | `skills/accessibility/color-contrast/SKILL.md` | Validates WCAG 2.1 contrast ratios and generates accessible color pairings. Use when checking accessibility compliance, fixing contrast issues, or selecting tex… |
+| `focus-states` | `skills/accessibility/focus-states/SKILL.md` | Generates accessible focus indicators meeting WCAG 2.4.7 and 2.4.11 requirements. Use when styling :focus-visible, keyboard navigation indicators, or fixing foc… |
+| `component-docs` | `skills/documentation/component-docs/SKILL.md` | Generates component API documentation with props tables, usage examples, and guidelines. Use when documenting component libraries, creating API references, or b… |
+| `token-docs` | `skills/documentation/token-docs/SKILL.md` | Generates design token documentation with visual swatches and code examples. Use when documenting token values, creating token reference guides, or building sea… |
+
+
+## 26. staurus86/global-design-skill — design operating system
+
+- **Author:** staurus86
+- **License:** MIT
+- **Size:** 5.7 MB · 322 files (pruned: upstream `examples/` ≈167 MB and `redesigns/` ≈21 MB demo galleries are NOT shipped; the skill itself is complete)
+- **What it is:** A "design operating system" for web UI/UX: blueprints, checklists, tokens, validators, patterns, recipes, industries packs, learning paths and integration notes, driven by one `global-design` skill; llms.txt and AGENTS.md included at the root.
+- **Where the skills live:** `skills/global-design/`
+- **Installation:** `npx skills add staurus86/global-design-skill` or copy `skills/global-design/`. Upstream galleries: `https://github.com/staurus86/global-design-skill`.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `global-design` | `skills/global-design/SKILL.md` | Design operating system for web UI/UX work. Use when the user asks to design, build, redesign or audit a web interface: landing pages, SaaS products, admin pan… |
+
+
+## 27. justinwetch/HIGAgentSkills — Apple HIG reference for agents
+
+- **Author:** Justin Wetch
+- **License:** MIT
+- **Size:** 7.0 MB · 414 files
+- **What it is:** Apple Human Interface Guidelines packaged for agents: an `apple-hig` skill with authoritative platform-specific rules and component specifications, plus a full HIG source snapshot (`sources/apple-hig-2026-09-12/` with inventory and verification JSONs) for deep lookups.
+- **Where the skills live:** `SKILL.md` at the root (+ `sources/` HIG snapshot)
+- **Installation:** copy the repo root as a skill.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `apple-hig` | `SKILL.md` | Apple Human Interface Guidelines reference, updated for iPhone Duo and OS 27. Provides authoritative platform-specific design rules, component specifications, e… |
+
+
+## 28. ehmo/platform-design-skills — iOS/macOS/watchOS/Android/Web rules
+
+- **Author:** ehmo
+- **License:** MIT
+- **Size:** 2.6 MB · 39 files (includes `Apple_HIG.pdf` reference)
+- **What it is:** Platform design skill pack: 300+ rules across Apple HIG (iOS, iPadOS, macOS, watchOS, tvOS, visionOS), Material Design 3 / Android, and Web (WCAG 2.2 accessibility) — one skill per platform.
+- **Where the skills live:** `skills/<platform>/`
+- **Installation:** copy the needed platform folders.
+
+### Skill inventory (8)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `ios-design-guidelines` | `skills/ios/SKILL.md` | Apple Human Interface Guidelines for iPhone. Use when building, reviewing, or refactoring SwiftUI/UIKit interfaces for iOS. Triggers on tasks involving iPhone U… |
+| `ipados-design-guidelines` | `skills/ipados/SKILL.md` | Apple Human Interface Guidelines for iPad. Use when building iPad-optimized interfaces, implementing multitasking, pointer support, keyboard shortcuts, or respo… |
+| `macos-design-guidelines` | `skills/macos/SKILL.md` | Apple Human Interface Guidelines for Mac. Use when building macOS apps with SwiftUI or AppKit, implementing menu bars, toolbars, window management, or keyboard … |
+| `watchos-design-guidelines` | `skills/watchos/SKILL.md` | Apple Human Interface Guidelines for Apple Watch. Use when building watchOS apps, complications, or workout features. Triggers on tasks involving Watch UI, Digi… |
+| `tvos-design-guidelines` | `skills/tvos/SKILL.md` | Apple Human Interface Guidelines for Apple TV. Use when building tvOS apps with focus-based navigation, Siri Remote input, or living room viewing experiences. T… |
+| `visionos-design-guidelines` | `skills/visionos/SKILL.md` | Apple Human Interface Guidelines for Apple Vision Pro. Use when building spatial computing apps, implementing eye/hand input, or designing immersive experiences… |
+| `android-design-guidelines` | `skills/android/SKILL.md` | Material Design 3 and Android platform guidelines. Use when building Android apps with Jetpack Compose or XML layouts, implementing Material You, navigation, or… |
+| `web-design-guidelines` | `skills/web/SKILL.md` | Web platform design and accessibility guidelines. Use when building web interfaces, auditing accessibility, implementing responsive layouts, or reviewing web UI… |
+
+
+## 29. skydashnet/material-design-3-ui-skill — Material 3 / Material You
+
+- **Author:** skydashnet
+- **License:** MIT
+- **Size:** 0.1 MB · 37 files
+- **What it is:** A reusable Agent Skill for designing, reviewing and implementing UI/UX with Google Material Design 3, Material You dynamic color, and optional Material 3 Expressive principles; ships install scripts for multiple agent tools.
+- **Where the skills live:** `SKILL.md` at the root
+- **Installation:** `install.sh` / `install.ps1` from upstream, `npx skills add skydashnet/material-design-3-ui-skill`, or copy the repo root.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `material-design-3-ui` | `SKILL.md` | Design, redesign, review, or implement user interfaces using Google Material Design 3 (M3), Material You, and optional Material 3 Expressive principles. Use for… |
+
+
+## 30. content-designer/ux-writing-skill — systematic UX writing
+
+- **Author:** content-designer
+- **License:** MIT
+- **Size:** 0.1 MB · 10 files
+- **What it is:** Systematic UX writing: user-centered, accessible microcopy for buttons, labels, error messages, notifications, forms, onboarding, empty states; includes detailed patterns, accessibility guidelines and real-world improvement examples.
+- **Where the skills live:** `SKILL.md` at the root (+ `references/`)
+- **Installation:** `npx skills add content-designer/ux-writing-skill` or copy the repo root.
+
+### Skill inventory (1)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `ux-writing` | `SKILL.md` | Create user-centered, accessible interface copy (microcopy) for digital products including buttons, labels, error messages, notifications, forms, onboarding, em… |
+
+
+## 31. Lrinvl1203/world-class-web-design-os — end-to-end web design OS
+
+- **Author:** Lrinvl1203
+- **License:** MIT
+- **Size:** 41.8 MB · 276 files (includes site/demo assets, test snapshots and experiment screenshots)
+- **What it is:** Seventeen installable skills covering the full web-design cycle: discovery, reference forensics, art direction, design system, frontend implementation, interaction design, motion engine, responsive recomposition, visual polish, design critic, visual QA, a11y/performance, AI-smell detection, creative web (3D/WebGL), component source routing, continuous learning, and an end-to-end orchestrator.
+- **Where the skills live:** `.codex/skills/<name>/`
+- **Installation:** copy the needed `.codex/skills/<name>/` folders (rename the directory for your tool if needed).
+
+### Skill inventory (17)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `web-design-orchestrator` | `.codex/skills/web-design-orchestrator/SKILL.md` | Use for end-to-end website or interface design, redesign, implementation, or major visual polish; orchestrates discovery, references, art direction, systems, bu… |
+| `design-discovery` | `.codex/skills/design-discovery/SKILL.md` | Use when a web project needs business goals, audience, information architecture, conversion priorities, content hierarchy, constraints, or design CTQs clarified… |
+| `reference-forensics` | `.codex/skills/reference-forensics/SKILL.md` | Use when screenshots, websites, moodboards, competitors, or visual examples are provided and the task needs design DNA extraction, comparison, remixing, or tran… |
+| `art-direction` | `.codex/skills/art-direction/SKILL.md` | Use when a website needs a strong visual point of view, distinct concept routes, composition, typography, color/materiality, imagery direction, spatial rhythm, … |
+| `design-system` | `.codex/skills/design-system/SKILL.md` | Use when turning an art direction into reusable design tokens, typography, spacing, layout, surface, component, state, motion, responsive, or content rules befo… |
+| `frontend-implementation` | `.codex/skills/frontend-implementation/SKILL.md` | Use when converting a design direction into maintainable production frontend code, selecting architecture within the existing stack, implementing semantics, ass… |
+| `interaction-design` | `.codex/skills/interaction-design/SKILL.md` | Use when designing interface states, feedback, hover/focus/press, gestures, direct manipulation, navigation transitions, loading/error/empty behavior, or decidi… |
+| `motion-engine` | `.codex/skills/motion-engine/SKILL.md` | Use when a web project needs animation or motion-tool selection across native CSS/WAAPI/View Transitions, Motion, Anime.js, GSAP, Lenis, scroll choreography, SV… |
+| `responsive-recomposition` | `.codex/skills/responsive-recomposition/SKILL.md` | Use for dedicated mobile, tablet, ultrawide, touch, or breakpoint design passes where content priority, layout, navigation, imagery, interaction, and motion mus… |
+| `visual-polish` | `.codex/skills/visual-polish/SKILL.md` | Use for a focused high-craft polish pass after structure and art direction are stable; improves typography metrics, spacing rhythm, imagery crop, surfaces, opti… |
+| `design-critic` | `.codex/skills/design-critic/SKILL.md` | Use as an independent design-review pass after rendering a website; evaluates macro, meso, micro craft, applies the Design Quality rubric, identifies root cause… |
+| `visual-qa` | `.codex/skills/visual-qa/SKILL.md` | Use when a website needs rendered screenshot review, Playwright visual regression, multi-viewport checks, horizontal overflow detection, console-error checks, f… |
+| `a11y-performance` | `.codex/skills/a11y-performance/SKILL.md` | Use for release-level accessibility and performance review, including WCAG 2.2 AA, keyboard/focus, target size, reduced motion, semantic controls, Core Web Vita… |
+| `ai-smell-detector` | `.codex/skills/ai-smell-detector/SKILL.md` | Use to audit a generated or heavily templated interface for generic AI aesthetics, unjustified trend patterns, component-registry residue, vague copy, repetitiv… |
+| `creative-web` | `.codex/skills/creative-web/SKILL.md` | Use when the design concept calls for Three.js or React Three Fiber 3D, WebGL/WebGPU, Rive, Spline, Theatre.js, SVG, canvas, shaders, particle systems, or other… |
+| `component-source-router` | `.codex/skills/component-source-router/SKILL.md` | Use when deciding whether to implement UI from native HTML/CSS, accessible primitives, shadcn-style source components, or visual component registries such as 21… |
+| `continuous-learning` | `.codex/skills/continuous-learning/SKILL.md` | Use after substantial web projects or repeated design defects to convert evidence into reusable skill improvements through root-cause analysis, regression scena… |
+
+
+## 32. julianoczkowski/designer-skills — brief → tasks → build → review
+
+- **Author:** julianoczkowski
+- **License:** Apache-2.0
+- **Size:** 0.4 MB · 16 files
+- **What it is:** A workflow pack for designers who build with AI coding tools: grill-me interview, interactive design brief, brief-to-tasks decomposition (vertical slices), information architecture, aesthetic-philosophy frontend design, light/dark design tokens, guided design-flow and a structured design review.
+- **Where the skills live:** `<skill>/`
+- **Installation:** copy the needed `<skill>/` folders.
+
+### Skill inventory (8)
+
+| Skill (name) | Path | Description (from frontmatter) |
+|---|---|---|
+| `grill-me` | `grill-me/SKILL.md` | Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree. Use when user wants to s… |
+| `design-brief` | `design-brief/SKILL.md` | Create a design brief through an interactive interview, codebase exploration, and experience design decisions. Saved as a markdown file in the project. Use when… |
+| `brief-to-tasks` | `brief-to-tasks/SKILL.md` | Break a design brief into an ordered checklist of independently buildable tasks using vertical slices. Saves as a markdown checklist. Use when user wants to bre… |
+| `information-architecture` | `information-architecture/SKILL.md` | Define the structural layer of a product or site before visual design begins. Covers navigation, content hierarchy, page structure, URL patterns, and user flows… |
+| `frontend-design` | `frontend-design/SKILL.md` | Build distinctive, production-grade frontend interfaces with high design quality, guided by named aesthetic philosophies. Use when building components, pages, o… |
+| `design-tokens` | `design-tokens/SKILL.md` | Generate a design tokens file (CSS variables or Tailwind config) based on a chosen aesthetic philosophy, with light and dark mode palettes, spacing scale, type … |
+| `design-flow` | `design-flow/SKILL.md` | Run the full design-to-build workflow as a guided sequence. Orchestrates all designer skills in order, from grilling through review. Use when user wants to go t… |
+| `design-review` | `design-review/SKILL.md` | Run a structured design critique against the brief and codebase. Checks visual hierarchy, consistency, responsiveness, accessibility, and aesthetic fidelity. Us… |
