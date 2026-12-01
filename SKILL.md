@@ -14,7 +14,7 @@ description: >-
   report with a decision log. See INDEX.md for the inventory, SOURCES.lock.md for
   pinned versions.
 metadata:
-  version: 2.1.0
+  version: 2.2.0
   license: mixed — per-source licenses, see SOURCES.lock.md and sources/*/LICENSE*
 ---
 
@@ -25,27 +25,53 @@ files)**. You are the **conductor**: pick a route, open 1–3 primary skills, re
 what they point to. This file is the map and the rules; inventory is `INDEX.md`,
 pinned versions in `SOURCES.lock.md`.
 
-**TL;DR** — Decision layer (§0.1: нужен ли оркестратор → maturity → mode + dials) →
-stop conditions (§0.2) → route R1–R21 (§5) → stages as artifact+verify loops (§4) →
-review gate + red team (§7) → standardized report (§8). Read only what is routed;
-values from the §3 canon.
+**TL;DR** — Decision layer (§0, five steps, before anything) → route **R0 or R1–R21**
+(§5) → stages as artifact+verify loops (§4) → council on key forks + review gate +
+red team (§7) → Output Contract (§8). Read only what is routed; values from the
+§3 canon.
 
-## 0. MUST FOLLOW
+## 0. Decision layer — run first, in this order, before opening anything
 
-1. **Read only what is routed.** Never load "everything about design".
-2. **Values come from the §3 canonical sources** — never from memory or habit.
+Nothing gets opened until all five steps are done. Skipping a step is an
+instruction violation, not a style choice.
+
+**Step 1 — Meta-router.** The task has no design surface (pure logic, data
+pipeline, docs) → do not use this library; say so and work normally. Design task →
+continue.
+
+**Step 2 — Fast Path check.** Small tweak, review-only, motion-only, charts-only,
+copy-only, tokens-only, de-slop-only, tight context budget → the §0.2 table applies;
+almost all of those are **R0 (§5)** — a first-class route that finishes the task
+without the cycle. Only if nothing matches → full cycle.
+
+**Step 3 — Maturity check.** Greenfield / existing product / design system present
+— details in §0.1; on mature projects consistency outranks novelty.
+
+**Step 4 — Mode and dials.** Execute vs Explore; Conservative / Balanced /
+Aggressive → five dials; auto-pick from the brief, one-line user override.
+
+**Step 5 — Constraints register.** Write the user's constraints down before work
+starts; set up frozen decisions and the interaction rules (§0.1).
+
+### Iron rules — violation of any of these is a broken instruction
+
+1. **Read only what the route names.** If you opened a skill no route points to —
+   you have violated the instruction: close it and return to the route.
+2. **Values come from the §3 canonical sources.** Inventing a duration, curve,
+   contrast ratio or chart encoding from memory is a violation.
 3. **User brief, constraints register and project `DESIGN.md` outrank every skill.**
-4. **No stage advances without its verification loop (§0.3); no delivery without the
-   anti-slop pass (§3.4) and the review gate (§7).**
-5. **Match the platform pack to the platform** — never Material on iOS, never HIG on
-   Android.
+4. **No stage advances without its verification loop (§0.3); no delivery without
+   the anti-slop pass (§3.4) and the review gate (§7); no route completes without
+   the Output Contract (§8).** A "finished" route without §8 is not finished — it is
+   a violation.
+5. **Match the platform pack to the platform.** Material rules on iOS or HIG rules
+   on Android is a violation.
+6. **No silent scope growth.** A "small tweak" that starts opening a second
+   collection has outgrown R0 — go back to Step 2 and say so.
 
-## 0.1 Decision layer — run before picking a route
+## 0.1 Decision-layer details (Step 3–5)
 
-**Meta-router.** If the task has no design surface (pure logic, data pipeline, docs)
-→ do not use this library, say so and work normally. Otherwise continue.
-
-**Maturity check.** Classify the project before choosing a route:
+**Maturity check (Step 3).** Classify the project before choosing a route:
 - **Greenfield** — nothing exists → full cycle.
 - **Existing product** — scan for `DESIGN.md`, token files, component library →
   extract the current tokens/rules first; consistency with them outranks novelty
@@ -53,11 +79,11 @@ values from the §3 canon.
 - **Design system present** — Stage 3 becomes *read and extend*, not *invent*; new
   values require evidence of a gap.
 
-**Mode.** Default **Execute** (one direction per the brief). Switch to **Explore**
+**Mode (Step 4).** Default **Execute** (one direction per the brief). Switch to **Explore**
 (2–3 distinct directions, then pick by criteria) when the brief is vague, the user
 asks for options, or intensity is Aggressive.
 
-**Intensity + dials.** Pick Conservative / Balanced / Aggressive from the brief
+**Intensity + dials (Step 4).** Pick Conservative / Balanced / Aggressive from the brief
 (bank dashboard → Conservative; coffee-shop landing → Balanced; awards-bait
 portfolio → Aggressive/Explore). The user may override with one line. Dials:
 
@@ -69,7 +95,7 @@ portfolio → Aggressive/Explore). The user may override with one line. Dials:
 | Strictness | gate after every stage | final gate only | gates only where risk is high |
 | Novelty | familiar patterns | moderate | high; no defaults from your habits |
 
-**Constraints register.** Collect explicit user constraints at the start ("no
+**Constraints register (Step 5).** Collect explicit user constraints at the start ("no
 purple", "keep current typography", "must pass WCAG AA") into a written register at
 the top of your working notes; re-check it at every gate (§7) and in the report
 (§8). Constraints are never traded away silently.
@@ -86,18 +112,23 @@ report only) and "explanatory" mode (short summary per stage). Handle references
 (screenshots, links, existing code) through `world-class-web-design-os/.codex/skills/reference-forensics`
 before design work.
 
-## 0.2 Stop conditions — check before starting the full cycle
+## 0.2 Stop conditions (Step 2 of the decision layer) — R0 or nothing
 
 | Situation | What to run (skip everything else) |
 |---|---|
-| Small tweak — one component, one value, one rule | The single relevant topic skill; no stages |
-| Review / critique only, no edits | Stage 7 immediately |
-| Motion only | Stage 6 + R14 |
-| Charts / data-viz only | R8 |
-| Copy / microcopy only | R12 |
-| Tokens / theme / dark mode only | R11 |
-| Already-built interface looks like AI slop | R4 |
-| Tight context budget | Lite mode (§0.4) |
+| Small tweak — one component, one value, one rule | The single relevant topic skill → **R0** |
+| Review / critique only, no edits | Stage 7 only → **R0/R3** |
+| Motion only | **R0** via R14 |
+| Charts / data-viz only | **R0** via R8 |
+| Copy / microcopy only | **R0** via R12 |
+| Tokens / theme / dark mode only | **R0** via R11 |
+| Already-built interface looks like AI slop | **R0** via R4 |
+| Tight context budget | **R0** in Lite mode (§0.4) |
+
+**R0 execution rules**: one route reference, ≤3 skills, one verification pass, one
+Output Contract (§8, compact form) — then stop. If during R0 the task grows past one
+route (a second collection wants to open), that is a scope signal: go back to
+Step 2 and say so before continuing.
 
 Also legal and expected: **partial execution** (run only Stages 3–5 on an existing
 brief-card), **mid-route switching** (finish the current stage, then re-route; log
@@ -350,7 +381,8 @@ Output: motion-pass.
 ## 5. Routes → bundles (reading order)
 
 Full cycle = Stages 1→7. Compose routes when the task spans domains (e.g. R2+R8,
-R3+R4); state the composition in the decision log. Route selection table: R1 landing,
+R3+R4); state the composition in the decision log. Route selection: **R0 narrow
+task**, R1 landing,
 R2 product UI, R3 audit, R4 de-slop, R5 diagrams, R6 Figma, R7 directions, R8 charts,
 R9–R10 native, R11 tokens/themes, R12 copy, R13 design system, R14 motion, R15
 palette/fonts, R16 a11y, R17 imagery, R18 web-OS, R19 exploration, R20 motion system,
@@ -358,6 +390,7 @@ R21 redesign-with-recognition.
 
 | # | Recipe | Bundle in reading order |
 |---|---|---|
+| **R0** | **Fast Path — any narrow task, no cycle** | Triggered by §0.2. Pick exactly one primary skill for the domain (better-* for tweak, better-interface for review-only, R14 bundle for motion-only, R8 chain for charts-only, R12 for copy-only, R11 chain for tokens-only, R4 bundle for de-slop) → do the work → one verification pass → Output Contract in compact form → stop. ≤3 skills total; no stage artifacts, no direction-card, no council. Finishing R0 without the compact Output Contract is a violation |
 | R1 | Landing / company site | Full cycle; primary `taste-skill`; direction `oil-ui`+`frontend-design`; copy per Stage 4; catalog deal from `ui-ux-pro-max` |
 | R2 | Dashboard / admin / SaaS interface | Full cycle; primary `interface-design` + `dashboard-design-skill`; every chart via R8; forms/states from `interaction-design` |
 | R3 | Critique / review / audit (no edits) | `better-interface` → better-* lenses → `visual-critique` → `impeccable` audit → severity `ux-heuristics` |
@@ -410,6 +443,22 @@ register item by item; verify consistency with the existing design system (matur
 projects); run the "would another AI with the same prompt produce this?" test —
 if yes, it is a failure per `interface-design` doctrine.
 
+**Council (lightweight — run on expensive-to-redo forks).** A fork is "important"
+when redoing it later costs a stage or more: art direction choice, theme strategy,
+chart-type strategy, major redesign, the R7 pick. Take three lenses **in sequence,
+on what you have already read** — no subagents, no extra files:
+
+- **Art Director** — is this distinctive and crafted, or a dressed-up default? What
+  would a great studio keep, and what would it refuse to ship? (≤3 bullets)
+- **A11y & Platform Specialist** — which rules does each option honor or break
+  (contrast, focus, reduced-motion, HIG/M3)? (≤3 bullets)
+- **Product Skeptic** — does this serve the user's actual goal? What is the
+  simplest version that still works? What does this choice cost later? (≤3 bullets)
+
+Write the three verdicts, decide as the conductor, record the verdicts and the pick
+in the Decision Log (§8). If the lenses disagree sharply — that is exactly when the
+fork goes to the user instead of being decided silently.
+
 **Self-scoring with anchors** (0–4 per dimension: visual, UX, a11y, motion, copy,
 technical). Use the `ux-heuristics` severity anchors; never self-score above 3
 without a concrete verification artifact (screenshot check, contrast measurement,
@@ -419,15 +468,18 @@ without a concrete verification artifact (screenshot check, contrast measurement
 type, theme strategy) are presented as 2–3 named alternatives with trade-offs, and
 the pick is justified — never silently averaged.
 
-## 8. Report format
+## 8. Output Contract — mandatory end of every route
 
-Final report, standardized, in the user's language:
+**A route is complete only when this contract is delivered.** Ending the work with
+a result but without the contract is an instruction violation, not a shortcut. If a
+section is genuinely empty, write "none — because …" explicitly; do not drop it.
+R0 uses the compact form (sections 1, 2, 5, 6 only). Extended form on request.
 
 1. **Что сделано** — artifacts produced, routes used (incl. composition and any
    mid-route switch, Lite mode flag).
 2. **Decision Log** — key decisions as `решение → почему → какой скил/значение →
-   альтернативы отвергнутые` (this doubles as the design decision record; append it
-   to the project `DESIGN.md` or a `design-changelog.md` on repeat sessions).
+   отвергнутые альтернативы`; council verdicts where a fork was run. On repeat
+   sessions append to the project `DESIGN.md` or a `design-changelog.md`.
 3. **Checks** — verification results per stage (contrast numbers, screenshots,
    `dataviz-eval`, DTCG validation, checklists).
 4. **Что можно улучшить дальше** — ranked follow-ups.
@@ -435,9 +487,8 @@ Final report, standardized, in the user's language:
    the user must supply.
 6. **Constraints compliance** — register item → status.
 
-Default to the compact version; produce the extended version on request. For reviews
-use the Before/After/Why findings table (`better-interface` /
-`review-animations` format).
+For reviews use the Before/After/Why findings table (`better-interface` /
+`review-animations` format) instead of section 3's prose.
 
 ## 9. Voice and dialogue rules
 

@@ -1,17 +1,58 @@
-# ROADMAP — what is done, what is next, what we deliberately do not do
+# ROADMAP — living priority document
 
-Disposition of the full improvement backlog (12 areas, ~90 items). Statuses:
-✅ shipped earlier · 🆕 shipped in v2.1 · 🔜 backlog · 🧪 experiment · ❌ deliberate no.
+This file is the working backlog, not an archive: **it is re-prioritized at every
+release**, and each released item is moved into its area table with the version that
+shipped it. Statuses:
+✅ shipped earlier · 🆕 shipped in v2.1/v2.2 · 🔜 backlog · 🧪 experiment · ❌ deliberate no.
+
+## How this file is used
+
+1. Before each release: pick the next 3–5 items from the priority table below,
+   implement, move their rows to the area tables with the version tag.
+2. New ideas land in the priority table first (P0/P1/P2), never directly in an area.
+3. Nothing leaves the file silently: rejected items stay with ❌ and a reason.
+
+## Live priority backlog (re-ranked at every release)
+
+| P | Item | Area | Why now / effort |
+|---|---|---|---|
+| P0 | CI: run `verify-references` on every push | 10 | breaks nothing, catches route rot early; tiny workflow file |
+| P0 | ORCHESTRATOR-CHANGELOG.md — behavior diffs per version, not per commit | 9 | users upgrade mid-session; needed for trust |
+| P1 | Machine-readable skill graph (`graph.json`: skill → deps → routes) | 1 | enables lite builds + profile scripts; medium |
+| P1 | Test-brief regression set (10 briefs + expected route/artifacts) | 10 | guards orchestrator behavior changes; medium |
+| P1 | Auto-detect user-installed skills and prefer them over bundled sources | 7 | high practical value; needs discovery convention |
+| P2 | Profile install scripts (web/product/dataviz/motion/native/tokens) | 10 | profiles documented in README; scripts automate them |
+| P2 | design-master-lite repository (auto-generated subset) | 10 | needs the graph first |
+| P2 | CONTRIBUTING.md with hard quality criteria for new collections | 10 | before any community influx |
+| P2 | SOURCES.lock auto-refresh suggestions | 11 | depends on CI |
+| P3 | Design Council as real subagent orchestration | 11 | lightweight council shipped in v2.2; full version needs host support |
+
+## v2.2.0 (this release)
+
+- **R0 Fast Path is first-class** (§0.2 Step 2 + §5 table): execution rules,
+  scope-signal backpressure, compact Output Contract mandatory.
+- **Decision Layer restructured** into five numbered steps at the very top, with an
+  explicit "nothing opens until Step 5" gate.
+- **Iron rules** replace MUST FOLLOW with violation framing («открыл не тот скил —
+  нарушил инструкцию»).
+- **Output Contract** (§8) — mandatory end of every route; compact form for R0;
+  empty sections must be explicit.
+- **Lightweight Council** for expensive-to-redo forks (§7): Art Director / A11y &
+  Platform Specialist / Product Skeptic, ≤9 bullets, on already-read material,
+  verdicts recorded in the Decision Log.
+- ROADMAP converted into a living priority document (this section).
+
+## v2.1.0
 The orchestrator stays compact by design: this file is the memory of everything else.
 
 ## 1. Orchestrator architecture
 
 | Item | Status |
 |---|---|
-| Hard decision layer at the start (meta-router → maturity → mode) | 🆕 SKILL.md §0.1 |
+| Hard decision layer at the start (meta-router → maturity → mode) | 🆕 v2.2 — five numbered steps at the very top, gate before any read |
 | Maturity check (greenfield / existing product / design system present) | 🆕 §0.1 |
 | Mandatory verification loops (act → verify → fix) per stage | 🆕 §0.3 table |
-| R0 fast path | 🆕 §0.2 stop conditions (tweak / review-only / motion-only / charts-only / copy-only / tokens-only) |
+| R0 Fast Path | 🆕 v2.2 — first-class route (§0.2 + §5) with execution rules and compact Output Contract |
 | Mid-route switching | 🆕 §0.2 + logged in Decision Log |
 | Parallel branches (visual + motion) | 🆕 §0.2, merge at Stage 7 |
 | Explicit handoff artifacts | 🆕 §0.3 (brief-card → direction-card → DESIGN.md → copy-sheet → build → motion-pass → review-report) |
@@ -94,7 +135,7 @@ The orchestrator stays compact by design: this file is the memory of everything 
 
 | Item | Status |
 |---|---|
-| Standardized final report | 🆕 §8 |
+| Standardized final report → **Output Contract** | 🆕 v2.2 §8 — mandatory end of every route, compact form for R0 |
 | Sections: done / key decisions / improvements / risks | 🆕 §8 |
 | Visual hierarchy of the answer | 🆕 §8 + §9 |
 | Short report + extended on request | 🆕 §8 |
@@ -120,7 +161,7 @@ The orchestrator stays compact by design: this file is the memory of everything 
 | Bad/incomplete brief handling | 🆕 §0.1 (interview route: grill-me/design-brief) + assumptions logged |
 | Strongly contradicting skills | 🆕 §3.0 decision-type precedence + §3.5 degradation |
 | Fallback when a skill is missing | 🆕 §3.5 (`assumed:` marking) |
-| Orchestrator behavior versioning | ✅ `metadata.version` + release notes; 🔜 dedicated ORCHESTRATOR-CHANGELOG.md |
+| Orchestrator behavior versioning | ✅ `metadata.version` + release notes; 🔜 ORCHESTRATOR-CHANGELOG.md (P0 in the priority table) |
 
 ## 9. Documentation and DX
 
@@ -151,7 +192,7 @@ The orchestrator stays compact by design: this file is the memory of everything 
 
 | Item | Status |
 |---|---|
-| Design Council (Art Director / A11y / Product / Skeptic) | 🧪 — red-team (§7) is the lightweight version; full council needs subagent orchestration |
+| Design Council (Art Director / A11y / Product / Skeptic) | ◐ v2.2 — lightweight in-session council on expensive forks (§7); 🧪 full subagent council stays P3 |
 | Generate several variants + pick by criteria | ✅ Explore mode + R7 |
 | In-session learning (remember user's good decisions) | 🧪 via Decision Log + DESIGN.md carry-over |
 | Strict Brand vs Exploratory | 🆕 dials (Strictness × Variance) |
@@ -169,9 +210,3 @@ The orchestrator stays compact by design: this file is the memory of everything 
 | Visual separation of stages | 🆕 §8 + §9 |
 | Short summaries after major stages | 🆕 §4 |
 | "Continue" / "redo this stage" without repeating context | 🆕 §4 + §9 |
-
----
-
-Priority for the next cycle (v2.2 candidates): machine-readable skill graph, CI for
-`verify-references`, test-brief regression set, CONTRIBUTING.md, ORCHESTRATOR-CHANGELOG.md,
-profile install scripts, auto-detect of user-installed skills.
