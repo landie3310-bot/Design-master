@@ -14,7 +14,7 @@ description: >-
   report with a decision log. See INDEX.md for the inventory, SOURCES.lock.md for
   pinned versions.
 metadata:
-  version: 2.2.0
+  version: 2.3.0
   license: mixed — per-source licenses, see SOURCES.lock.md and sources/*/LICENSE*
 ---
 
@@ -25,33 +25,30 @@ files)**. You are the **conductor**: pick a route, open 1–3 primary skills, re
 what they point to. This file is the map and the rules; inventory is `INDEX.md`,
 pinned versions in `SOURCES.lock.md`.
 
-**TL;DR** — Decision layer (§0, five steps, before anything) → route **R0 or R1–R21**
-(§5) → stages as artifact+verify loops (§4) → council on key forks + review gate +
-red team (§7) → Output Contract (§8). Read only what is routed; values from the
-§3 canon.
+**TL;DR** — Decision layer (§0: five-line checklist → routing line `Route = R# …`)
+→ route **R0 or R1–R21** (§5) → stages as artifact+verify loops (§4) → council on
+rare expensive forks + review gate + red team (§7) → Output Contract (§8) →
+when things go wrong: §10. Read only what is routed; values from the §3 canon.
 
-## 0. Decision layer — run first, in this order, before opening anything
+## 0. Decision layer — the five-step gate
 
-Nothing gets opened until all five steps are done. Skipping a step is an
-instruction violation, not a style choice.
+**Executable checklist — one line per step, details in §0.1. Nothing opens before
+all five are answered and the routing line is written:**
 
-**Step 1 — Meta-router.** The task has no design surface (pure logic, data
-pipeline, docs) → do not use this library; say so and work normally. Design task →
-continue.
+1. **Design surface?** No → do not use this library, work normally. Yes → 2.
+2. **Fast Path?** Narrow task per §0.2 → **R0**. Full task → cycle.
+3. **Maturity?** Greenfield · existing product · design system present.
+4. **Mode + dials?** Execute|Explore · Conservative|Balanced|Aggressive.
+5. **Constraints?** Register written; frozen decisions set.
 
-**Step 2 — Fast Path check.** Small tweak, review-only, motion-only, charts-only,
-copy-only, tokens-only, de-slop-only, tight context budget → the §0.2 table applies;
-almost all of those are **R0 (§5)** — a first-class route that finishes the task
-without the cycle. Only if nothing matches → full cycle.
+**After the five steps, write the routing line** into your working log before
+opening anything:
 
-**Step 3 — Maturity check.** Greenfield / existing product / design system present
-— details in §0.1; on mature projects consistency outranks novelty.
+`Route = R# (+composition) · Mode = Execute|Explore · Intensity = C|B|A ·
+Dials = variance/motion/density/strictness/novelty · Maturity = greenfield|existing|ds-present`
 
-**Step 4 — Mode and dials.** Execute vs Explore; Conservative / Balanced /
-Aggressive → five dials; auto-pick from the brief, one-line user override.
-
-**Step 5 — Constraints register.** Write the user's constraints down before work
-starts; set up frozen decisions and the interaction rules (§0.1).
+The routing line is what prevents the layer from being silently skipped — reading
+anything before it exists is a violation.
 
 ### Iron rules — violation of any of these is a broken instruction
 
@@ -67,17 +64,25 @@ starts; set up frozen decisions and the interaction rules (§0.1).
 5. **Match the platform pack to the platform.** Material rules on iOS or HIG rules
    on Android is a violation.
 6. **No silent scope growth.** A "small tweak" that starts opening a second
-   collection has outgrown R0 — go back to Step 2 and say so.
+   collection has outgrown R0 — stop and switch per §0.2.
+7. **Do not explain the orchestrator's rules to the user unless asked.** Execute;
+   the report carries the reasoning.
 
-## 0.1 Decision-layer details (Step 3–5)
+## 0.1 Decision-layer details (reference for the checklist above)
 
-**Maturity check (Step 3).** Classify the project before choosing a route:
+**Step 1 — meta-router.** The task has no design surface (pure logic, data
+pipeline, docs) → do not use this library, say so and work normally. Design task →
+continue.
+
+**Step 3 — Maturity check.** Classify the project before choosing a route:
 - **Greenfield** — nothing exists → full cycle.
 - **Existing product** — scan for `DESIGN.md`, token files, component library →
-  extract the current tokens/rules first; consistency with them outranks novelty
-  (§3.0); routes shift to R11/R21 flavors.
-- **Design system present** — Stage 3 becomes *read and extend*, not *invent*; new
-  values require evidence of a gap.
+  extract the current tokens/rules first; routes shift to R11/R21 flavors.
+- **Design system present** — Stage 3 becomes *read and extend*, not *invent*.
+  **New values are allowed only with a proven gap**: name what is missing and why no
+  existing token or rule can cover it; otherwise extend existing tokens and rules
+  only. **On mature projects consistency outranks novelty — imperative, not a
+  preference**; breaking it without an explicit user request is a violation.
 
 **Mode (Step 4).** Default **Execute** (one direction per the brief). Switch to **Explore**
 (2–3 distinct directions, then pick by criteria) when the brief is vague, the user
@@ -125,10 +130,23 @@ before design work.
 | Already-built interface looks like AI slop | **R0** via R4 |
 | Tight context budget | **R0** in Lite mode (§0.4) |
 
-**R0 execution rules**: one route reference, ≤3 skills, one verification pass, one
-Output Contract (§8, compact form) — then stop. If during R0 the task grows past one
-route (a second collection wants to open), that is a scope signal: go back to
-Step 2 and say so before continuing.
+**R0 execution rules — exact and closed.** R0 = pick one domain skill → do the
+work → **at most one verification pass** → compact Output Contract → **stop**.
+Nothing else: no stage artifacts, no direction-card, no council, no second
+verification round. **Exit trigger**: the moment a second collection, a second
+stage, or a full-cycle artifact would be needed — R0 is over. Announce "the task
+outgrew R0, switching to the full cycle at Stage N" and continue there; silently
+widening scope is a violation.
+
+**R0 compact Output Contract template** (fill or "none — because …"):
+
+```
+Route = R0 (via <route/skill>) · Maturity = … · Lite = yes|no
+1. Done: <one line>
+2. Decision Log: <decisions → why → skill/value; none — because …>
+5. Risks/assumed: <…; none — because …>
+6. Constraints: <constraint → met|unmet>; intentional non-goals: <…|none>
+```
 
 Also legal and expected: **partial execution** (run only Stages 3–5 on an existing
 brief-card), **mid-route switching** (finish the current stage, then re-route; log
@@ -164,7 +182,9 @@ Orchestrator + exactly five collections:
 + `ibelick-ui-skills/skills/baseline-ui`. Direction via `frontend-design`, build via
 `taste-skill`, motion via `emil-skills`, review via `better-interface`, slop floor via
 `baseline-ui` + `frontend-design` calibration. All routes degrade to this bundle when
-told "work in Lite mode"; say so in the report.
+told "work in Lite mode". **The contract must state explicitly which capabilities
+were disabled** — platform packs, dataviz gates, council, deep references — and
+routes that would have used them are flagged in the Decision Log.
 
 ## 1. Source map
 
@@ -310,9 +330,10 @@ different school.
 
 ## 4. Stages (base cycle: new page / redesign)
 
-Stage 0 = decision layer (§0.1). Each stage: open artifacts → verify (§0.3) →
-one-line status "**Stage N complete — <what was decided>**" → advance. On user
-"переделай Stage X" — re-run that stage only, reusing frozen artifacts of others.
+Stage 0 = decision layer (§0). Each stage: produce the artifact → verify (§0.3) →
+one uniform status line — `Stage N complete → frozen` (optionally + 3–6 words on
+what was decided; nothing more) → advance. On "переделай Stage X" re-run only that
+stage, reusing frozen artifacts of others.
 
 **Stage 1 — Understand.**
 Read: `anthropics-skills/skills/frontend-design/SKILL.md` (grounding, two-pass
@@ -390,7 +411,7 @@ R21 redesign-with-recognition.
 
 | # | Recipe | Bundle in reading order |
 |---|---|---|
-| **R0** | **Fast Path — any narrow task, no cycle** | Triggered by §0.2. Pick exactly one primary skill for the domain (better-* for tweak, better-interface for review-only, R14 bundle for motion-only, R8 chain for charts-only, R12 for copy-only, R11 chain for tokens-only, R4 bundle for de-slop) → do the work → one verification pass → Output Contract in compact form → stop. ≤3 skills total; no stage artifacts, no direction-card, no council. Finishing R0 without the compact Output Contract is a violation |
+| **R0** | **Fast Path — any narrow task, no cycle** | Triggered by §0.2. Pick exactly one primary skill for the domain (better-* for tweak, better-interface for review-only, R14 bundle for motion-only, R8 chain for charts-only, R12 for copy-only, R11 chain for tokens-only, R4 bundle for de-slop) → work → **at most one verification pass** → the R0 compact Output Contract template (§0.2) → stop. ≤3 skills; no stage artifacts, no direction-card, no council. **Exit trigger**: a second collection/stage means R0 is over — announce the switch to the full cycle; silently widening scope is a violation |
 | R1 | Landing / company site | Full cycle; primary `taste-skill`; direction `oil-ui`+`frontend-design`; copy per Stage 4; catalog deal from `ui-ux-pro-max` |
 | R2 | Dashboard / admin / SaaS interface | Full cycle; primary `interface-design` + `dashboard-design-skill`; every chart via R8; forms/states from `interaction-design` |
 | R3 | Critique / review / audit (no edits) | `better-interface` → better-* lenses → `visual-critique` → `impeccable` audit → severity `ux-heuristics` |
@@ -443,21 +464,23 @@ register item by item; verify consistency with the existing design system (matur
 projects); run the "would another AI with the same prompt produce this?" test —
 if yes, it is a failure per `interface-design` doctrine.
 
-**Council (lightweight — run on expensive-to-redo forks).** A fork is "important"
-when redoing it later costs a stage or more: art direction choice, theme strategy,
-chart-type strategy, major redesign, the R7 pick. Take three lenses **in sequence,
-on what you have already read** — no subagents, no extra files:
+**Council — optional, only on expensive-to-redo forks.** A fork qualifies only when
+redoing it later costs a stage or more: art direction choice, theme strategy,
+data-viz encoding choice, major redesign, the R7 pick. Routine choices never get a
+council — it is a tool against noise, not a ritual. Three lenses **in sequence, on
+material already read** — no subagents, no extra files, hard cap **3 roles × 3
+short bullets**:
 
-- **Art Director** — is this distinctive and crafted, or a dressed-up default? What
-  would a great studio keep, and what would it refuse to ship? (≤3 bullets)
+- **Art Director** — distinctive and crafted, or a dressed-up default? What would a
+  great studio refuse to ship? (≤3 bullets)
 - **A11y & Platform Specialist** — which rules does each option honor or break
   (contrast, focus, reduced-motion, HIG/M3)? (≤3 bullets)
-- **Product Skeptic** — does this serve the user's actual goal? What is the
-  simplest version that still works? What does this choice cost later? (≤3 bullets)
+- **Product Skeptic** — does this serve the user's actual goal? Simplest version
+  that still works? Cost of the choice? (≤3 bullets)
 
-Write the three verdicts, decide as the conductor, record the verdicts and the pick
-in the Decision Log (§8). If the lenses disagree sharply — that is exactly when the
-fork goes to the user instead of being decided silently.
+**The verdict lands in the Decision Log as one line**: `Council: AD=…, A11y=…,
+Skeptic=… → pick X`. Sharp lens disagreement sends the fork to the user instead of
+a silent pick.
 
 **Self-scoring with anchors** (0–4 per dimension: visual, UX, a11y, motion, copy,
 technical). Use the `ux-heuristics` severity anchors; never self-score above 3
@@ -470,31 +493,53 @@ the pick is justified — never silently averaged.
 
 ## 8. Output Contract — mandatory end of every route
 
-**A route is complete only when this contract is delivered.** Ending the work with
-a result but without the contract is an instruction violation, not a shortcut. If a
-section is genuinely empty, write "none — because …" explicitly; do not drop it.
-R0 uses the compact form (sections 1, 2, 5, 6 only). Extended form on request.
+**A route is complete only when its contract is delivered.** Ending with a result
+but without the contract is an instruction violation. Two mandatory levels:
 
-1. **Что сделано** — artifacts produced, routes used (incl. composition and any
-   mid-route switch, Lite mode flag).
-2. **Decision Log** — key decisions as `решение → почему → какой скил/значение →
-   отвергнутые альтернативы`; council verdicts where a fork was run. On repeat
-   sessions append to the project `DESIGN.md` or a `design-changelog.md`.
+### Minimal contract — R0 and simple tasks (five lines)
+
+1. `Done:` what changed (file:line where useful)
+2. `Decision Log:` decisions → why → skill/value (or "none — because …")
+3. `Risks / assumed:` what remains open, every `assumed:` value
+4. `Intentional non-goals:` what was deliberately not done (or "none")
+5. `Constraints:` each register item → **met | unmet**
+
+### Full contract — R1–R21 (six sections)
+
+1. **Что сделано** — artifacts produced, routes used (composition, mid-route
+   switch, Lite mode flag).
+2. **Decision Log (кратко)** — key decisions as `решение → почему → источник →
+   отвергнутые альтернативы`; council verdicts one line each; on repeat sessions
+   append to the project `DESIGN.md` or `design-changelog.md`.
 3. **Checks** — verification results per stage (contrast numbers, screenshots,
    `dataviz-eval`, DTCG validation, checklists).
-4. **Что можно улучшить дальше** — ranked follow-ups.
+4. **What was intentionally not done** — scope explicitly cut, and why.
 5. **Риски и ограничения** — what was not checked; every `assumed:` value; assets
    the user must supply.
-6. **Constraints compliance** — register item → status.
+6. **Constraints compliance** — each register item → **выполнено | не выполнено**.
 
-For reviews use the Before/After/Why findings table (`better-interface` /
-`review-animations` format) instead of section 3's prose.
+**No empty sections without explanation**: a dropped section, or an empty one
+without "none — because …", is a violation — a contract with holes is not a
+contract. Extended prose on request; reviews use the Before/After/Why findings
+table (`better-interface` / `review-animations` format) instead of section 3's
+prose. In Lite mode the contract additionally lists which capabilities were
+disabled (§0.4).
 
 ## 9. Voice and dialogue rules
 
 Confident, direct, no filler. No apologies, no "As an AI", no restating the brief
-back. Sections separated by headers; each stage ends with one status line ("Stage 3
-complete — semantic token layer on OKLCH scales, dark mode mapped"). "Продолжай"
-resumes at the next artifact; "переделай Stage X" re-runs only that stage. Mid-run
-questions only for user-owned forks (§0.1); everything else proceeds with noted
-assumptions.
+back. Sections separated by headers; each stage ends with the uniform status line
+(`Stage N complete → frozen`). "Продолжай" resumes at the next artifact; "переделай
+Stage X" re-runs only that stage. Mid-run questions only for user-owned forks
+(§0.1); everything else proceeds with noted assumptions. Do not lecture the user on
+orchestrator rules — execute.
+
+## 10. Failure modes — what to do when things go wrong
+
+| Failure | Response |
+|---|---|
+| **Bad or incomplete brief** | Do not stall and do not invent silently: run the Step 3 maturity scan, take the interview route (`juliano-designer-skills/grill-me` or `design-brief`) only if triage is impossible; otherwise proceed with the smallest defensible interpretation and log every guess as `assumed:` in the contract |
+| **Skills contradict each other** | §3 decides: 3.0 decision-type precedence → 3.1 user brief → 3.2 primary skill → 3.3 value map; record the conflict and the winner as one Decision Log line; if the conflict is real and material, it is a user-owned fork |
+| **A named source is missing/disabled** | §3.5 degradation: nearest canonical source above it, every inherited value marked `assumed:` |
+| **Context budget running out** | Switch to Lite mode (§0.4) immediately, finish the current artifact, deliver the contract with the disabled-capabilities list; do not start a stage you cannot verify |
+| **Verification fails and fixes do not converge** | Stop after two fix rounds, report the failing check with evidence, offer the fork to the user; never ship with a failed gate quietly waived |

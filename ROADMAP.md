@@ -12,22 +12,42 @@ shipped it. Statuses:
 2. New ideas land in the priority table first (P0/P1/P2), never directly in an area.
 3. Nothing leaves the file silently: rejected items stay with ❌ and a reason.
 
-## Live priority backlog (re-ranked at every release)
+## Live priority backlog for v2.3 (short list; everything else waits below)
 
-| P | Item | Area | Why now / effort |
+| P | Item | Area | Why |
 |---|---|---|---|
-| P0 | CI: run `verify-references` on every push | 10 | breaks nothing, catches route rot early; tiny workflow file |
-| P0 | ORCHESTRATOR-CHANGELOG.md — behavior diffs per version, not per commit | 9 | users upgrade mid-session; needed for trust |
-| P1 | Machine-readable skill graph (`graph.json`: skill → deps → routes) | 1 | enables lite builds + profile scripts; medium |
-| P1 | Test-brief regression set (10 briefs + expected route/artifacts) | 10 | guards orchestrator behavior changes; medium |
-| P1 | Auto-detect user-installed skills and prefer them over bundled sources | 7 | high practical value; needs discovery convention |
-| P2 | Profile install scripts (web/product/dataviz/motion/native/tokens) | 10 | profiles documented in README; scripts automate them |
-| P2 | design-master-lite repository (auto-generated subset) | 10 | needs the graph first |
-| P2 | CONTRIBUTING.md with hard quality criteria for new collections | 10 | before any community influx |
-| P2 | SOURCES.lock auto-refresh suggestions | 11 | depends on CI |
-| P3 | Design Council as real subagent orchestration | 11 | lightweight council shipped in v2.2; full version needs host support |
+| P0 | CI: run `verify-references` on every push | 10 | catches route rot early; tiny workflow |
+| P0 | ORCHESTRATOR-CHANGELOG.md — behavior diffs per version | 9 | users upgrade mid-session |
+| P1 | Machine-readable skill graph (`graph.json`) | 1 | enables lite builds + profiles |
+| P1 | Test-brief regression set (10 briefs + expected routes/artifacts) | 10 | guards behavior changes |
+| P1 | Auto-detect user-installed skills, prefer over bundled | 7 | high practical value |
+| P2 | Profile install scripts | 10 | automates documented profiles |
 
-## v2.2.0 (this release)
+Parking lot (not scheduled): design-master-lite repo (needs the graph), CONTRIBUTING.md, SOURCES.lock auto-refresh, full subagent Design Council, community routes, freshness ratings, local usage counters.
+
+## v2.3.0 (this release)
+
+- **Decision Layer compressed to an executable five-line checklist** + mandatory
+  routing line (`Route = R# · Mode · Dials · Maturity`) written before any read;
+  details demoted to reference (§0.1).
+- **R0 hardened**: exact closed rules (max one verification pass + compact contract,
+  nothing else), explicit exit trigger with an announcement duty, and a dedicated
+  five-line compact contract template (§0.2).
+- **Output Contract split into Minimal (R0) and Full (R1–R21)** with new mandatory
+  sections: Decision Log (brief), Constraints compliance (met/unmet), "What was
+  intentionally not done"; empty sections without "none — because …" are a violation.
+- **Council made optional and noise-proof**: strict trigger list (art direction,
+  theme strategy, dataviz encoding, major redesign, R7 pick), cap 3×3, verdict is
+  one Decision Log line, routine forks never get it.
+- **Mature projects made imperative**: DS present → new values only with a proven
+  gap; consistency outranks novelty as a rule, breaking it without an explicit user
+  request is a violation.
+- **Iron rule 7**: do not explain orchestrator rules unless asked; uniform status
+  `Stage N complete → frozen`; Lite mode must list disabled capabilities; new §10
+  Failure modes (bad brief / contradicting skills / missing source / context out /
+  non-converging verification).
+
+## v2.2.0
 
 - **R0 Fast Path is first-class** (§0.2 Step 2 + §5 table): execution rules,
   scope-signal backpressure, compact Output Contract mandatory.
@@ -49,10 +69,10 @@ The orchestrator stays compact by design: this file is the memory of everything 
 
 | Item | Status |
 |---|---|
-| Hard decision layer at the start (meta-router → maturity → mode) | 🆕 v2.2 — five numbered steps at the very top, gate before any read |
+| Hard decision layer at the start | 🆕 v2.3 — executable five-line checklist + mandatory routing line before any read; details as reference |
 | Maturity check (greenfield / existing product / design system present) | 🆕 §0.1 |
 | Mandatory verification loops (act → verify → fix) per stage | 🆕 §0.3 table |
-| R0 Fast Path | 🆕 v2.2 — first-class route (§0.2 + §5) with execution rules and compact Output Contract |
+| R0 Fast Path | 🆕 v2.3 — hardened: closed rules, explicit exit trigger with announcement, dedicated compact contract template |
 | Mid-route switching | 🆕 §0.2 + logged in Decision Log |
 | Parallel branches (visual + motion) | 🆕 §0.2, merge at Stage 7 |
 | Explicit handoff artifacts | 🆕 §0.3 (brief-card → direction-card → DESIGN.md → copy-sheet → build → motion-pass → review-report) |
@@ -135,7 +155,7 @@ The orchestrator stays compact by design: this file is the memory of everything 
 
 | Item | Status |
 |---|---|
-| Standardized final report → **Output Contract** | 🆕 v2.2 §8 — mandatory end of every route, compact form for R0 |
+| Standardized final report → **Output Contract** | 🆕 v2.3 — two mandatory levels: Minimal (R0, five lines) and Full (R1–R21) with Decision Log / Constraints compliance / "intentionally not done"; empty sections only with "none — because …" |
 | Sections: done / key decisions / improvements / risks | 🆕 §8 |
 | Visual hierarchy of the answer | 🆕 §8 + §9 |
 | Short report + extended on request | 🆕 §8 |
@@ -192,7 +212,7 @@ The orchestrator stays compact by design: this file is the memory of everything 
 
 | Item | Status |
 |---|---|
-| Design Council (Art Director / A11y / Product / Skeptic) | ◐ v2.2 — lightweight in-session council on expensive forks (§7); 🧪 full subagent council stays P3 |
+| Design Council (Art Director / A11y / Product / Skeptic) | ◐ v2.3 — optional, strict trigger list (expensive forks only), cap 3×3, one-line verdict in Decision Log; 🧪 full subagent council stays in the parking lot |
 | Generate several variants + pick by criteria | ✅ Explore mode + R7 |
 | In-session learning (remember user's good decisions) | 🧪 via Decision Log + DESIGN.md carry-over |
 | Strict Brand vs Exploratory | 🆕 dials (Strictness × Variance) |
