@@ -5,7 +5,7 @@
 **Единая библиотека дизайн-скилов для ИИ-агентов: 30 открытых коллекций,
 ≈350 уникальных скилов и один оркестратор, который ведёт агента от брифа до ревью.**
 
-[![Version](https://img.shields.io/badge/version-v2.0.0-8A2BE2)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-v2.1.0-8A2BE2)](SKILL.md)
 [![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![Skills](https://img.shields.io/badge/skills-~350%20%2F%20548%20SKILL.md-8A2BE2)](INDEX.md)
 [![Sources](https://img.shields.io/badge/collections-30-blue)](#состав-библиотеки)
@@ -52,6 +52,60 @@ npx skills add landie3310-bot/Design-master
 mode»: оркестратор + ровно пять коллекций — `frontend-design` (Anthropic),
 `taste-skill`, `emil-skills`, `better-interface` (jakub), `baseline-ui` (ibelick).
 Все маршруты деградируют до этой связки, отчёт это помечает.
+
+**Профили** — точечная установка нескольких коллекций вместо всей библиотеки:
+
+| Профиль | Скопировать из `sources/` | Маршруты |
+|---|---|---|
+| `web` | taste-skill, oil-ui, jakub-skills, ibelick-ui-skills, unslop, world-class-web-design-os | R1, R4, R7, R19 |
+| `product` | interface-design, dashboard-design-skill, designer-skills, ibelick-ui-skills, jakub-skills | R2, R3, R12 |
+| `dataviz` | data-visualization-skill, karthik-dataviz, dataviz-design-skill, dashboard-design-skill | R8 |
+| `motion` | emil-skills, motion-design-skill, design-motion-principles, oil-ui | R14, R20 |
+| `native` | platform-design-skills, hig-agent-skills, material-design-3, emil-skills | R9, R10 |
+| `tokens` | design-tokens-skill, design-system-skills, jakub-skills, ibelick-ui-skills | R11, R13 |
+
+**Хорошие и плохие промпты:**
+
+| ❌ Плохо | ✅ Хорошо |
+|---|---|
+| «Сделай красиво» | «Собери лендинг для [продукт], аудитория [X]. Бриф: …. Маршрут R1, Balanced. Constraint: без фиолетового и без стоковых фото» |
+| «Улучши дизайн» (без критерия) | «Этот дэшборд выглядит как AI-мусор. Маршрут R4: unslop + design-deslop, потом ревью-гейт. Ничего не переписывай логически» |
+| «Прочитай все скилы и сделай» | «Прочитай SKILL.md, работай в Lite mode. Тема: дашборд аналитики. Каждый график — через R8 и dataviz-eval» |
+| «Добавь анимации, где сочтёшь нужным» | «Motion-pass по R14 на Balanced-диалах: только feedback-состояния, без scroll-хореографии. Стандарты ревью — review-animations» |
+
+Промпт для выбора направления: «Дай 3 разных направления для [продукт], не 3 оттенка
+одного — R7 + Explore-режим, сравнение side-by-side, потом я выберу».
+
+## Что нового в v2.1.0 — decision layer и контроль качества
+
+- **Decision layer** в начале оркестратора: meta-router («нужен ли он вообще»),
+  **maturity check** (greenfield / существующий продукт / есть design system),
+  режимы **Execute / Explore** и **Conservative / Balanced / Aggressive** с пятью
+  dials (Variance, Motion, Density, Strictness, Novelty) — авто-выбор из брифа +
+  ручное переопределение одной строкой.
+- **Constraints register и frozen decisions**: пользовательские ограничения
+  («без фиолетового», «оставить типографику») фиксируются письменно и проверяются
+  на каждом гейте; принятые решения не пересматриваются без причины.
+- **Handoff-артефакты + verification loops**: каждый этап заканчивается именованным
+  артефактом (brief-card → direction-card → DESIGN.md → copy-sheet → build →
+  motion-pass → review-report) и обязательной проверкой act → verify → fix;
+  лимиты чтения (≤3 скила, ≤5 файлов на этап).
+- **Частичное выполнение, смена маршрута в середине, параллельные ветки** (visual +
+  motion), перезапуск отдельного этапа («переделай Stage X»).
+- **Red-team гейт и калиброванная самооценка** (0–4 по шести осям с якорями; оценка
+  выше 3 — только с артефактом проверки). Альтернативы на ключевых развилках в
+  Explore/Aggressive. Запрет на «усреднение» стилей.
+- **Нормативные приоритеты конфликтов по типу решения**: a11y/платформа выше вкуса,
+  performance-числа выше эстетики, консистентность с DS выше новизны на зрелых
+  проектах. Правила деградации при отсутствии/отключении коллекции (`assumed:`).
+- **Стандартный отчёт**: Что сделано / **Decision Log** / Checks / Улучшения / Риски /
+  Constraints compliance; короткая версия по умолчанию, развёрнутая по запросу.
+- **Новые маршруты**: R19 moodboard/exploration, R20 motion system, R21 редизайн с
+  сохранением узнаваемости; композиция маршрутов (R2+R8, R3+R4).
+- **Тон и диалог**: уверенный голос без воды и извинений, статусы «Stage N complete»,
+  «продолжай»/«переделай Stage X» без повторения контекста, молчаливый/объясняющий
+  режимы.
+- **[ROADMAP.md](ROADMAP.md)** — disposition всего бэклога (~90 пунктов) по статусам.
 
 ## Что нового в v2.0.0
 
@@ -306,9 +360,10 @@ cp -r sources/taste-skill/skills/taste-skill       .claude/skills/design-taste-f
 
 ```
 design-master-full/
-├── SKILL.md             ← оркестратор: MUST FOLLOW, стоп-условия, этапы, маршруты R1–R18
+├── SKILL.md             ← оркестратор v2.1: decision layer, dials, артефакты+верификация, R1–R21
 ├── INDEX.md             ← опись: карта «маршрут → primary» + 30 коллекций и инвентарь
 ├── SOURCES.lock.md      ← запиненные коммиты 30 источников + процедура обновления
+├── ROADMAP.md           ← бэклог и disposition улучшений по статусам
 ├── README.md            ← этот файл
 ├── scripts/             ← verify-references: проверка путей оркестратора
 └── sources/             ← 30 оригинальных репозиториев, как есть
