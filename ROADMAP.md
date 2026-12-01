@@ -12,20 +12,57 @@ shipped it. Statuses:
 2. New ideas land in the priority table first (P0/P1/P2), never directly in an area.
 3. Nothing leaves the file silently: rejected items stay with ❌ and a reason.
 
-## Live priority backlog for v2.3 (short list; everything else waits below)
+## Live priority backlog for v2.5 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|
-| P0 | CI: run `verify-references` on every push | 10 | catches route rot early; tiny workflow |
-| P0 | ORCHESTRATOR-CHANGELOG.md — behavior diffs per version | 9 | users upgrade mid-session |
-| P1 | Machine-readable skill graph (`graph.json`) | 1 | enables lite builds + profiles |
-| P1 | Test-brief regression set (10 briefs + expected routes/artifacts) | 10 | guards behavior changes |
-| P1 | Auto-detect user-installed skills, prefer over bundled | 7 | high practical value |
-| P2 | Profile install scripts | 10 | automates documented profiles |
+| P0 | CI: run `verify-references` (incl. graph.json) on every push | 10 | catches route rot early; tiny workflow |
+| P1 | design-master-lite repository — auto-generated from graph.json | 10 | graph now exists; lite = graph owners + their sources |
+| P1 | SOURCES.lock auto-refresh suggestions via CI | 11 | depends on the same CI |
+| P2 | Community routes via PR + graph.json validation | 10 | needs CONTRIBUTING.md first |
+| P2 | Freshness/stars rating in SOURCES.lock refresh procedure | 10 | cheap to compute, useful signal |
 
-Parking lot (not scheduled): design-master-lite repo (needs the graph), CONTRIBUTING.md, SOURCES.lock auto-refresh, full subagent Design Council, community routes, freshness ratings, local usage counters.
+Parking lot (not scheduled): full subagent Design Council, local usage counters, CONTRIBUTING.md (before community influx).
 
-## v2.3.0 (this release)
+## Definition of Done — v2.4.0 (met)
+
+- [x] graph.json exists and is checked by verify-references
+- [x] Routing line contains Owner (+ Confidence)
+- [x] No stage goes past 2 failed verification rounds (rule + §10 row)
+- [x] Build does not start without an accepted direction-card on R1/R2/R7/R19
+- [x] Ban-list scan always precedes the Output Contract (§3.4 table)
+- [x] Stage 7 runs the four-lens minimum with severity + exact fix
+- [x] Output Contract shows owner per stage, fix rounds, ban-list result, assumptions
+- [x] ORCHESTRATOR-CHANGELOG.md and tests/briefs.md shipped
+
+## v2.4.0 (this release)
+
+- **Skill Graph**: `graph.json` v1 — route → owner/support, stage → owner/secondary
+  pool/artifact, rules (1 owner, ≤1 secondary, ≤3 skills, ≤5 files, 2 fix rounds),
+  named fallback chains; graph outranks SKILL.md prose; verifier now checks it.
+- **One owner per stage** + routing line `Owner = <skill>`; three-plus skills per
+  stage is a violation.
+- **Verification limits**: max 2 fix rounds per stage → early stop with evidence;
+  "never silently waive a failed gate after 2 rounds".
+- **Direction Deal gate**: R1/R2/R7/R19 cannot reach Build without an accepted
+  direction-card carrying visual thesis, palette deal, type deal, 1 signature
+  moment, ban-list items.
+- **Hard ban-list scan** (§3.4): Inter-by-default, purple/indigo gradient defaults,
+  cards-in-cards, generic 3-column feature grids, fake social proof — fix or
+  `kept because …` before the contract.
+- **Multi-lens review**: Stage 7 four-lens minimum (visual, a11y/platform,
+  motion/states, copy/empty-error), each finding with severity and exact fix.
+- **Browser/viewport gate**: ≥2 viewports, console clean, edge+empty rendered at
+  Stage 5/7; unavailable → `assumed: no browser verification`.
+- **Confidence rule**: high/medium/low in the decision layer; low → 1–3 questions or
+  an explicit assumptions list, never silent guessing.
+- **Output Contract sync**: Full adds owner-per-stage, fix rounds used, ban-list
+  scan result; Minimal stays 5 lines.
+- **ORCHESTRATOR-CHANGELOG.md** — behavior diffs for mid-session upgraders (2.1→2.4).
+- **tests/briefs.md** — 12-brief manual regression set with expected route/owner/
+  artifacts/gates.
+
+## v2.3.0
 
 - **Decision Layer compressed to an executable five-line checklist** + mandatory
   routing line (`Route = R# · Mode · Dials · Maturity`) written before any read;
@@ -86,8 +123,8 @@ The orchestrator stays compact by design: this file is the memory of everything 
 | Dials (Variance, Motion, Density, Strictness, Novelty) | 🆕 §0.1 table |
 | Auto-pick of dials from the brief + manual override | 🆕 §0.1 |
 | Meta-router "is the orchestrator needed at all" | 🆕 §0.1 |
-| Skill graph instead of a flat list | ◐ partially — route→primary map in INDEX.md; 🔜 machine-readable graph file |
-| Temporarily disabling whole collections | 🆕 §3.5 degradation rules |
+| Skill graph instead of a flat list | 🆕 v2.4 — `graph.json` v1 (routes/stages/owners/rules/fallbacks), outranks prose, checked by verifier |
+| Temporarily disabling whole collections | 🆕 §3.5 degradation rules; v2.4 adds named fallback chains per domain in graph.json |
 
 ## 2. Quality and result control
 
@@ -192,7 +229,7 @@ The orchestrator stays compact by design: this file is the memory of everything 
 | "Which route when" table | ✅ v2.0 README |
 | Pipeline diagram | ✅ v2.0 README |
 | Common agent mistakes and how to avoid them | 🆕 §6 Don'ts + §7 red team |
-| Orchestrator changelog | 🔜 (release notes serve for now) |
+| Orchestrator changelog | 🆕 v2.4 — ORCHESTRATOR-CHANGELOG.md (routing/violations/contract diffs per version) |
 | Install recommendations (full / lite / profiles) | 🆕 README "Profiles" |
 
 ## 10. Ecosystem
@@ -202,9 +239,10 @@ The orchestrator stays compact by design: this file is the memory of everything 
 | Real design-master-lite repository | 🔜 (for now: Lite mode + spot install) |
 | Profile builds (web / product / motion / dataviz / native) | 🔜 (spot install from INDEX covers the need; scripts later) |
 | Rating/freshness system for incoming collections | 🔜 |
-| Automated broken-link and staleness check | ◐ scripts/verify-references (manual); 🔜 CI on push |
+| Automated broken-link and staleness check | ✅ scripts/verify-references (manual; v2.4 also checks graph.json and briefs); 🔜 CI on push |
 | CONTRIBUTING.md with hard quality criteria | 🔜 |
-| Test briefs + expected results (regression set) | 🔜 |
+| Test briefs + expected results (regression set) | 🆕 v2.4 — tests/briefs.md (12 briefs with expected route/owner/artifacts/gates) |
+| ORCHESTRATOR-CHANGELOG | 🆕 v2.4 — behavior diffs 2.1→2.4 for mid-session upgraders |
 | Community routes | 🔜 |
 | Usage metrics badges | ❌ no telemetry by design (privacy); local counters possible later |
 

@@ -17,7 +17,7 @@ $allFiles = Get-ChildItem $srcRoot -Recurse -File | ForEach-Object {
     ('sources/' + $_.FullName.Substring($srcRoot.Length + 1)).Replace('\', '/').ToLowerInvariant()
 }
 
-$filesToCheck = @('SKILL.md', 'INDEX.md', 'README.md')
+$filesToCheck = @('SKILL.md', 'INDEX.md', 'README.md', 'graph.json', 'tests/briefs.md', 'ORCHESTRATOR-CHANGELOG.md')
 $missing = @{}
 $checked = 0
 

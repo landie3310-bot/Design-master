@@ -1,0 +1,100 @@
+# ORCHESTRATOR-CHANGELOG — behavior diffs
+
+Only what changes **how the orchestrator behaves** — not the library content.
+For agents and users who upgrade mid-session: read the diff between your version
+and the current one before continuing a session. Library content changes live in
+`SOURCES.lock.md` and release notes.
+
+Format per version: Routing changed / New violations / No longer skippable /
+Contract changed.
+
+## 2.4.0 (from 2.3.x)
+
+**Routing changed**
+- `graph.json` added: route → owner/support, stage → owner/secondary pool, stage →
+  artifact, fallback chains. `graph.json` outranks SKILL.md prose when they disagree.
+- Routing line now carries `Owner = <primary skill>` and `Confidence = high|medium|low`.
+- Each stage has one primary owner (Stage 1 `frontend-design`, 2 `oil-ui/design-direction`,
+  3 `create-design-md`, 4 `ux-writing-skill`, 5 route owner, 6 `emil-design-eng`,
+  7 `better-interface`) and max one secondary.
+- Named fallback chains for motion / dataviz / tokens / a11y / anti-slop (§3.5).
+
+**New violations**
+- Opening a skill neither the route nor `graph.json` names.
+- Three or more skills open for one stage (owner + 2 secondaries).
+- Starting Stage 5 (Build) without an accepted direction-card on R1/R2/R7/R19.
+- Shipping a §3.4 hard-ban-list hit without fix or explicit `kept because …`.
+- Waiving a failed verification gate after 2 fix rounds without user OK.
+- Guessing silently on a low-confidence brief (must ask 1–3 questions or log
+  explicit assumptions).
+
+**No longer skippable**
+- direction-card mandatory fields: visual thesis, palette deal, type deal,
+  1 signature moment, ban-list items.
+- Stage 7 four-lens minimum (visual/hierarchy, a11y/platform, motion/states,
+  copy/empty-error), each finding with severity and exact fix.
+- Stage 5/7 browser gate: ≥2 viewports, console clean, edge+empty rendered —
+  or `assumed: no browser verification` in the Decision Log.
+- §3.4 hard ban-list scan before the Output Contract.
+
+**Contract changed**
+- Full contract adds: owner per stage, fix rounds used per stage, ban-list scan
+  result, `assumed: no browser verification` class of risks.
+- Minimal (R0) contract fixed to 5 lines: Done / Decision Log / Constraints /
+  Risks-assumed / Intentional non-goals.
+
+## 2.3.0 (from 2.2.x)
+
+**Routing changed**
+- Decision Layer compressed to a five-line checklist; a **routing line**
+  (`Route/Mode/Intensity/Dials/Maturity`) is mandatory before any read.
+- R0 closed rules: max one verification pass + compact contract; explicit exit
+  trigger with an announcement duty.
+
+**New violations**
+- Reading anything before the routing line exists.
+- A second collection/stage/pass inside R0 without announcing the switch to the
+  full cycle.
+- Empty Output Contract section without "none — because …".
+- Breaking consistency on a mature project (DS present) without a proven gap or an
+  explicit user request.
+
+**No longer skippable**
+- Constraints compliance section (met/unmet per item) in the Full contract.
+- Lite-mode disabled-capabilities list in the contract.
+
+**Contract changed**
+- Minimal (R0) and Full (R1–R21) levels formalized.
+
+## 2.2.0 (from 2.1.x)
+
+**Routing changed**
+- Decision Layer = five numbered steps before any read.
+- R0 is a first-class route with its own §5 row.
+
+**New violations**
+- Opening a skill outside the route (iron rule with violation framing).
+- Finishing a route without the Output Contract.
+- Matching the wrong platform pack (Material on iOS / HIG on Android).
+- Running the Council on routine forks (only expensive-to-redo forks qualify; cap
+  3×3; verdict = one Decision Log line).
+
+**Contract changed**
+- §8 renamed to Output Contract; mandatory for every route.
+
+## 2.1.0 (from 2.0.x)
+
+**Routing changed**
+- Decision layer added: meta-router, maturity check, Execute/Explore, intensity
+  dials, constraints register, frozen decisions.
+- Handoff artifacts per stage with act→verify→fix loops; reading budget
+  (≤3 skills, ≤5 files per stage).
+- New routes R19 (moodboard), R20 (motion system), R21 (redesign with
+  recognizability); route composition documented.
+
+**New violations**
+- Stage advancing without its verification artifact.
+- Re-opening frozen decisions without cause.
+
+**Contract changed**
+- Standardized report with Decision Log and constraints compliance.

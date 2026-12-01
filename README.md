@@ -5,7 +5,7 @@
 **Единая библиотека дизайн-скилов для ИИ-агентов: 30 открытых коллекций,
 ≈350 уникальных скилов и один оркестратор, который ведёт агента от брифа до ревью.**
 
-[![Version](https://img.shields.io/badge/version-v2.3.0-8A2BE2)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-v2.4.0-8A2BE2)](SKILL.md)
 [![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![Skills](https://img.shields.io/badge/skills-~350%20%2F%20548%20SKILL.md-8A2BE2)](INDEX.md)
 [![Sources](https://img.shields.io/badge/collections-30-blue)](#состав-библиотеки)
@@ -75,6 +75,27 @@ mode»: оркестратор + ровно пять коллекций — `fro
 
 Промпт для выбора направления: «Дай 3 разных направления для [продукт], не 3 оттенка
 одного — R7 + Explore-режим, сравнение side-by-side, потом я выберу».
+
+## Что нового в v2.4.0 — production-agent паттерны
+
+**`graph.json`** — машиночитаемый skill graph: route → owner/support, stage →
+owner/secondary pool, правила (1 owner, ≤1 secondary, ≤3 skills, ≤5 files, 2 fix
+rounds) и именованные fallback-цепочки; граф главнее прозы SKILL.md, verifier
+проверяет и его. Routing-строка получила `Owner = <skill>` и `Confidence =
+high|medium|low` (low → 1–3 вопроса или явный assumptions-лист, без тихих догадок).
+Верификация: **максимум 2 fix-раунда на этап** — не сошлось → стоп с доказательством,
+«никогда не замалчивай несошедшийся gate после 2 раундов». **Direction Deal gate**:
+R1/R2/R7/R19 не доходят до Build без принятой direction-card с полями visual thesis ·
+palette deal · type deal · 1 signature moment · ban-list items. **Жёсткий ban-list
+scan** (§3.4): Inter-by-default, фиолетовые градиенты, cards-in-cards, generic
+3-column grids, фейковое соцдоказательство — fix или `kept because …`. **Multi-lens
+review**: Stage 7 — минимум 4 линзы (visual, a11y/platform, motion/states,
+copy/empty-error), каждая находка с severity и точным фикс. **Browser gate**: ≥2
+viewports, чистая консоль, edge+empty states — иначе `assumed: no browser
+verification`. Output Contract показывает owner-per-stage, fix rounds, ban-list
+результат. Новый **ORCHESTRATOR-CHANGELOG.md** (behavior diffs для обновляющихся
+mid-session) и **tests/briefs.md** (12 брифов ручной регрессии). DoD v2.4 выполнен —
+[ROADMAP](ROADMAP.md).
 
 ## Что нового в v2.3.0 — читаемость и дисциплина
 
@@ -381,13 +402,16 @@ cp -r sources/taste-skill/skills/taste-skill       .claude/skills/design-taste-f
 
 ```
 design-master-full/
-├── SKILL.md             ← оркестратор v2.1: decision layer, dials, артефакты+верификация, R1–R21
-├── INDEX.md             ← опись: карта «маршрут → primary» + 30 коллекций и инвентарь
-├── SOURCES.lock.md      ← запиненные коммиты 30 источников + процедура обновления
-├── ROADMAP.md           ← бэклог и disposition улучшений по статусам
-├── README.md            ← этот файл
-├── scripts/             ← verify-references: проверка путей оркестратора
-└── sources/             ← 30 оригинальных репозиториев, как есть
+├── SKILL.md                 ← оркестратор v2.4: decision layer, dials, gates, R0–R21
+├── graph.json               ← машиночитаемый skill graph: owners, stages, rules, fallbacks
+├── INDEX.md                 ← опись: карта «маршрут → primary» + 30 коллекций и инвентарь
+├── SOURCES.lock.md          ← запиненные коммиты 30 источников + процедура обновления
+├── ORCHESTRATOR-CHANGELOG.md← behavior diffs оркестратора по версиям (для mid-session)
+├── ROADMAP.md               ← живой приоритетный бэклог и Definition of Done
+├── README.md                ← этот файл
+├── scripts/                 ← verify-references: проверка путей (SKILL/INDEX/README/graph)
+├── tests/briefs.md          ← 12 брифов ручной регрессии маршрутизации
+└── sources/                 ← 30 оригинальных репозиториев, как есть
     ├── anthropics-skills/  ├── karthik-dataviz/          ├── material-design-3/
     ├── ui-ux-pro-max/      ├── design-tokens-skill/      ├── ux-writing-skill/
     ├── taste-skill/        ├── design-system-skills/     ├── world-class-web-design-os/

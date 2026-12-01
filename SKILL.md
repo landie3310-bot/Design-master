@@ -14,7 +14,7 @@ description: >-
   report with a decision log. See INDEX.md for the inventory, SOURCES.lock.md for
   pinned versions.
 metadata:
-  version: 2.3.0
+  version: 2.4.0
   license: mixed — per-source licenses, see SOURCES.lock.md and sources/*/LICENSE*
 ---
 
@@ -44,29 +44,47 @@ all five are answered and the routing line is written:**
 **After the five steps, write the routing line** into your working log before
 opening anything:
 
-`Route = R# (+composition) · Mode = Execute|Explore · Intensity = C|B|A ·
-Dials = variance/motion/density/strictness/novelty · Maturity = greenfield|existing|ds-present`
+`Route = R# (+composition) · Owner = <primary skill> · Mode = Execute|Explore ·
+Intensity = C|B|A · Dials = variance/motion/density/strictness/novelty ·
+Maturity = greenfield|existing|ds-present · Confidence = high|medium|low`
 
 The routing line is what prevents the layer from being silently skipped — reading
 anything before it exists is a violation.
 
+**Skill graph (graph.json).** The graph is the machine-readable routing source:
+route → owner/support, stage → owner/secondary pool, stage → artifact, fallback
+chains. **Read only the nodes the graph names for your current Route and Stage;
+opening anything else is a violation.** When SKILL.md prose and `graph.json`
+disagree, `graph.json` wins (it is generated and checked).
+
+**Confidence (Step 4.5).** Rate the brief: **high** — brief is complete, proceed
+normally. **medium** — gaps that triage can absorb: proceed with an explicit
+assumptions list in the contract. **low** — bad, contradictory, or missing hard
+constraints: **never guess silently** — ask 1–3 targeted questions (only what the
+user owns) or continue with the assumptions list if the user is unavailable; log
+the choice in the Decision Log.
+
 ### Iron rules — violation of any of these is a broken instruction
 
-1. **Read only what the route names.** If you opened a skill no route points to —
-   you have violated the instruction: close it and return to the route.
+1. **Read only what the route and graph.json name.** Opening a skill neither the
+   route nor `graph.json` points to is a violation — close it and return.
+   **Progressive disclosure**: a skill's core rules first; deep references only
+   when the current case explicitly triggers them (deep files count separately
+   from the reading budget).
 2. **Values come from the §3 canonical sources.** Inventing a duration, curve,
    contrast ratio or chart encoding from memory is a violation.
 3. **User brief, constraints register and project `DESIGN.md` outrank every skill.**
-4. **No stage advances without its verification loop (§0.3); no delivery without
-   the anti-slop pass (§3.4) and the review gate (§7); no route completes without
-   the Output Contract (§8).** A "finished" route without §8 is not finished — it is
-   a violation.
+4. **No stage advances without its verification loop (§0.3) — max 2 fix rounds,
+   then stop and report (§10); no delivery without the anti-slop pass (§3.4) and
+   the review gate (§7); no route completes without the Output Contract (§8).**
 5. **Match the platform pack to the platform.** Material rules on iOS or HIG rules
    on Android is a violation.
 6. **No silent scope growth.** A "small tweak" that starts opening a second
    collection has outgrown R0 — stop and switch per §0.2.
 7. **Do not explain the orchestrator's rules to the user unless asked.** Execute;
    the report carries the reasoning.
+8. **One primary owner per stage.** Exactly one owner skill, at most one secondary;
+   three or more skills open for one stage is a violation (`graph.json` → `rules`).
 
 ## 0.1 Decision-layer details (reference for the checklist above)
 
@@ -157,22 +175,38 @@ in parallel, merging at Stage 7), **per-stage stop** (deliver Stage N and wait f
 ## 0.3 Handoff artifacts and verification loops
 
 Every stage ends with a named artifact and a mandatory **act → verify → fix** loop.
-An unverified artifact does not advance.
+An unverified artifact does not advance. **Verification limits**: at most **2 fix
+rounds per stage**; if the check still fails after round 2 — stop, report the
+failing check with evidence, and offer the fork to the user. **Never silently waive
+a failed gate after 2 rounds** — waiving without the user's explicit OK is a
+violation (see §10).
+
+**One primary owner per stage**: exactly one owner skill, at most one secondary
+(from the graph's secondary pool); opening three or more skills for a stage is a
+violation. The owner is written in the routing line and per stage in the contract.
 
 | Stage | Handoff artifact | Verification loop (minimum) |
 |---|---|---|
 | 1 Understand | brief-card: audience, main verb, kind, feelings, asset inventory | re-read brief; mismatch items flagged |
-| 2 Art direction | direction-card: dials chosen, teardown elements, tone dials | difference check; ban-list scan (§3.4) |
+| 2 Art direction | **direction-card** — dials chosen, teardown elements, tone dials, plus the mandatory fields: **visual thesis · palette deal · type deal · 1 signature moment · ban-list items** | difference check; ban-list scan (§3.4) |
 | 3 System | `DESIGN.md` / tokens file | DTCG validity (`design-tokens-skill`), contrast checks |
 | 4 Content design | copy-sheet per surface | voice check, error/empty states wired, ban vocabulary |
-| 5 Build | running build | screenshots ≥2 viewports, console clean, responsive pass, edge cases + empty states rendered |
+| 5 Build | running build | **browser/viewport gate**: screenshots ≥2 viewports, console clean, edge + empty states rendered, responsive pass. No browser tools → explicit degradation: `assumed: no browser verification` in the Decision Log |
 | 6 Polish | motion-pass | reduced-motion honored, perf budget, feel review |
-| 7 Review | review-report (§8) | checklists executed, charts through `dataviz-eval`, red-team run |
+| 7 Review | review-report (§8) | **multi-lens review** (4 lenses minimum: visual/hierarchy · a11y/platform · motion/states · copy/empty-error states — each finding with severity and an exact value/fix when possible), checklists executed, charts through `dataviz-eval`, red-team run |
 
-**Reading budget per stage**: ≤3 primary skills and ≤5 files, except the review
-stage. Prefer the short core rules of a skill; open deep references only for your
-exact case; if a skill says "skip this when X" — obey it. Keep a session note of
-rules already applied so later stages reuse them instead of re-reading.
+**Direction Deal gate** (routes R1 / R2 / R7 / R19 and any full cycle with direction
+work): Stage 2 ends with the direction-card; **Stage 5 (Build) must not start
+without an accepted direction-card** — accepted means the user approved it, or the
+mode is Execute with a logged auto-accept rationale. Starting Build without it is a
+violation.
+
+**Reading budget per stage**: ≤3 skills (owner + max 1 secondary + 1 contingency)
+and ≤5 files, except the review stage. **Deep references are counted separately and
+open only on trigger** — when the current case explicitly matches the reference's
+subject. Prefer core rules; if a skill says "skip this when X" — obey it. Keep a
+session note of rules already applied so later stages reuse them instead of
+re-reading.
 
 ## 0.4 Lite mode (context budget is tight)
 
@@ -323,14 +357,36 @@ any skill. **3.2** The primary skill of the route — its rules outrank "adjacen
 `unslop` + `interface-design` design-deslop +
 `world-class-web-design-os/.codex/skills/ai-smell-detector`.
 
+**Hard ban-list — mandatory scan before the Output Contract.** Check the build for
+each item; a hit is either fixed or kept with an explicit `kept because …` line in
+the Decision Log — silently shipping a hit is a violation:
+
+| AI-default | Pass condition |
+|---|---|
+| Inter-by-default typography | a deliberate typeface choice with a reason |
+| purple/indigo gradient defaults | palette from the direction-card deal, not the habit |
+| cards-in-cards nesting | flat hierarchy or a named structural reason |
+| generic 3-column feature grids | layout justified by content, not template |
+| fake social proof / empty metrics | real data, or removed |
+
 **3.5 Degradation.** If a named source is absent or disabled (user removed a
-collection), degrade to the nearest source of truth above it and mark every value
-inherited that way as `assumed:` in the report. Never silently substitute a
+collection), degrade to the next **named fallback** from `graph.json` → `fallbacks`
+(motion: emil → motion-design-skill → design-motion-principles; dataviz:
+data-visualization-skill → karthik selector/eval → dataviz-design-skill; tokens:
+design-tokens-skill → design-system-skills/tokens → better-colors; a11y:
+better-accessibility → design-system-skills/accessibility → platform web; anti-slop:
+baseline-ui → impeccable craft-floor → unslop → oil-ui ban list) and mark every
+value inherited that way as `assumed:` in the contract. Never silently substitute a
 different school.
 
 ## 4. Stages (base cycle: new page / redesign)
 
-Stage 0 = decision layer (§0). Each stage: produce the artifact → verify (§0.3) →
+Stage 0 = decision layer (§0). Each stage has **one primary owner** (graph.json →
+`stages`; owner = `frontend-design` for Stage 1, `oil-ui/design-direction` for
+Stage 2, `create-design-md` for Stage 3, `ux-writing-skill` for Stage 4, route
+owner for Stage 5, `emil-design-eng` for Stage 6, `better-interface` for Stage 7)
+and at most one secondary from the stage's secondary pool — three or more skills
+per stage is a violation. Produce the artifact → verify (§0.3; max 2 fix rounds) →
 one uniform status line — `Stage N complete → frozen` (optionally + 3–6 words on
 what was decided; nothing more) → advance. On "переделай Stage X" re-run only that
 stage, reusing frozen artifacts of others.
@@ -352,7 +408,10 @@ marketing pages: `wondelai-skills/plugins/ux-design/skills/top-design`. Optional
 `juliano-designer-skills/frontend-design`. Quick system: `search.py "<product>" --design-system`.
 Several directions — `jakub-skills/skills/variant` + `oil-ui` style-explorer.
 Pre-code checks: `designer-skills/visual-critique/skills/critique-*` per mock.
-Output: direction-card(s); in Explore mode — 2–3 distinct ones (not shades of one).
+Output: **direction-card(s)** with the mandatory fields — visual thesis, palette
+deal, type deal, 1 signature moment, ban-list items; in Explore mode — 2–3 distinct
+ones (not shades of one). This card is the Direction Deal (§0.3): Build does not
+start without an accepted card on R1/R2/R7/R19.
 
 **Stage 3 — System: tokens and DESIGN.md.**
 Read: `ibelick-ui-skills/skills/create-design-md/SKILL.md` (protocol, schema) → tokens
@@ -371,7 +430,8 @@ onboarding) → `jakub-skills/skills/better-writing` (errors that name the fix) 
 landing pages: `taste-skill` copy references (`copy.md`, `copy-voice.md`,
 `copy-tells.md`). Empty/error/loading states are a mandatory sub-step. Output: copy-sheet.
 
-**Stage 5 — Build.**
+**Stage 5 — Build** (route owner leads; cannot start without the accepted
+direction-card on R1/R2/R7/R19 — §0.3 Direction Deal gate).
 - Landing / company site: `taste-skill` primary (starter kit, sections, photos/icons
   via its scripts; read only the references you use).
 - Product UI (dashboard/admin/SaaS): `interface-design` + `dashboard-design-skill`
@@ -397,7 +457,8 @@ cookbook/anti-patterns — `design-motion-principles`; feel and physics —
 performance: `fixing-motion-performance`, `emil-skills/skills/animation-performance`.
 Output: motion-pass.
 
-**Stage 7 — Review gate and report.** See §7; engine: `better-interface`.
+**Stage 7 — Review gate and report.** See §7; engine: `better-interface`; minimum
+four lenses (§0.3); Output Contract (§8).
 
 ## 5. Routes → bundles (reading order)
 
@@ -452,11 +513,24 @@ R21 redesign-with-recognition.
 
 ## 7. Review gate, red team, scoring
 
-Engine: `jakub-skills/skills/better-interface` (lens order: a11y → layout → writing →
-typography → colors → UI → motion; fix ladder Delete→platform→reuse→correct→add) →
-screen audits: `designer-skills/visual-critique/*` + severity from `ux-heuristics` →
-in-depth: `impeccable` (`critique.md`, `audit.md` — P0–P3) → charts: every chart
-passes `karthik-dataviz/dataviz-eval` → slop pass: §3.4 + `unslop`.
+**Multi-lens review — always at least four lenses, in this order** (every finding
+carries: the finding, a severity — Block/Should-fix/Note per `ux-heuristics` — and
+an exact value/fix where possible):
+
+1. **Visual / hierarchy** — layout, spacing, type scale, contrast of hierarchy
+   (`better-interface` visual lenses, `visual-critique`).
+2. **A11y / platform** — WCAG criteria, focus, target sizes, HIG/M3 conformance
+   (`better-accessibility`, `platform-design-skills/skills/web|ios|android`).
+3. **Motion / states** — animation values, reduced-motion, state coverage, hover/
+   focus/press (`review-animations` STANDARDS, `state-machine`).
+4. **Copy / empty-error states** — voice, error messages that name the fix, empty/
+   loading/error states rendered (`ux-writing-skill`, `better-writing`).
+
+Engine: `jakub-skills/skills/better-interface` (lens order above; fix ladder
+Delete→platform→reuse→correct→add) → screen audits: `designer-skills/visual-critique/*`
++ severity from `ux-heuristics` → in-depth: `impeccable` (`critique.md`, `audit.md`
+— P0–P3) → charts: every chart passes `karthik-dataviz/dataviz-eval` → slop pass:
+§3.4 ban-list scan + `unslop`.
 
 **Red team (mandatory before delivery).** Attack your own result: find the three
 weakest spots an experienced designer would flag first; check the constraints
@@ -500,22 +574,24 @@ but without the contract is an instruction violation. Two mandatory levels:
 
 1. `Done:` what changed (file:line where useful)
 2. `Decision Log:` decisions → why → skill/value (or "none — because …")
-3. `Risks / assumed:` what remains open, every `assumed:` value
-4. `Intentional non-goals:` what was deliberately not done (or "none")
-5. `Constraints:` each register item → **met | unmet**
+3. `Constraints:` each register item → **met | unmet**
+4. `Risks / assumed:` what remains open, every `assumed:` value
+5. `Intentional non-goals:` what was deliberately not done (or "none")
 
 ### Full contract — R1–R21 (six sections)
 
 1. **Что сделано** — artifacts produced, routes used (composition, mid-route
-   switch, Lite mode flag).
+   switch, Lite mode flag); **owner per stage** (from the routing line).
 2. **Decision Log (кратко)** — key decisions as `решение → почему → источник →
-   отвергнутые альтернативы`; council verdicts one line each; on repeat sessions
-   append to the project `DESIGN.md` or `design-changelog.md`.
-3. **Checks** — verification results per stage (contrast numbers, screenshots,
-   `dataviz-eval`, DTCG validation, checklists).
+   отвергнутые альтернативы`; council verdicts one line each; **ban-list scan
+   result** (§3.4: each hit → fixed | `kept because …`); on repeat sessions append
+   to the project `DESIGN.md` or `design-changelog.md`.
+3. **Checks** — verification results per stage: **fix rounds used** (per stage, cap
+   2), contrast numbers, screenshots and viewports (browser gate status),
+   `dataviz-eval`, DTCG validation, multi-lens findings.
 4. **What was intentionally not done** — scope explicitly cut, and why.
-5. **Риски и ограничения** — what was not checked; every `assumed:` value; assets
-   the user must supply.
+5. **Риски и ограничения** — what was not checked; every `assumed:` value (incl.
+   `assumed: no browser verification`); assets the user must supply.
 6. **Constraints compliance** — each register item → **выполнено | не выполнено**.
 
 **No empty sections without explanation**: a dropped section, or an empty one
@@ -542,4 +618,4 @@ orchestrator rules — execute.
 | **Skills contradict each other** | §3 decides: 3.0 decision-type precedence → 3.1 user brief → 3.2 primary skill → 3.3 value map; record the conflict and the winner as one Decision Log line; if the conflict is real and material, it is a user-owned fork |
 | **A named source is missing/disabled** | §3.5 degradation: nearest canonical source above it, every inherited value marked `assumed:` |
 | **Context budget running out** | Switch to Lite mode (§0.4) immediately, finish the current artifact, deliver the contract with the disabled-capabilities list; do not start a stage you cannot verify |
-| **Verification fails and fixes do not converge** | Stop after two fix rounds, report the failing check with evidence, offer the fork to the user; never ship with a failed gate quietly waived |
+| **Verification fails and fixes do not converge** | **Max 2 fix rounds per stage.** Still failing after round 2 → stop, report the failing check with evidence, offer the fork to the user. **Never silently waive a failed gate after 2 rounds** — continuing without the user's explicit OK is a violation |
