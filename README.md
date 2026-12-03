@@ -3,22 +3,22 @@
 # 🎨 Design Master — Full
 
 **Единая библиотека дизайн-скилов для ИИ-агентов: 30 открытых коллекций,
-≈350 уникальных скилов и один оркестратор, который ведёт агента от брифа до ревью.**
+297 отобранных скилов и компактный оркестратор, который ведёт агента от брифа до ревью.**
 
-[![Version](https://img.shields.io/badge/version-v2.4.0-8A2BE2)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-v2.5.0-8A2BE2)](SKILL.md)
 [![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
-[![Skills](https://img.shields.io/badge/skills-~350%20%2F%20548%20SKILL.md-8A2BE2)](INDEX.md)
+[![Skills](https://img.shields.io/badge/skills-297%20SKILL.md-8A2BE2)](INDEX.md)
 [![Sources](https://img.shields.io/badge/collections-30-blue)](#состав-библиотеки)
-[![Size](https://img.shields.io/badge/size-~286%20MB-lightgrey)](#состав-библиотеки)
-[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0%20%2F%20CC--BY--4.0-yellow)](#лицензии)
+[![Size](https://img.shields.io/badge/size-~83%20MB-lightgrey)](#состав-библиотеки)
+[![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0%20%2F%20CC--BY--4.0-yellow)](LICENSE)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20·%20Codex%20·%20Cursor%20·%20Windsurf%20·%20Copilot%20·%20Gemini%20·%20DSH-green)](#установка)
 
-*English TL;DR: a curated library of open-source design skill collections (Anthropic,
+*English TL;DR: a curated library of 30 open-source design skill collections (Anthropic,
 Google, Emil Kowalski, LottieFiles, taste-skill, impeccable, oil-ui, Apple HIG /
-Material 3 packs, data-viz packs and more), kept verbatim (~286 MB), plus one
-orchestrator `SKILL.md` that routes any web/UI design task through them stage by stage
-— brief → art direction → design system → build → polish → review — with
-conflict-resolution rules and ready-made skill bundles per task. Pin table:
+Material 3 packs, data-viz packs and more), pruned of non-skill bloat (~83 MB, 297 skills),
+plus a lean orchestrator (`SKILL.md` + lazy `orchestrator/` modules + `graph.json`) that
+routes any web/UI design task stage by stage — brief → art direction → design system →
+build → polish → review — with canonical conflict-resolution rules. Pin table:
 `SOURCES.lock.md`.*
 
 </div>
@@ -43,7 +43,7 @@ npx skills add landie3310-bot/Design-master
 Задача: собери лендинг для [продукт]. Бриф: [2–5 строк].
 Иди по стадиям 1→7: Понять → Арт-дирекшн → Токены/DESIGN.md → Копирайт → Сборка → Моушн → Ревью.
 Не читай библиотеку подряд — только маршруты из §5 и то, на что они ссылаются.
-Перед сдачей прогони anti-slop (§3.4) и ревью-гейт (Stage 7). Отчёт — по §7.
+Перед сдачей прогони anti-slop (§3.2) и ревью-гейт (Stage 7). Отчёт — по §6.
 ```
 
 Оркестратор сам выберет, какие из 30 коллекций открыть (обычно 1–3 скила на задачу).
@@ -75,6 +75,13 @@ mode»: оркестратор + ровно пять коллекций — `fro
 
 Промпт для выбора направления: «Дай 3 разных направления для [продукт], не 3 оттенка
 одного — R7 + Explore-режим, сравнение side-by-side, потом я выберу».
+
+## Что нового в v2.5.0 — деблоатинг, компактное ядро и строгий валидатор
+
+- **Деблоатинг `sources/` (-71% веса, -63% файлов):** воспроизводимый скрипт `scripts/prune-sources.mjs` убрал из `sources/` нерелевантный груз (Rust-крейты и 25+ дублирующих зеркал `impeccable`, Playwright-снапшоты и `.mp4` из `world-class-web-design-os`, `docs/`-галереи, недизайнерские скилы из `anthropics-skills`/`wondelai-skills`, копирайтный `Apple_HIG.pdf`). Вес снизился с **286 МБ / 12 390 файлов / 548 SKILL.md** до **~83 МБ / 4 612 файлов / 297 SKILL.md**, 0 `.rs`-файлов.
+- **Компактное ядро `SKILL.md` (-70% контекстного налога):** ядро сжато с 622 до ~185 строк (~3.1k токенов вместо ~11.2k); подробности вынесены в ленивые модули `orchestrator/` (`decision-and-modes.md`, `stages-playbook.md`, `review-and-council.md`).
+- **Устранены противоречия спецификации:** разделён бюджет скилов для multi-stage маршрутов (1 owner + ≤1 secondary одновременно) и pipeline-маршрутов R3/R4/R8/R11/R14/R16 (последовательно, по 1 скилу на микрошаг); унифицирован 5-строчный шаблон R0 Minimal Contract; `SKILL.md` приведён к единому английскому стилю; добавлен корневой `LICENSE` (MIT для оркестратора).
+- **Строгий валидатор и воспроизводимый `INDEX.md`:** `scripts/validate.mjs` парсит `graph.json` как JSON, проверяет все `owner_source + owner`, `secondary_pool`, `support`, `domain_skills`, `fallbacks`, версии, маршруты R0–R21, локальные картинки и `LICENSE`-файлы; `scripts/build-index.mjs` автогенерирует `INDEX.md` без рассинхрона; добавлен CI `.github/workflows/validate.yml`.
 
 ## Что нового в v2.4.0 — production-agent паттерны
 
@@ -206,31 +213,29 @@ flowchart LR
     B -->|Figma| FG[R6: build-design]
     B -->|выглядит как AI| US[R4: unslop + design-deslop]
     C --> P[Полировка] --> G2[Ревью-гейт + anti-slop]
-    G2 --> R[Отчёт §7]
+    G2 --> R[Отчёт §6]
 ```
 
 Ключевые правила оркестратора:
 
-- **MUST FOLLOW** — читать только маршрутизированное; значения брать из канона §3;
+- **Iron Rules (§1)** — читать только маршрутизированное по `graph.json`; значения брать из канона §3;
   бриф и `DESIGN.md` проекта выше любого скила; без anti-slop-контроля и ревью-гейта
   сдавать нельзя; платформенные пакеты не смешивать.
-- **Стоп-условия** — мелкий твик не запускает цикл; «только ревью» → сразу Stage 7;
+- **Стоп-условия (§2)** — мелкий твик не запускает цикл (R0 Fast Path); «только ревью» → сразу Stage 7;
   «только моушн» → Stage 6; контекст-бюджет → Lite.
-- **Карта источников истины** — при конфликтах школ значения берутся из канона:
+- **Карта источников истины (§3)** — при конфликтах школ значения берутся из канона:
   моушн → `emil-skills`, WCAG-номера → `better-accessibility`, диаграммы →
   `diagram-design`, арт-дирекшн → `oil-ui` + `frontend-design`, каталоги →
   `ui-ux-pro-max`, DESIGN.md → `create-design-md`, **графики → Бертен/Тафти +
   `dataviz-selector`/`dataviz-color`, токены → DTCG + `design-system-skills`,
   iOS → HIG-пак, Android → `material-design-3` + M3-правила, микрокопирайт →
   `ux-writing-skill`**.
-- **25 готовых маршрутов-связок** (R1–R18) — от «собери лендинг» до «Android-приложение
-  по Material 3».
+- **22 готовых маршрута-связки (R0–R21)** — от быстрого R0-твика и лендинга до Android по Material 3 и редизайна с сохранением узнаваемости.
 
 ## Состав библиотеки
 
-**Итого: 30 коллекций · 548 SKILL.md (≈350 уникальных скилов) · ~12 400 файлов · ~286 МБ**
-(снапшоты `main` на 30.11.2026, коммиты запинены в [`SOURCES.lock.md`](SOURCES.lock.md);
-зеркальные сборки под разные инструменты в счёт уникальных не входят).
+**Итого: 30 коллекций · 297 SKILL.md · ~4 610 файлов · ~83 МБ**
+(снапшоты `main` запинены в [`SOURCES.lock.md`](SOURCES.lock.md), очищены от тестов/дублей/видео воспроизводимым скриптом `scripts/prune-sources.mjs`).
 
 ### Ядро (v1)
 
@@ -402,26 +407,18 @@ cp -r sources/taste-skill/skills/taste-skill       .claude/skills/design-taste-f
 
 ```
 design-master-full/
-├── SKILL.md                 ← оркестратор v2.4: decision layer, dials, gates, R0–R21
-├── graph.json               ← машиночитаемый skill graph: owners, stages, rules, fallbacks
-├── INDEX.md                 ← опись: карта «маршрут → primary» + 30 коллекций и инвентарь
+├── SKILL.md                 ← компактное ядро оркестратора v2.5 (~185 строк)
+├── orchestrator/            ← ленивые модули: decision-and-modes, stages-playbook, review-and-council
+├── graph.json               ← машиночитаемый skill graph v1.1: owners, stages, rules, fallbacks
+├── INDEX.md                 ← автогенерируемая опись: карта R0–R21 + 30 коллекций и инвентарь
 ├── SOURCES.lock.md          ← запиненные коммиты 30 источников + процедура обновления
 ├── ORCHESTRATOR-CHANGELOG.md← behavior diffs оркестратора по версиям (для mid-session)
 ├── ROADMAP.md               ← живой приоритетный бэклог и Definition of Done
+├── LICENSE                  ← MIT для оркестратора (коллекции в sources/ — под своими лицензиями)
 ├── README.md                ← этот файл
-├── scripts/                 ← verify-references: проверка путей (SKILL/INDEX/README/graph)
-├── tests/briefs.md          ← 12 брифов ручной регрессии маршрутизации
-└── sources/                 ← 30 оригинальных репозиториев, как есть
-    ├── anthropics-skills/  ├── karthik-dataviz/          ├── material-design-3/
-    ├── ui-ux-pro-max/      ├── design-tokens-skill/      ├── ux-writing-skill/
-    ├── taste-skill/        ├── design-system-skills/     ├── world-class-web-design-os/
-    ├── impeccable/         ├── global-design-skill/      ├── juliano-designer-skills/
-    ├── diagram-design/     ├── hig-agent-skills/         ├── motion-design-skill/
-    ├── emil-skills/        ├── platform-design-skills/   ├── design-motion-principles/
-    ├── stitch-skills/      ├── unslop/                   ├── dashboard-design-skill/
-    ├── interface-design/   ├── claude-skill-design-md/   ├── dataviz-design-skill/
-    ├── jakub-skills/       ├── designer-skills/          ├── data-visualization-skill/
-    ├── ibelick-ui-skills/  ├── wondelai-skills/          └── oil-ui/
+├── scripts/                 ← validate.mjs, prune-sources.mjs, build-index.mjs, verify-references.*
+├── tests/briefs.md          ← 12 брифов регрессии маршрутизации
+└── sources/                 ← 30 отобранных коллекций (~83 МБ после prune-sources.mjs)
 ```
 
 Копия сделана из tarball-экспортов GitHub, поэтому внутри нет `.git`. В

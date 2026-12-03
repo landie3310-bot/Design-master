@@ -8,6 +8,26 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 2.5.0 (from 2.4.x)
+
+**Routing changed**
+- `SKILL.md` slimmed to a lean core (~185 lines, ~70% lower boot context tax);
+  deep details moved into lazy modules under `orchestrator/`
+  (`decision-and-modes.md`, `stages-playbook.md`, `review-and-council.md`).
+- `graph.json` bumped to v1.1.0 with explicit route `kind` (`fast_path`,
+  `multi_stage`, `pipeline`, `platform`, `direction`, `single`) and
+  `orchestrator_docs`.
+- Resolved skill-budget ambiguity: multi-stage routes allow 1 owner + ≤1 secondary
+  concurrently per stage (`max_concurrent_skills_per_stage: 2`); pipeline routes
+  (R3/R4/R8/R11/R14/R16) open support skills sequentially, one per micro-step.
+
+**Contract changed**
+- Output Contract moved to `SKILL.md` §6 and unified in English; R0 Minimal
+  Contract template in §2 and §6 now uses the exact same 5-line structure.
+- Strict JSON+filesystem validator (`scripts/validate.mjs`) replaces loose regex
+  checks; `scripts/prune-sources.mjs` and `scripts/build-index.mjs` keep `sources/`
+  and `INDEX.md` reproducible and bloat-free (~286 MB → ~83 MB).
+
 ## 2.4.0 (from 2.3.x)
 
 **Routing changed**

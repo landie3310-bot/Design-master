@@ -12,17 +12,26 @@ shipped it. Statuses:
 2. New ideas land in the priority table first (P0/P1/P2), never directly in an area.
 3. Nothing leaves the file silently: rejected items stay with ❌ and a reason.
 
-## Live priority backlog for v2.5 (short list; everything else waits below)
+## Live priority backlog for v2.6 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|
-| P0 | CI: run `verify-references` (incl. graph.json) on every push | 10 | catches route rot early; tiny workflow |
+| P0 | Automated eval harness for `tests/briefs.md` across 2–3 models | 10 | turns manual regression into empirical proof |
 | P1 | design-master-lite repository — auto-generated from graph.json | 10 | graph now exists; lite = graph owners + their sources |
 | P1 | SOURCES.lock auto-refresh suggestions via CI | 11 | depends on the same CI |
 | P2 | Community routes via PR + graph.json validation | 10 | needs CONTRIBUTING.md first |
 | P2 | Freshness/stars rating in SOURCES.lock refresh procedure | 10 | cheap to compute, useful signal |
 
 Parking lot (not scheduled): full subagent Design Council, local usage counters, CONTRIBUTING.md (before community influx).
+
+## Definition of Done — v2.5.0 (met)
+
+- [x] `sources/` pruned reproducibly via `scripts/prune-sources.mjs` (286 MB → ~83 MB, 0 Rust files, 297 clean skills)
+- [x] `SKILL.md` slimmed to lean core (~185 lines) with lazy `orchestrator/*.md` modules
+- [x] Skill-budget contradiction (multi-stage vs pipeline routes) and R0 Minimal Contract mismatch resolved
+- [x] Strict JSON + filesystem validator (`scripts/validate.mjs`) + fixed `verify-references.*` + CI workflow
+- [x] `INDEX.md` auto-generated via `scripts/build-index.mjs` (clean 1–30 numbering, full R0–R21 route map)
+- [x] Root MIT `LICENSE` added and missing upstream `sources/ux-writing-skill/LICENSE` restored
 
 ## Definition of Done — v2.4.0 (met)
 

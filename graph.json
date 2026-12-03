@@ -1,12 +1,19 @@
 {
-  "$comment": "Design Master skill graph v1 — machine-readable routing. Read only the nodes this graph names for your Route/Stage; everything else is a violation (SKILL.md iron rule 1). Paths are relative to the repo root; 'deep' files open only when the current case explicitly triggers them.",
-  "graph_version": "1.0.0",
-  "orchestrator_version": "2.4.0",
+  "$comment": "Design Master skill graph v1.1 — machine-readable routing. Read only the nodes this graph names for your Route/Stage; everything else is a violation (SKILL.md Iron Rule 1). Paths are relative to sources/ unless prefixed with orchestrator/ or SKILL.md.",
+  "graph_version": "1.1.0",
+  "orchestrator_version": "2.5.0",
+  "orchestrator_docs": [
+    "SKILL.md",
+    "orchestrator/decision-and-modes.md",
+    "orchestrator/stages-playbook.md",
+    "orchestrator/review-and-council.md"
+  ],
   "rules": {
     "primary_owner_per_stage": 1,
     "max_secondary_per_stage": 1,
-    "max_skills_per_stage": 3,
+    "max_concurrent_skills_per_stage": 2,
     "max_files_per_stage": 5,
+    "pipeline_route_policy": "open support skills sequentially, one per micro-step",
     "deep_reference_trigger": "open only when the current case explicitly matches",
     "verification_max_fix_rounds_per_stage": 2
   },
@@ -15,63 +22,120 @@
       "name": "Understand",
       "owner": "skills/frontend-design",
       "owner_source": "anthropics-skills",
-      "secondary_pool": ["interface-design/.claude/skills/interface-design", "taste-skill/skills/taste-skill#1-2", "juliano-designer-skills/design-brief", "juliano-designer-skills/grill-me"],
+      "secondary_pool": [
+        "interface-design/.claude/skills/interface-design",
+        "taste-skill/skills/taste-skill#1-2",
+        "juliano-designer-skills/design-brief",
+        "juliano-designer-skills/grill-me"
+      ],
       "artifact": "brief-card"
     },
     "2": {
       "name": "Art direction",
-      "owner": "references/design-direction",
+      "owner": "references/design-direction.md",
       "owner_source": "oil-ui",
-      "secondary_pool": ["anthropics-skills/skills/frontend-design", "taste-skill/skills/taste-skill", "wondelai-skills/plugins/ux-design/skills/top-design", "world-class-web-design-os/.codex/skills/art-direction", "juliano-designer-skills/frontend-design"],
+      "secondary_pool": [
+        "anthropics-skills/skills/frontend-design",
+        "taste-skill/skills/taste-skill",
+        "wondelai-skills/plugins/ux-design/skills/top-design",
+        "world-class-web-design-os/.codex/skills/art-direction",
+        "juliano-designer-skills/frontend-design"
+      ],
       "artifact": "direction-card",
-      "artifact_required_fields": ["visual_thesis", "palette_deal", "type_deal", "signature_moment", "ban_list_items"]
+      "artifact_required_fields": [
+        "visual_thesis",
+        "palette_deal",
+        "type_deal",
+        "signature_moment",
+        "ban_list_items"
+      ]
     },
     "3": {
       "name": "System: tokens and DESIGN.md",
       "owner": "skills/create-design-md",
       "owner_source": "ibelick-ui-skills",
-      "secondary_pool": ["jakub-skills/skills/better-colors", "jakub-skills/skills/better-typography", "design-system-skills/skills/tokens/design-tokens-structure", "design-tokens-skill/SKILL.md", "design-system-skills/skills/tokens/motion-scale", "design-system-skills/skills/patterns/dark-mode", "claude-skill-design-md/SKILL.md"],
+      "secondary_pool": [
+        "jakub-skills/skills/better-colors",
+        "jakub-skills/skills/better-typography",
+        "design-system-skills/skills/tokens/design-tokens-structure",
+        "design-tokens-skill/SKILL.md",
+        "design-system-skills/skills/tokens/motion-scale",
+        "design-system-skills/skills/patterns/dark-mode",
+        "claude-skill-design-md/SKILL.md"
+      ],
       "artifact": "DESIGN.md or tokens file"
     },
     "4": {
       "name": "Content design",
       "owner": "SKILL.md",
       "owner_source": "ux-writing-skill",
-      "secondary_pool": ["jakub-skills/skills/better-writing", "taste-skill/skills/taste-skill#copy-references"],
+      "secondary_pool": [
+        "jakub-skills/skills/better-writing",
+        "taste-skill/skills/taste-skill#copy-references"
+      ],
       "artifact": "copy-sheet"
     },
     "5": {
       "name": "Build",
       "owner": "route_owner",
       "owner_source": "see routes",
-      "secondary_pool": ["jakub-skills/skills/better-layout", "jakub-skills/skills/better-ui", "ibelick-ui-skills/skills/baseline-ui", "designer-skills/interaction-design", "design-system-skills/skills/patterns", "design-system-skills/skills/frameworks"],
+      "secondary_pool": [
+        "jakub-skills/skills/better-layout",
+        "jakub-skills/skills/better-ui",
+        "ibelick-ui-skills/skills/baseline-ui",
+        "designer-skills/interaction-design",
+        "design-system-skills/skills/patterns",
+        "design-system-skills/skills/frameworks"
+      ],
       "artifact": "build",
       "gate": "browser_verification (>=2 viewports, console clean, edge+empty states rendered)",
-      "prerequisite": "accepted direction-card on full routes with direction work (R1/R2/R7/R19)"
+      "prerequisite": "accepted direction-card on full routes with direction work (R1/R2/R7/R18/R19/R21)"
     },
     "6": {
       "name": "Polish (motion and states)",
       "owner": "skills/emil-design-eng",
       "owner_source": "emil-skills",
-      "secondary_pool": ["emil-skills/skills/animate", "emil-skills/skills/choreograph", "ibelick-ui-skills/skills/baseline-ui", "motion-design-skill/skills/motion-design", "design-motion-principles/skills/design-motion-principles", "oil-ui/references/motion.md", "jakub-skills/skills/state-machine", "ibelick-ui-skills/skills/fixing-motion-performance"],
+      "secondary_pool": [
+        "emil-skills/skills/animate",
+        "emil-skills/skills/choreograph",
+        "ibelick-ui-skills/skills/baseline-ui",
+        "motion-design-skill/skills/motion-design",
+        "design-motion-principles/skills/design-motion-principles",
+        "oil-ui/references/motion.md",
+        "jakub-skills/skills/state-machine",
+        "ibelick-ui-skills/skills/fixing-motion-performance"
+      ],
       "artifact": "motion-pass"
     },
     "7": {
       "name": "Review gate",
       "owner": "skills/better-interface",
       "owner_source": "jakub-skills",
-      "secondary_pool": ["designer-skills/visual-critique", "impeccable/.claude/skills/impeccable", "wondelai-skills/plugins/ux-design/skills/ux-heuristics", "karthik-dataviz/dataviz-eval/claude", "unslop/skills/unslop", "world-class-web-design-os/.codex/skills/ai-smell-detector"],
+      "secondary_pool": [
+        "designer-skills/visual-critique",
+        "impeccable/.claude/skills/impeccable",
+        "wondelai-skills/plugins/ux-design/skills/ux-heuristics",
+        "karthik-dataviz/dataviz-eval/claude",
+        "unslop/skills/unslop",
+        "world-class-web-design-os/.codex/skills/ai-smell-detector"
+      ],
       "artifact": "review-report",
-      "multi_lens_minimum": ["visual_hierarchy", "a11y_platform", "motion_states", "copy_empty_error"]
+      "multi_lens_minimum": [
+        "visual_hierarchy",
+        "a11y_platform",
+        "motion_states",
+        "copy_empty_error"
+      ]
     }
   },
   "routes": {
     "R0": {
       "name": "Fast Path",
+      "kind": "fast_path",
       "full_cycle": false,
-      "owner": "domain skill per stop condition (SKILL.md 0.2)",
+      "owner": "domain skill per stop condition (SKILL.md §2)",
       "domain_skills": {
-        "tweak": "jakub-skills/skills/better-*",
+        "tweak": "jakub-skills/skills/better-ui",
         "review_only": "jakub-skills/skills/better-interface",
         "motion_only": "emil-skills/skills/emil-design-eng",
         "charts_only": "data-visualization-skill/skill",
@@ -83,163 +147,306 @@
     },
     "R1": {
       "name": "Landing / company site",
+      "kind": "multi_stage",
       "full_cycle": true,
       "direction_deal": true,
       "owner": "skills/taste-skill",
       "owner_source": "taste-skill",
-      "support": ["oil-ui/references/design-direction.md", "anthropics-skills/skills/frontend-design", "ux-writing-skill/SKILL.md", "ui-ux-pro-max/.claude/skills/ui-ux-pro-max"]
+      "support": [
+        "oil-ui/references/design-direction.md",
+        "anthropics-skills/skills/frontend-design",
+        "ux-writing-skill/SKILL.md",
+        "ui-ux-pro-max/.claude/skills/ui-ux-pro-max"
+      ]
     },
     "R2": {
       "name": "Dashboard / admin / SaaS",
+      "kind": "multi_stage",
       "full_cycle": true,
       "direction_deal": true,
       "owner": ".claude/skills/interface-design",
       "owner_source": "interface-design",
-      "support": ["dashboard-design-skill/skills/dashboard-design", "jakub-skills/skills/better-layout", "jakub-skills/skills/better-ui", "ibelick-ui-skills/skills/baseline-ui", "designer-skills/interaction-design/skills/form-design", "designer-skills/interaction-design/skills/loading-states", "designer-skills/interaction-design/skills/error-handling-ux", "designer-skills/interaction-design/skills/navigation-patterns", "route R8 for every chart"]
+      "support": [
+        "dashboard-design-skill/skills/dashboard-design",
+        "jakub-skills/skills/better-layout",
+        "jakub-skills/skills/better-ui",
+        "ibelick-ui-skills/skills/baseline-ui",
+        "designer-skills/interaction-design/skills/form-design",
+        "designer-skills/interaction-design/skills/loading-states",
+        "designer-skills/interaction-design/skills/error-handling-ux",
+        "designer-skills/interaction-design/skills/navigation-patterns"
+      ],
+      "compose_with": ["R8"]
     },
     "R3": {
       "name": "Critique / review / audit",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "skills/better-interface",
       "owner_source": "jakub-skills",
-      "support": ["designer-skills/visual-critique", "impeccable/.claude/skills/impeccable#critique", "wondelai-skills/plugins/ux-design/skills/ux-heuristics"]
+      "support": [
+        "designer-skills/visual-critique",
+        "impeccable/.claude/skills/impeccable#critique",
+        "wondelai-skills/plugins/ux-design/skills/ux-heuristics"
+      ]
     },
     "R4": {
       "name": "De-slop",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "skills/unslop",
       "owner_source": "unslop",
-      "support": ["interface-design/.claude/commands/design-deslop.md", "ibelick-ui-skills/skills/baseline-ui", "anthropics-skills/skills/frontend-design", "oil-ui/references/design-direction.md", "world-class-web-design-os/.codex/skills/ai-smell-detector"]
+      "support": [
+        "interface-design/.claude/commands/design-deslop.md",
+        "ibelick-ui-skills/skills/baseline-ui",
+        "anthropics-skills/skills/frontend-design",
+        "oil-ui/references/design-direction.md",
+        "world-class-web-design-os/.codex/skills/ai-smell-detector"
+      ]
     },
     "R5": {
       "name": "Diagrams",
+      "kind": "single",
       "full_cycle": false,
       "owner": "skills/diagram-design",
       "owner_source": "diagram-design"
     },
     "R6": {
       "name": "Figma to code",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "skills/build-design",
       "owner_source": "jakub-skills",
-      "support": ["design-system-skills/skills/tools/figma"]
+      "support": [
+        "design-system-skills/skills/tools/figma"
+      ]
     },
     "R7": {
       "name": "3 directions",
+      "kind": "direction",
       "full_cycle": false,
       "direction_deal": true,
       "owner": "references/design-direction.md",
       "owner_source": "oil-ui",
-      "support": ["jakub-skills/skills/variant", "emil-skills/skills/prototype", "oil-ui/references/design-direction.md#style-explorer"]
+      "support": [
+        "jakub-skills/skills/variant",
+        "emil-skills/skills/prototype",
+        "oil-ui/references/design-direction.md#style-explorer"
+      ]
     },
     "R8": {
       "name": "Data viz / dashboard charts",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "skill/SKILL.md",
       "owner_source": "data-visualization-skill",
-      "support": ["karthik-dataviz/dataviz-selector/claude", "dataviz-design-skill/skills/dataviz-design", "karthik-dataviz/dataviz-color/claude", "karthik-dataviz/chart-annotations/claude", "karthik-dataviz/dataviz-precision/claude", "dashboard-design-skill/skills/dashboard-design", "karthik-dataviz/dataviz-eval/claude"]
+      "support": [
+        "karthik-dataviz/dataviz-selector/claude",
+        "dataviz-design-skill/skills/dataviz-design",
+        "karthik-dataviz/dataviz-color/claude",
+        "karthik-dataviz/chart-annotations/claude",
+        "karthik-dataviz/dataviz-precision/claude",
+        "dashboard-design-skill/skills/dashboard-design",
+        "karthik-dataviz/dataviz-eval/claude"
+      ]
     },
     "R9": {
       "name": "Native iOS",
+      "kind": "platform",
       "full_cycle": false,
       "owner": "skills/ios",
       "owner_source": "platform-design-skills",
-      "support": ["hig-agent-skills/SKILL.md", "emil-skills/skills/apple-design", "wondelai-skills/plugins/ux-design/skills/ios-hig-design", "dashboard-design-skill/skills/dashboard-design"]
+      "support": [
+        "hig-agent-skills/SKILL.md",
+        "emil-skills/skills/apple-design",
+        "wondelai-skills/plugins/ux-design/skills/ios-hig-design",
+        "dashboard-design-skill/skills/dashboard-design"
+      ]
     },
     "R10": {
       "name": "Native Android",
+      "kind": "platform",
       "full_cycle": false,
       "owner": "skills/android",
       "owner_source": "platform-design-skills",
-      "support": ["material-design-3/SKILL.md", "jakub-skills/skills/better-layout", "design-system-skills/skills/tokens/motion-scale"]
+      "support": [
+        "material-design-3/SKILL.md",
+        "jakub-skills/skills/better-layout",
+        "design-system-skills/skills/tokens/motion-scale"
+      ]
     },
     "R11": {
       "name": "Design tokens / multi-theme / dark mode",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "SKILL.md",
       "owner_source": "design-tokens-skill",
-      "support": ["design-system-skills/skills/tokens/design-tokens-structure", "design-system-skills/skills/patterns/dark-mode", "design-system-skills/skills/tools/style-dictionary", "jakub-skills/skills/better-colors", "ibelick-ui-skills/skills/create-design-md", "ui-ux-pro-max/.claude/skills/ui-ux-pro-max#theme-migration"]
+      "support": [
+        "design-system-skills/skills/tokens/design-tokens-structure",
+        "design-system-skills/skills/patterns/dark-mode",
+        "design-system-skills/skills/tools/style-dictionary",
+        "jakub-skills/skills/better-colors",
+        "ibelick-ui-skills/skills/create-design-md",
+        "ui-ux-pro-max/.claude/skills/ui-ux-pro-max#theme-migration"
+      ]
     },
     "R12": {
       "name": "Content design",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "SKILL.md",
       "owner_source": "ux-writing-skill",
-      "support": ["jakub-skills/skills/better-writing", "taste-skill/skills/taste-skill#copy-references"]
+      "support": [
+        "jakub-skills/skills/better-writing",
+        "taste-skill/skills/taste-skill#copy-references"
+      ]
     },
     "R13": {
       "name": "Design system / DESIGN.md",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "skills/create-design-md",
       "owner_source": "ibelick-ui-skills",
-      "support": ["design-system-skills/skills/tokens/design-tokens-structure", "jakub-skills/skills/better-colors", "jakub-skills/skills/better-typography", "designer-skills/design-systems/skills/motion-system", "claude-skill-design-md/SKILL.md", "ibelick-ui-skills/src/content/design-md"]
+      "support": [
+        "design-system-skills/skills/tokens/design-tokens-structure",
+        "jakub-skills/skills/better-colors",
+        "jakub-skills/skills/better-typography",
+        "designer-skills/design-systems/skills/motion-system",
+        "claude-skill-design-md/SKILL.md",
+        "ibelick-ui-skills/src/content/design-md"
+      ]
     },
     "R14": {
       "name": "Animations",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "skills/emil-design-eng",
       "owner_source": "emil-skills",
-      "support": ["emil-skills/skills/animate", "emil-skills/skills/choreograph", "emil-skills/skills/review-animations", "ibelick-ui-skills/skills/fixing-motion-performance", "motion-design-skill/skills/motion-design", "design-motion-principles/skills/design-motion-principles"]
+      "support": [
+        "emil-skills/skills/animate",
+        "emil-skills/skills/choreograph",
+        "emil-skills/skills/review-animations",
+        "ibelick-ui-skills/skills/fixing-motion-performance",
+        "motion-design-skill/skills/motion-design",
+        "design-motion-principles/skills/design-motion-principles"
+      ]
     },
     "R15": {
       "name": "Palette / fonts for industry",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "src/ui-ux-pro-max/scripts/search.py",
       "owner_source": "ui-ux-pro-max",
-      "support": ["jakub-skills/skills/better-colors", "jakub-skills/skills/better-typography", "wondelai-skills/plugins/ux-design/skills/web-typography"]
+      "support": [
+        "jakub-skills/skills/better-colors",
+        "jakub-skills/skills/better-typography",
+        "wondelai-skills/plugins/ux-design/skills/web-typography"
+      ]
     },
     "R16": {
       "name": "A11y audit",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "skills/better-accessibility",
       "owner_source": "jakub-skills",
-      "support": ["design-system-skills/skills/accessibility/aria-patterns", "design-system-skills/skills/accessibility/color-contrast", "design-system-skills/skills/accessibility/focus-states", "designer-skills/design-systems/skills/accessibility-audit", "ibelick-ui-skills/skills/fixing-accessibility", "platform-design-skills/skills/web", "world-class-web-design-os/.codex/skills/a11y-performance"]
+      "support": [
+        "design-system-skills/skills/accessibility/aria-patterns",
+        "design-system-skills/skills/accessibility/color-contrast",
+        "design-system-skills/skills/accessibility/focus-states",
+        "designer-skills/design-systems/skills/accessibility-audit",
+        "ibelick-ui-skills/skills/fixing-accessibility",
+        "platform-design-skills/skills/web",
+        "world-class-web-design-os/.codex/skills/a11y-performance"
+      ]
     },
     "R17": {
       "name": "Photos / icons / imagery",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "references/media.md",
       "owner_source": "oil-ui",
-      "support": ["taste-skill/skills/taste-skill#photos-icons-references", "jakub-skills/skills/better-ui"]
+      "support": [
+        "taste-skill/skills/taste-skill#photos-icons-references",
+        "jakub-skills/skills/better-ui"
+      ]
     },
     "R18": {
       "name": "Web project end-to-end (OS-style)",
+      "kind": "multi_stage",
       "full_cycle": true,
       "direction_deal": true,
       "owner": ".codex/skills/web-design-orchestrator",
       "owner_source": "world-class-web-design-os",
-      "support": ["world-class-web-design-os/.codex/skills/design-discovery", "world-class-web-design-os/.codex/skills/creative-web", "SKILL.md (value map)"]
+      "support": [
+        "world-class-web-design-os/.codex/skills/design-discovery",
+        "world-class-web-design-os/.codex/skills/creative-web"
+      ]
     },
     "R19": {
       "name": "Moodboard / exploration",
+      "kind": "direction",
       "full_cycle": false,
       "direction_deal": true,
       "owner": "references/design-direction.md#style-explorer",
       "owner_source": "oil-ui",
-      "support": ["ui-ux-pro-max/src/ui-ux-pro-max/scripts/search.py", "world-class-web-design-os/.codex/skills/reference-forensics"]
+      "support": [
+        "ui-ux-pro-max/src/ui-ux-pro-max/scripts/search.py",
+        "world-class-web-design-os/.codex/skills/reference-forensics"
+      ]
     },
     "R20": {
       "name": "Motion system",
+      "kind": "pipeline",
       "full_cycle": false,
       "owner": "skills/emil-design-eng",
       "owner_source": "emil-skills",
-      "support": ["design-system-skills/skills/tokens/motion-scale", "designer-skills/design-systems/skills/motion-system", "motion-design-skill/skills/motion-design"]
+      "support": [
+        "design-system-skills/skills/tokens/motion-scale",
+        "designer-skills/design-systems/skills/motion-system",
+        "motion-design-skill/skills/motion-design"
+      ]
     },
     "R21": {
       "name": "Redesign keeping recognizability",
+      "kind": "multi_stage",
       "full_cycle": true,
       "direction_deal": true,
       "owner": ".claude/skills/ui-ux-pro-max#theme-migration",
       "owner_source": "ui-ux-pro-max",
-      "support": ["jakub-skills/skills/better-colors", "ibelick-ui-skills/skills/baseline-ui", "jakub-skills/skills/better-interface"]
+      "support": [
+        "jakub-skills/skills/better-colors",
+        "ibelick-ui-skills/skills/baseline-ui",
+        "jakub-skills/skills/better-interface"
+      ]
     }
   },
   "fallbacks": {
-    "motion": ["emil-skills", "motion-design-skill", "design-motion-principles"],
-    "dataviz": ["data-visualization-skill", "karthik-dataviz (selector/eval)", "dataviz-design-skill"],
-    "tokens": ["design-tokens-skill", "design-system-skills/tokens", "jakub-skills/better-colors"],
-    "a11y": ["jakub-skills/better-accessibility", "design-system-skills/accessibility", "platform-design-skills/skills/web"],
-    "anti-slop": ["ibelick-ui-skills/baseline-ui", "impeccable (craft-floor)", "unslop", "oil-ui (ban list)"],
+    "motion": [
+      "emil-skills/skills/emil-design-eng",
+      "motion-design-skill/skills/motion-design",
+      "design-motion-principles/skills/design-motion-principles"
+    ],
+    "dataviz": [
+      "data-visualization-skill/skill/SKILL.md",
+      "karthik-dataviz/dataviz-selector/claude",
+      "dataviz-design-skill/skills/dataviz-design"
+    ],
+    "tokens": [
+      "design-tokens-skill/SKILL.md",
+      "design-system-skills/skills/tokens/design-tokens-structure",
+      "jakub-skills/skills/better-colors"
+    ],
+    "a11y": [
+      "jakub-skills/skills/better-accessibility",
+      "design-system-skills/skills/accessibility",
+      "platform-design-skills/skills/web"
+    ],
+    "anti-slop": [
+      "ibelick-ui-skills/skills/baseline-ui",
+      "impeccable/.claude/skills/impeccable",
+      "unslop/skills/unslop",
+      "oil-ui/references/design-direction.md"
+    ],
     "rule": "if the primary collection is missing or disabled, use the next named fallback and mark every inherited value as assumed: in the Output Contract"
   }
 }
