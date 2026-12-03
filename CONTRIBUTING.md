@@ -1,0 +1,32 @@
+# Contributing to Design Master
+
+Contributions that improve routing clarity, add high-signal open-source design
+skills, or strengthen automated validation are welcome.
+
+## Quality Criteria for New Collections
+
+Before opening a PR that adds a collection under `sources/<slug>/`:
+
+1. **Open-source license required:** MIT, Apache-2.0, BSD, or CC-BY-4.0 (with
+   `LICENSE*` preserved inside `sources/<slug>/`). Unlicensed repos cannot be
+   redistributed.
+2. **Real design signal:** must add concrete rules, values, workflows, or
+   checklists not already covered better by an existing canonical source in
+   `SKILL.md` §3.
+3. **No bloat:** run `node scripts/prune-sources.mjs` (and add a rule there if
+   the upstream repo ships tests, demo videos, or duplicate agent mirrors).
+4. **Pin the commit:** record the upstream URL, branch, commit SHA, and license
+   in `SOURCES.lock.md`.
+
+## Submitting a PR
+
+1. Make your changes to `SKILL.md`, `orchestrator/*.md`, `graph.json`, or `sources/`.
+2. Regenerate the inventory if `sources/` or `graph.json` changed:
+   ```bash
+   node scripts/build-index.mjs
+   ```
+3. Run the strict validator (must pass with 0 errors):
+   ```bash
+   node scripts/validate.mjs
+   ```
+4. Open a pull request describing what changed and why.
