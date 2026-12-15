@@ -18,7 +18,7 @@ Before opening a PR that adds a collection under `sources/<slug>/`:
 4. **Pin the commit:** record the upstream URL, branch, commit SHA, and license
    in `SOURCES.lock.md`.
 
-## Submitting a PR
+## Submitting changes
 
 1. Make your changes to `SKILL.md`, `orchestrator/*.md`, `graph.json`, or `sources/`.
 2. Regenerate the inventory if `sources/` or `graph.json` changed:
@@ -29,6 +29,6 @@ Before opening a PR that adds a collection under `sources/<slug>/`:
    ```bash
    node scripts/validate.mjs
    ```
-4. Open a pull request describing what changed and why.
+4. External contributors should open a pull request describing what changed and why. For owner-directed maintenance, agents follow the [direct commit workflow](AGENTS.md) on `main`.
 
 For route changes follow [the graph checklist](docs/toolkit.md#maintain-the-graph). Add one English and one Russian fixture, verify the owner entry, and test any new composition or precedence rule.
