@@ -198,7 +198,15 @@ for (const c of colData) {
 const output = lines.join('\n') + '\n';
 const target = path.join(ROOT, 'INDEX.md');
 if (process.argv.includes('--check')) {
-  if (fs.readFileSync(target, 'utf8').replace(/\r\n/g,'\n') !== output) {
+  const existing = fs.readFileSync(target, 'utf8').replace(/\r\n/g,'\n');
+  if (existing !== output) {
+    const current = existing.split('\n');
+    const expected = output.split('\n');
+    const diff = Array.from({length: Math.max(current.length, expected.length)}, (_, i) => i)
+      .filter(i => current[i] !== expected[i]);
+    for (const i of diff.slice(0, 5)) {
+      console.error('Line %d expected %j, found %j', i + 1, expected[i], current[i]);
+    }
     console.error('Stale INDEX.md. Run node scripts/build-index.mjs');
     process.exit(1);
   }
