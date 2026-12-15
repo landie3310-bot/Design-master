@@ -2,6 +2,10 @@
 
 Run in the repository root with Node 22 or newer. No npm install, browser extension or network required. Agents without Node can use [the graph](../graph.json) and [the field guide](../orchestrator/field-guide.md) directly.
 
+## Start with a compact plan
+
+Use `node scripts/dm.mjs focus "Лендинг с 3D и GSAP"` for normal work. Read the [context guide](context.md) for section selection, single-entry setup, benchmarks and axe/Lighthouse JSON. Keep the commands below for structured output and maintenance.
+
 ## Route a task
 
 ```sh
@@ -50,4 +54,4 @@ node scripts/build-index.mjs --check
 node scripts/validate.mjs
 ```
 
-For fast checks run `node --test tests/dm.test.mjs`. These regression cases exercise a deterministic planner and tools. Use [the manual briefs](../tests/briefs.md) for model behavior and design judgments.
+For fast checks run `node --test tests/dm.test.mjs tests/context.test.mjs`. These regression cases exercise a deterministic planner and tools. Use [the manual briefs](../tests/briefs.md) for model behavior and design judgments.

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * build-index.mjs — regenerates INDEX.md from graph.json, SOURCES.lock.md,
- * and the actual pruned contents of sources/ so counts, numbering (1..30),
- * route maps (R0..R33), and skill inventories never drift.
+ * and the actual pruned contents of sources/ so counts, numbering (1..33),
+ * route maps (R0..R34), and skill inventories never drift.
  */
 
 import fs from 'node:fs';
@@ -137,7 +137,7 @@ lines.push(
 );
 lines.push('');
 
-// Route map from graph.json (R0..R33)
+// Route map from graph.json (R0..R34)
 lines.push('## Route → Primary & Support Skills (`graph.json`)');
 lines.push('');
 lines.push('| Route | Task | Kind | Primary Owner | Support |');
@@ -155,8 +155,8 @@ for (const [id, r] of Object.entries(graph.routes)) {
 }
 lines.push('');
 
-// Library composition (clean 1..30)
-lines.push('## Library Composition (1–30)');
+// Library composition (clean 1..33)
+lines.push(`## Library Composition (1–${colData.length})`);
 lines.push('');
 lines.push('| # | Collection | Upstream | License | `SKILL.md` | Files | Size (MB) |');
 lines.push('|---:|---|---|---|---:|---:|---:|');

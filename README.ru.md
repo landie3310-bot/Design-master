@@ -4,20 +4,20 @@
 
 [English](README.md) · **Русский**
 
-**Единая библиотека дизайн-скилов для ИИ-агентов: 30 открытых коллекций,
-297 отобранных скилов и компактный оркестратор, который ведёт агента от брифа до ревью.**
+**Единая библиотека дизайн-скилов для ИИ-агентов: 33 открытых коллекций,
+320 отобранных скилов и компактный оркестратор, который ведёт агента от брифа до ревью.**
 
-[![Version](https://img.shields.io/badge/version-v3.0.0-8A2BE2)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-v3.1.0-8A2BE2)](SKILL.md)
 [![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
-[![Skills](https://img.shields.io/badge/skills-297%20SKILL.md-8A2BE2)](INDEX.md)
-[![Sources](https://img.shields.io/badge/collections-30-blue)](#состав-библиотеки)
-[![Size](https://img.shields.io/badge/size-~83%20MB-lightgrey)](#состав-библиотеки)
+[![Skills](https://img.shields.io/badge/skills-320%20SKILL.md-8A2BE2)](INDEX.md)
+[![Sources](https://img.shields.io/badge/collections-33-blue)](#состав-библиотеки)
+[![Size](https://img.shields.io/badge/size-~84%20MB-lightgrey)](#состав-библиотеки)
 [![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0%20%2F%20CC--BY--4.0-yellow)](LICENSE)
 [![Agents](https://img.shields.io/badge/agents-Claude%20Code%20·%20Codex%20·%20Cursor%20·%20Windsurf%20·%20Copilot%20·%20Gemini%20·%20DSH-green)](#установка)
 
-*English TL;DR: a curated library of 30 open-source design skill collections (Anthropic,
+*English TL;DR: a curated library of 33 open-source design skill collections (Anthropic,
 Google, Emil Kowalski, LottieFiles, taste-skill, impeccable, oil-ui, Apple HIG /
-Material 3 packs, data-viz packs and more), pruned of non-skill bloat (~83 MB, 297 skills),
+Material 3 packs, data-viz packs and more), pruned of non-skill bloat (~84 MB, 320 skills),
 plus a lean orchestrator (`SKILL.md` + lazy `orchestrator/` modules + `graph.json`) that
 routes any web/UI design task stage by stage — brief → art direction → design system →
 build → polish → review — with canonical conflict-resolution rules. Pin table:
@@ -27,7 +27,22 @@ build → polish → review — with canonical conflict-resolution rules. Pin ta
 
 ---
 
-## Design Master 3.0
+## Design Master 3.1
+
+Используйте `focus` для короткого плана и `read` для нужного раздела. На 68 исходных брифах объём стартовых инструкций и ответа планировщика снизился в среднем с 4 623 до 1 072 токенов. Это экономия около 77% на этапе выбора маршрута. Расход на код, изображения и дальнейшую работу зависит от задачи.
+
+```sh
+node scripts/dm.mjs focus "Лендинг с Three.js, GSAP и ScrollTrigger"
+node scripts/dm.mjs read gsap-scrolltrigger
+node scripts/dm.mjs read gsap-scrolltrigger 14
+node scripts/dm.mjs focus "Улучши скорость загрузки сайта"
+```
+
+Добавлены 8 навыков GSAP, 13 по Three.js и 2 по производительности. Маршрут R34 отвечает за Core Web Vitals. Команда `report` разбирает готовые отчёты axe и Lighthouse. Если клиент индексирует все вложенные навыки, можно [зарегистрировать только один входной файл](docs/context.md#one-visible-skill), оставив библиотеку вне каталога навыков.
+
+[Методика замера и примеры](docs/context.md)
+
+## Изменения в 3.0
 
 Теперь доступно **34 маршрута**. Новые сценарии охватывают формы, корзину, поиск, онбординг, чат, навигацию, адаптивную вёрстку, локализацию, таблицы, лонгриды, интерактивные 3D-сцены и сравнение скриншотов.
 
@@ -68,7 +83,7 @@ npx skills add landie3310-bot/Design-master
 Перед сдачей прогони anti-slop (§3.2) и ревью-гейт (Stage 7). Отчёт — по §6.
 ```
 
-Оркестратор сам выберет, какие из 30 коллекций открыть (обычно 1–3 скила на задачу).
+Оркестратор сам выберет, какие из 33 коллекций открыть (обычно 1–3 скила на задачу).
 
 **Lite-режим** — если контекст агента ограничен, добавьте в промпт «работай в Lite
 mode»: оркестратор + ровно пять коллекций — `frontend-design` (Anthropic),
@@ -208,7 +223,7 @@ Decision Layer перестроен в 5 нумерованных шагов с 
 
 **Design Master — Full** решает это тремя слоями:
 
-1. **Оригинальная библиотека** — 30 коллекций, скопированных как есть: SKILL.md,
+1. **Оригинальная библиотека** — 33 коллекции, скопированных как есть: SKILL.md,
    references, скрипты, ассеты, базы данных. Ничего не сокращено и не переписано.
 2. **Оркестратор [`SKILL.md`](SKILL.md)** — единственная точка входа: MUST FOLLOW,
    стоп-условия, этапы, маршруты «задача → связка скилов», кто источник истины по
@@ -252,11 +267,11 @@ flowchart LR
   `dataviz-selector`/`dataviz-color`, токены → DTCG + `design-system-skills`,
   iOS → HIG-пак, Android → `material-design-3` + M3-правила, микрокопирайт →
   `ux-writing-skill`**.
-- **34 готовых маршрута (R0–R33)** — от быстрого R0-твика и лендинга до Android по Material 3 и редизайна с сохранением узнаваемости.
+- **35 готовых маршрутов (R0–R34)** — от быстрого R0-твика и лендинга до Android по Material 3 и редизайна с сохранением узнаваемости.
 
 ## Состав библиотеки
 
-**Итого: 30 коллекций · 297 SKILL.md · ~4 610 файлов · ~83 МБ**
+**Итого: 33 коллекции · 320 SKILL.md · 4 643 файла · ~84 МБ**
 (снапшоты `main` запинены в [`SOURCES.lock.md`](SOURCES.lock.md), очищены от тестов/дублей/видео воспроизводимым скриптом `scripts/prune-sources.mjs`).
 
 ### Ядро (v1)
@@ -298,6 +313,9 @@ flowchart LR
 | 28 | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill) | content-designer | MIT | 1 | Системный UX-райтинг: кнопки, ошибки, empty states, онбординг |
 | 29 | [Lrinvl1203/world-class-web-design-os](https://github.com/Lrinvl1203/world-class-web-design-os) | Lrinvl1203 | MIT | 17 | Веб-ОС: art-direction, design-system, frontend-implementation, motion-engine, visual-qa, creative-web (3D/WebGL) |
 | 30 | [julianoczkowski/designer-skills](https://github.com/julianoczkowski/designer-skills) | julianoczkowski | Apache-2.0 | 8 | Воркфлоу: grill-me, design-brief, brief-to-tasks, information-architecture, design-review |
+| 31 | [greensock/gsap-skills](https://github.com/greensock/gsap-skills) | greensock | MIT | 8 | GSAP, ScrollTrigger, таймлайны и фреймворки |
+| 32 | [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills) | addyosmani | MIT | 2 | Core Web Vitals и производительность |
+| 33 | [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills) | CloudAI-X | MIT | 13 | Three.js, шейдеры, материалы и React Three Fiber |
 
 \** Wondelai — парафраз книг с указанием авторов. † `global-design-skill` идёт без
 демо-галерей `examples/` и `redesigns/` апстрима (~188 МБ PNG) — сам скилл полон.
@@ -429,18 +447,18 @@ cp -r sources/taste-skill/skills/taste-skill       .claude/skills/design-taste-f
 
 ```
 design-master-full/
-├── SKILL.md                 ← компактное ядро оркестратора v3.0
+├── SKILL.md                 ← компактное ядро оркестратора v3.1
 ├── orchestrator/            ← ленивые модули: decision-and-modes, stages-playbook, review-and-council
 ├── graph.json               ← машиночитаемый skill graph v1.1: owners, stages, rules, fallbacks
-├── INDEX.md                 ← автогенерируемая опись: карта R0–R33 + 30 коллекций и инвентарь
-├── SOURCES.lock.md          ← запиненные коммиты 30 источников + процедура обновления
+├── INDEX.md                 ← автогенерируемая опись: карта R0–R34 + 33 коллекции и инвентарь
+├── SOURCES.lock.md          ← запиненные коммиты 33 источников + процедура обновления
 ├── ORCHESTRATOR-CHANGELOG.md← behavior diffs оркестратора по версиям (для mid-session)
 ├── ROADMAP.md               ← живой приоритетный бэклог и Definition of Done
 ├── LICENSE                  ← MIT для оркестратора (коллекции в sources/ — под своими лицензиями)
 ├── README.md                ← этот файл
 ├── scripts/                 ← validate.mjs, prune-sources.mjs, build-index.mjs, verify-references.*
 ├── tests/briefs.md          ← 12 брифов регрессии маршрутизации
-└── sources/                 ← 30 отобранных коллекций (~83 МБ после prune-sources.mjs)
+└── sources/                 ← 33 отобранные коллекции (~84 МБ после prune-sources.mjs)
 ```
 
 Копия сделана из tarball-экспортов GitHub, поэтому внутри нет `.git`. В

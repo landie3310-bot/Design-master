@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { graph, plan, find } from './planner.mjs';
+import { focus, read } from './context.mjs';
+import { report } from './reports.mjs';
 import { contrast, tokens, review, scale } from './quality.mjs';
 
 const [command,...args] = process.argv.slice(2);
 const help = [
   'Design Master '+graph.orchestrator_version,
+  'focus "brief" (same options as plan) | read R32|alias [section|all] [page]',
+  'report file.json [rule-or-audit-id] (axe or Lighthouse)',
   'plan "brief" [--route R2+R8] [--domain tweak] [--maturity greenfield|existing|ds-present]',
   'find "terms" | routes | show R22',
   'contrast "#111" "#fff" | scale minPx maxPx fromPx toPx [rootPx]',
@@ -27,6 +31,13 @@ function run() {
       return graph.routes[id];
     }
     case 'find': return find(args.join(' '));
+    case 'read': count(1,3); return read(...args);
+    case 'report': {
+      count(1,2);
+      const data=JSON.parse(readFileSync(args[0]==='-'?0:args[0],'utf8').replace(/^\uFEFF/,''));
+      return report(data,args[1]);
+    }
+    case 'focus':
     case 'plan': {
       const options={}, words=[];
       for (let i=0;i<args.length;i++) {
@@ -36,7 +47,7 @@ function run() {
           throw Error('Unknown or incomplete option '+a);
         options[a.slice(2)]=args[++i];
       }
-      return plan(words.join(' '),options);
+      return (command==='focus'?focus:plan)(words.join(' '),options);
     }
     case 'contrast': count(2); return contrast(...args);
     case 'scale': count(4,5); return scale(...args.map(Number));

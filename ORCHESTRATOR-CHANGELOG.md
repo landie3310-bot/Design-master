@@ -8,6 +8,12 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.1.0 (from 3.0.0)
+
+- Run focus first. JSON plan remains available. The [full protocol](orchestrator/protocol.md) preserves the detailed rules on demand. Lite remains opt-in.
+- Graph 1.3 adds R34 and optional GSAP, Three.js and performance specialists. A specialist occupies a secondary slot rather than adding to the reading budget.
+- The [context guide](docs/context.md) covers section reads, reports, installation and the startup benchmark.
+
 ## 3.0.0 (from 2.5.x)
 
 - Graph 1.2 adds cues, checks, priority and R22–R33. R0–R21 IDs remain stable. Existing scripts that assume 22 routes must enumerate graph entries instead.

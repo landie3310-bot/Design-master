@@ -57,6 +57,11 @@ function removeTarget(relPath) {
   }
 }
 
+function childrenIfPresent(slug) {
+  const dir=path.join(SOURCES,slug);
+  return fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+}
+
 function keepOnlyChildren(colRel, keepSet) {
   const dir = path.join(SOURCES, colRel);
   if (!fs.existsSync(dir)) return;
@@ -96,7 +101,7 @@ removeTarget('diagram-design/docs');
 for (const p of ['cli', 'stack', 'screenshots', 'projects', 'gallery']) {
   removeTarget(path.join('ui-ux-pro-max', p));
 }
-for (const entry of fs.readdirSync(path.join(SOURCES, 'ui-ux-pro-max'))) {
+for (const entry of childrenIfPresent('ui-ux-pro-max')) {
   if (/^README\.[a-zA-Z-]+\.md$/.test(entry)) {
     removeTarget(path.join('ui-ux-pro-max', entry));
   }
@@ -153,11 +158,19 @@ removeTarget('platform-design-skills/Apple_HIG.pdf');
 for (const p of ['DEVLOG.md', 'CHANGELOG.md', 'docs']) {
   removeTarget(path.join('karthik-dataviz', p));
 }
-for (const entry of fs.readdirSync(path.join(SOURCES, 'karthik-dataviz'))) {
+for (const entry of childrenIfPresent('karthik-dataviz')) {
   const codexDir = path.join('karthik-dataviz', entry, 'codex');
   if (fs.existsSync(path.join(SOURCES, codexDir))) {
     removeTarget(codexDir);
   }
+}
+
+// 15. Reference-only adapters. Retain the licenses and relevant Markdown.
+for (const slug of ['gsap-skills','threejs-skills','web-quality-skills']) {
+  keepOnlyChildren(slug,new Set(['skills','LICENSE']));
+  const dir=path.join(SOURCES,slug,'skills');
+  if (slug==='web-quality-skills') keepOnlyChildren(path.join(slug,'skills'),new Set(['performance','core-web-vitals']));
+  for(const file of walkFiles(dir)) if (!file.endsWith('.md')) removeTarget(path.relative(SOURCES,file));
 }
 
 const after = sizeOf(SOURCES);

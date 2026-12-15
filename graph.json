@@ -1,13 +1,14 @@
 {
-  "$comment": "Design Master skill graph v1.1 — machine-readable routing. Read only the nodes this graph names for your Route/Stage; everything else is a violation (SKILL.md Iron Rule 1). Paths are relative to sources/ unless prefixed with orchestrator/ or SKILL.md.",
-  "graph_version": "1.2.0",
-  "orchestrator_version": "3.0.0",
+  "$comment": "Design Master skill graph v1.3 — machine-readable routing. Read only the nodes this graph names for your Route/Stage; everything else is a violation (SKILL.md Iron Rule 1). Paths are relative to sources/ unless prefixed with orchestrator/ or SKILL.md.",
+  "graph_version": "1.3.0",
+  "orchestrator_version": "3.1.0",
   "orchestrator_docs": [
     "SKILL.md",
     "orchestrator/decision-and-modes.md",
     "orchestrator/stages-playbook.md",
     "orchestrator/review-and-council.md",
-    "orchestrator/field-guide.md"
+    "orchestrator/field-guide.md",
+    "orchestrator/protocol.md"
   ],
   "rules": {
     "primary_owner_per_stage": 1,
@@ -175,7 +176,8 @@
         "marketing site",
         "лендинг*",
         "сайт*",
-        "landing page"
+        "landing page",
+        "сайта"
       ],
       "checks": [
         "Cover the headline. Does the visual still identify this product? Restore it and trace the CTA to its destination."
@@ -183,7 +185,8 @@
       "compose_with": [
         "R32",
         "R14",
-        "R28"
+        "R28",
+        "R34"
       ]
     },
     "R2": {
@@ -206,7 +209,8 @@
       "compose_with": [
         "R8",
         "R30",
-        "R24"
+        "R24",
+        "R34"
       ],
       "cues": [
         "dashboard",
@@ -245,7 +249,8 @@
       ],
       "compose_with": [
         "R16",
-        "R33"
+        "R33",
+        "R34"
       ]
     },
     "R4": {
@@ -500,10 +505,21 @@
         "анимац*",
         "моушен*",
         "анимируй",
-        "transition"
+        "transition",
+        "scrolltrigger",
+        "greensock",
+        "splittext",
+        "morphsvg",
+        "гсап",
+        "motionpath",
+        "drawsvg",
+        "gsap utils"
       ],
       "checks": [
         "Interrupt enter with exit, repeat rapidly, then reduce motion. Final focus and visibility must agree."
+      ],
+      "compose_with": [
+        "R34"
       ]
     },
     "R15": {
@@ -552,6 +568,9 @@
       ],
       "checks": [
         "Complete the main task without a pointer and record focus order, names and error announcements."
+      ],
+      "compose_with": [
+        "R34"
       ]
     },
     "R17": {
@@ -598,7 +617,8 @@
       "compose_with": [
         "R32",
         "R14",
-        "R28"
+        "R28",
+        "R34"
       ]
     },
     "R19": {
@@ -665,7 +685,8 @@
       "compose_with": [
         "R11",
         "R28",
-        "R29"
+        "R29",
+        "R34"
       ]
     },
     "R22": {
@@ -833,6 +854,9 @@
         "Rank content by task. At the first collision move secondary controls into a labelled disclosure before shrinking text.",
         "Test at 320 CSS pixels and at intermediate widths. Keep any essential two-axis table scroll inside its own named region.",
         "Open the keyboard on a short screen. Ensure sticky controls neither cover the current field nor hide its error."
+      ],
+      "compose_with": [
+        "R34"
       ]
     },
     "R29": {
@@ -925,7 +949,19 @@
         "3д",
         "шейдер*",
         "glb",
-        "threejs"
+        "threejs",
+        "r3f",
+        "react three fiber",
+        "gltf",
+        "glsl",
+        "shader",
+        "shaders",
+        "gltfpack",
+        "orbitcontrols",
+        "animationmixer",
+        "meshopt",
+        "three js",
+        "ktx2"
       ],
       "checks": [
         "Block a silhouette, camera angle, light and material response for each shot. Check the product edge against the headline at both crops.",
@@ -933,7 +969,8 @@
         "Disable WebGL or lose context. Keep an equivalent poster and usable CTA. Reduce motion to static keyframes and release GPU resources on exit."
       ],
       "compose_with": [
-        "R14"
+        "R14",
+        "R34"
       ]
     },
     "R33": {
@@ -956,6 +993,44 @@
         "Capture baseline and candidate at identical viewport, scale, fixture and font readiness. Freeze clocks and pause decorative loops.",
         "Compare geometry, wrapping and focus separately from antialiasing. Report selector, state and measured displacement for each change.",
         "Reproduce a changed region at an adjacent width. Accept intentional changes with rationale before replacing any baseline."
+      ]
+    },
+    "R34": {
+      "name": "Web performance and Core Web Vitals",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "web-quality-skills",
+      "owner": "skills/core-web-vitals",
+      "support": [
+        "web-quality-skills/skills/performance"
+      ],
+      "artifact": "Measured performance brief",
+      "cues": [
+        "core web vitals",
+        "web vitals",
+        "lcp",
+        "cls",
+        "inp",
+        "cwv",
+        "lighthouse",
+        "performance budget",
+        "page speed",
+        "pagespeed",
+        "скорость загрузки",
+        "производительность сайта",
+        "web performance"
+      ],
+      "checks": [
+        "Record device, field or lab source, units, sample window and baseline. Never infer field INP from lab TBT.",
+        "Trace the slow resource, layout shift or long interaction to a specific element. Change one cause at a time.",
+        "Repeat under matching conditions and compare the affected metric. Check keyboard, motion and visual regressions."
+      ],
+      "compose_with": [
+        "R16",
+        "R33",
+        "R1",
+        "R32",
+        "R14"
       ]
     }
   },
@@ -1003,6 +1078,7 @@
     "R20",
     "R13",
     "R2",
+    "R34",
     "R1",
     "R23",
     "R32",
@@ -1023,5 +1099,221 @@
     "R15",
     "R17",
     "R0"
-  ]
+  ],
+  "specialists": {
+    "gsap-core": {
+      "file": "gsap-skills/skills/gsap-core/SKILL.md",
+      "cues": [
+        "gsap",
+        "greensock",
+        "гсап"
+      ]
+    },
+    "gsap-scrolltrigger": {
+      "file": "gsap-skills/skills/gsap-scrolltrigger/SKILL.md",
+      "cues": [
+        "scrolltrigger",
+        "scroll trigger",
+        "скроллтриггер",
+        "scroll pin"
+      ]
+    },
+    "gsap-react": {
+      "file": "gsap-skills/skills/gsap-react/SKILL.md",
+      "cues": [
+        "react",
+        "next js",
+        "nextjs"
+      ]
+    },
+    "gsap-frameworks": {
+      "file": "gsap-skills/skills/gsap-frameworks/SKILL.md",
+      "cues": [
+        "vue",
+        "svelte",
+        "nuxt",
+        "angular",
+        "astro"
+      ]
+    },
+    "gsap-performance": {
+      "file": "gsap-skills/skills/gsap-performance/SKILL.md",
+      "cues": [
+        "jank",
+        "performance",
+        "lag",
+        "тормоз",
+        "фпс",
+        "fps"
+      ]
+    },
+    "gsap-timeline": {
+      "file": "gsap-skills/skills/gsap-timeline/SKILL.md",
+      "cues": [
+        "timeline",
+        "sequence",
+        "таймлайн",
+        "хореограф"
+      ]
+    },
+    "gsap-plugins": {
+      "file": "gsap-skills/skills/gsap-plugins/SKILL.md",
+      "cues": [
+        "splittext",
+        "morphsvg",
+        "drawsvg",
+        "draggable",
+        "gsap flip",
+        "motionpath"
+      ]
+    },
+    "gsap-utils": {
+      "file": "gsap-skills/skills/gsap-utils/SKILL.md",
+      "cues": [
+        "gsap utils",
+        "quicksetter",
+        "maprange",
+        "gsap clamp"
+      ]
+    },
+    "threejs-fundamentals": {
+      "file": "threejs-skills/skills/threejs-fundamentals/SKILL.md",
+      "cues": [
+        "three js",
+        "threejs",
+        "webgl",
+        "3d",
+        "3д"
+      ]
+    },
+    "threejs-animation": {
+      "file": "threejs-skills/skills/threejs-animation/SKILL.md",
+      "cues": [
+        "animationmixer",
+        "keyframe",
+        "skeletal",
+        "скелетн"
+      ]
+    },
+    "threejs-asset-pipeline": {
+      "file": "threejs-skills/skills/threejs-asset-pipeline/SKILL.md",
+      "cues": [
+        "gltfpack",
+        "meshopt",
+        "draco",
+        "оптимизация glb"
+      ]
+    },
+    "threejs-geometry": {
+      "file": "threejs-skills/skills/threejs-geometry/SKILL.md",
+      "cues": [
+        "geometry",
+        "геометр",
+        "buffergeometry"
+      ]
+    },
+    "threejs-interaction": {
+      "file": "threejs-skills/skills/threejs-interaction/SKILL.md",
+      "cues": [
+        "raycast",
+        "picking",
+        "orbitcontrols",
+        "вращен"
+      ]
+    },
+    "threejs-lighting": {
+      "file": "threejs-skills/skills/threejs-lighting/SKILL.md",
+      "cues": [
+        "lighting",
+        "shadow",
+        "hdri",
+        "освещ",
+        "тени"
+      ]
+    },
+    "threejs-loaders": {
+      "file": "threejs-skills/skills/threejs-loaders/SKILL.md",
+      "cues": [
+        "gltf",
+        "glb",
+        "loader",
+        "загрузк"
+      ]
+    },
+    "threejs-materials": {
+      "file": "threejs-skills/skills/threejs-materials/SKILL.md",
+      "cues": [
+        "material",
+        "pbr",
+        "материал",
+        "roughness"
+      ]
+    },
+    "threejs-performance": {
+      "file": "threejs-skills/skills/threejs-performance/SKILL.md",
+      "cues": [
+        "draw calls",
+        "instanc",
+        "performance",
+        "fps",
+        "производительн"
+      ]
+    },
+    "threejs-postprocessing": {
+      "file": "threejs-skills/skills/threejs-postprocessing/SKILL.md",
+      "cues": [
+        "bloom",
+        "postprocessing",
+        "постобработ",
+        "effectcomposer"
+      ]
+    },
+    "threejs-react-three-fiber": {
+      "file": "threejs-skills/skills/threejs-react-three-fiber/SKILL.md",
+      "cues": [
+        "r3f",
+        "react three fiber",
+        "drei"
+      ]
+    },
+    "threejs-shaders": {
+      "file": "threejs-skills/skills/threejs-shaders/SKILL.md",
+      "cues": [
+        "shader",
+        "glsl",
+        "шейдер"
+      ]
+    },
+    "threejs-textures": {
+      "file": "threejs-skills/skills/threejs-textures/SKILL.md",
+      "cues": [
+        "texture",
+        "текстур",
+        "ktx2"
+      ]
+    },
+    "core-web-vitals": {
+      "file": "web-quality-skills/skills/core-web-vitals/SKILL.md",
+      "cues": [
+        "core web vitals",
+        "web vitals",
+        "lcp",
+        "cls",
+        "inp",
+        "cwv"
+      ]
+    },
+    "performance": {
+      "file": "web-quality-skills/skills/performance/SKILL.md",
+      "cues": [
+        "lighthouse",
+        "performance budget",
+        "page speed",
+        "pagespeed",
+        "скорость загрузки",
+        "производительность сайта",
+        "web performance"
+      ]
+    }
+  }
 }

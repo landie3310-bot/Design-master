@@ -2,15 +2,15 @@
 
 # Design Master
 
-**Route a design brief, build the interface and check the result. 34 workflows over 297 curated skills for Claude Code, Cursor, Codex, Windsurf, Gemini CLI and Copilot.**
+**Route a design brief, build the interface and check the result. 35 workflows over 320 curated skills for Claude Code, Cursor, Codex, Windsurf, Gemini CLI and Copilot.**
 
 **English** · [Русский](README.ru.md)
 
-[![Version](https://img.shields.io/badge/version-v3.0.0-8A2BE2)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-v3.1.0-8A2BE2)](SKILL.md)
 [![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
-[![Skills](https://img.shields.io/badge/skills-297%20curated-8A2BE2)](INDEX.md)
-[![Collections](https://img.shields.io/badge/collections-30-blue)](SOURCES.lock.md)
-[![Size](https://img.shields.io/badge/size-~83%20MB-lightgrey)](SOURCES.lock.md)
+[![Skills](https://img.shields.io/badge/skills-320%20curated-8A2BE2)](INDEX.md)
+[![Collections](https://img.shields.io/badge/collections-33-blue)](SOURCES.lock.md)
+[![Size](https://img.shields.io/badge/size-~84%20MB-lightgrey)](SOURCES.lock.md)
 [![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0%20%2F%20CC--BY--4.0-yellow)](LICENSE)
 
 ```bash
@@ -21,13 +21,26 @@ npx skills add landie3310-bot/Design-master
 
 ---
 
-## Design Master 3.0
+## Design Master 3.1
+
+Start with `focus`. It loads the graph locally and returns only the plan, route checks and selected references. Across the 68 original briefs, startup text averaged **1,072 tokens** with the compact plan, down from 4,623 using the old root and JSON plan. This measures routing only. [Method, limitations and single-entry installation](docs/context.md).
+
+```sh
+node scripts/dm.mjs focus "Landing page with GSAP and Three.js"
+node scripts/dm.mjs read gsap-scrolltrigger
+node scripts/dm.mjs read gsap-scrolltrigger 14
+node scripts/dm.mjs focus "Improve Core Web Vitals"
+```
+
+New references include [GreenSock's GSAP skills](https://github.com/greensock/gsap-skills), [Three.js skills](https://github.com/CloudAI-X/threejs-skills) and [Web Quality Skills](https://github.com/addyosmani/web-quality-skills). Use `report` to summarize existing axe and Lighthouse results. [Full instructions](docs/context.md#read-existing-audit-artifacts).
+
+## Planning and verification
 
 A brief like “Product landing with 3D and GSAP” selects landing, 3D and motion specialists. The local planner returns the files to read, artifacts to produce and checks for the result. No package install is required for these commands in a checkout with Node 22+.
 
 ```sh
-node scripts/dm.mjs plan "Product landing with 3D and GSAP"
-node scripts/dm.mjs plan "Дашборд с графиками"
+node scripts/dm.mjs focus "Product landing with 3D and GSAP"
+node scripts/dm.mjs focus "Дашборд с графиками"
 node scripts/dm.mjs tokens examples/themes.json
 node scripts/dm.mjs review examples/review.json
 ```
@@ -51,16 +64,18 @@ Real interactive web experiences, 3D product films, and motion-art scenes genera
 
 Left on their own, AI coding agents repeat the same **AI-slop defaults**: Inter everywhere, purple/indigo gradients, cards nested inside cards, generic 3-column feature grids, and rainbow charts.
 
-Great design skills already exist across open-source repos — **Anthropic**, **Emil Kowalski**, **Jakub Krehel**, **ibelick**, **LottieFiles**, **Paul Bakaus (`impeccable`)**, **Apple HIG / Material 3**, **Bertin/Tufte dataviz**, **DTCG tokens** — but dumping 30 repos into an agent causes context bloat and contradicting rules.
+Great design skills already exist across open-source repos — **Anthropic**, **Emil Kowalski**, **Jakub Krehel**, **ibelick**, **LottieFiles**, **Paul Bakaus (`impeccable`)**, **Apple HIG / Material 3**, **Bertin/Tufte dataviz**, **DTCG tokens** — but dumping 33 repos into an agent causes context bloat and contradicting rules.
 
 **Design Master solves this with three layers:**
 1. **Lean Orchestrator Core ([`SKILL.md`](SKILL.md))** — 5-step Decision Layer, maturity check (*greenfield vs existing design system*), R0 Fast Path for small tweaks, canonical conflict-resolution hierarchy (`a11y/platform > performance > DS consistency > taste`), hard anti-slop ban-list scan, and bounded 2-round verification loops.
-2. **Machine-Readable Skill Graph ([`graph.json`](graph.json))** — maps **34 routes (`R0–R33`)** and **7 stages** to exact primary owners, support chains, and named fallbacks. Agents open only 1–2 skills at a time instead of burning context.
-3. **30 Curated Collections (`sources/`, pruned to ~83 MB)** — stripped of upstream test suites, Rust crates, demo videos, and duplicate agent mirrors via reproducible [`scripts/prune-sources.mjs`](scripts/prune-sources.mjs), with every commit pinned in [`SOURCES.lock.md`](SOURCES.lock.md).
+2. **Machine-Readable Skill Graph ([`graph.json`](graph.json))** — maps **35 routes (`R0–R34`)** and **7 stages** to exact primary owners, support chains, and named fallbacks. Agents open only 1–2 skills at a time instead of burning context.
+3. **33 Curated Collections (`sources/`, pruned to ~84 MB)** — stripped of upstream test suites, Rust crates, demo videos, and duplicate agent mirrors via reproducible [`scripts/prune-sources.mjs`](scripts/prune-sources.mjs), with every commit pinned in [`SOURCES.lock.md`](SOURCES.lock.md).
 
 ---
 
 ## Quick Start
+
+If your client indexes every nested skill, use the [single-entry setup](docs/context.md#one-visible-skill) with an external checkout.
 
 ### 1. Install (one command)
 ```bash
@@ -99,7 +114,7 @@ Follow the routed stages and run the anti-slop ban-list scan + review gate befor
 
 ---
 
-## Routes (`R0–R33`)
+## Routes (`R0–R34`)
 
 The orchestrator picks the right route automatically via [`graph.json`](graph.json) (and composes routes like `R2 + R8` for dashboards with charts):
 
@@ -129,8 +144,9 @@ The orchestrator picks the right route automatically via [`graph.json`](graph.js
 | **R25–R27** | Onboarding · chat · navigation | `onboarding-design` · `conversational-ux` · `navigation-patterns` |
 | **R28–R30** | Responsive layout · RTL · tables | `responsive-recomposition` · `localization-design` · `karthik-table-style` |
 | **R31–R33** | Editorial · interactive 3D · visual regression | `readable-measure` · `creative-web` · `visual-qa` |
+| **R34** | Web performance and Core Web Vitals | `core-web-vitals` · `performance` |
 
-Full inventory of all 30 collections and 297 skills: **[`INDEX.md`](INDEX.md)**.
+Full inventory of all 33 collections and 320 skills: **[`INDEX.md`](INDEX.md)**.
 
 ---
 
@@ -138,10 +154,10 @@ Full inventory of all 30 collections and 297 skills: **[`INDEX.md`](INDEX.md)**.
 
 ```text
 Design-master/
-├── SKILL.md                 ← Lean orchestrator core v3.0
+├── SKILL.md                 ← Lean orchestrator core v3.1
 ├── orchestrator/            ← Lazy reference modules (decision/modes, stages, review/council)
-├── graph.json               ← Machine-readable skill graph (34 routes, 7 stages, fallbacks)
-├── INDEX.md                 ← Auto-generated inventory of all 30 collections & 297 skills
+├── graph.json               ← Machine-readable skill graph (35 routes, 7 stages, fallbacks)
+├── INDEX.md                 ← Auto-generated inventory of all 33 collections & 320 skills
 ├── SOURCES.lock.md          ← Pinned upstream commits & safe update procedure
 ├── ORCHESTRATOR-CHANGELOG.md← Behavior diffs across orchestrator versions
 ├── ROADMAP.md               ← Living priority backlog & Definition of Done
@@ -154,7 +170,7 @@ Design-master/
 ├── tests/dm.test.mjs        ← Automated tool and routing checks
 ├── tests/briefs.md          ← 12-brief routing & gate regression set
 ├── assets/showcase/         ← Real projects built with Design Master
-└── sources/                 ← 30 curated open-source skill collections
+└── sources/                 ← 33 curated open-source skill collections
 ```
 
 Validate everything locally with one command:

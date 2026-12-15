@@ -12,11 +12,16 @@ shipped it. Statuses:
 2. New ideas land in the priority table first (P0/P1/P2), never directly in an area.
 3. Nothing leaves the file silently: rejected items stay with ❌ and a reason.
 
+## Shipped in v3.1
+
+- [Section-based reading, one-entry setup and measurable routing overhead](docs/context.md).
+- GSAP, Three.js and Web Quality references, R34, axe and Lighthouse report readers.
+
 ## Shipped in v3.0
 
 The [planner and quality toolkit](docs/toolkit.md) add local routing evaluation in two languages, 12 specialist workflows and a visual comparison viewer. Cross-model evaluation remains open. See [100 changes](docs/changes-v3.md).
 
-## Live priority backlog for v3.1 (short list; everything else waits below)
+## Live priority backlog for v3.2 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|

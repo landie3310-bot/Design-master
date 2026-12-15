@@ -7,7 +7,7 @@
  *  2. Every owner_source+owner, secondary_pool, support, domain_skills, and
  *     fallback path in graph.json resolves strictly under sources/.
  *  3. Every orchestrator_docs entry exists and SKILL.md version matches graph.json.
- *  4. Every route in graph.json (R0..R33) appears in SKILL.md and INDEX.md.
+ *  4. Every route in graph.json (R0..R34) appears in SKILL.md and INDEX.md.
  *  5. Every explicit `sources/...` path and local markdown image in core docs exists.
  *  6. Root LICENSE and per-collection LICENSE* files exist.
  */
@@ -102,7 +102,7 @@ for (const [id, st] of Object.entries(graph.stages || {})) {
   }
 }
 
-// 4. Validate routes (R0..R33) and cross-check SKILL.md + INDEX.md
+// 4. Validate routes (R0..R34) and cross-check SKILL.md + INDEX.md
 const indexMd = fs.readFileSync(path.join(ROOT, 'INDEX.md'), 'utf8');
 const routeIds = Object.keys(graph.routes || {});
 for (const [id, r] of Object.entries(graph.routes || {})) {
@@ -149,6 +149,12 @@ for (const [id, r] of Object.entries(graph.routes || {})) {
   if (!routeRx.test(indexMd)) fail(`INDEX.md: missing route ${id}`);
 }
 
+for (const [key,s] of Object.entries(graph.specialists || {})) {
+  assertSourceRef(s.file,'specialist '+key);
+  checks++;
+  if (!s.file.endsWith('/'+key+'/SKILL.md') || !s.cues?.length) fail('Malformed specialist '+key);
+}
+
 // 5. Validate fallbacks
 for (const [domain, chain] of Object.entries(graph.fallbacks || {})) {
   if (!Array.isArray(chain)) continue;
@@ -163,6 +169,7 @@ const docFiles = [
   'README.md',
   'README.ru.md',
   'orchestrator/field-guide.md',
+  'orchestrator/protocol.md',
   'docs/toolkit.md',
   'INDEX.md',
   'ORCHESTRATOR-CHANGELOG.md',
@@ -246,7 +253,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs'],{cwd:ROOT,stdio:'inherit'});
+const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs'],{cwd:ROOT,stdio:'inherit'});
 if (suite.error) throw suite.error;
 if (suite.status!==0) process.exit(1);
 console.log('ALL CHECKS PASSED.');

@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 
 export const graph = JSON.parse(readFileSync(new URL('../graph.json', import.meta.url), 'utf8'));
 const entries = Object.entries(graph.routes);
-const normalize = s => s.toLowerCase().normalize('NFC').replaceAll('ё', 'е')
+export const normalize = s => s.toLowerCase().normalize('NFC').replaceAll('ё', 'е')
   .replace(/[^\p{L}\d*]+/gu, ' ').trim();
 
-function matches(words, cue) {
+export function matches(words, cue) {
   const pattern = normalize(cue).split(' ');
   return words.some((_, i) => pattern.every((part, j) =>
     part.endsWith('*') ? words[i+j]?.startsWith(part.slice(0,-1)) : words[i+j] === part));
@@ -46,6 +46,7 @@ export function plan(brief, options = {}) {
   const gates = [];
   if (full && root.direction_deal) gates.push('direction');
   if (full) gates.push('browser');
+  if (ids.includes('R34') || candidates.includes('R34')) gates.push('performance');
   if (primary==='R0' && domain==='motion_only') gates.push('reduced-motion');
   if (ids.includes('R8') || (primary==='R0' && domain==='charts_only')) gates.push('chart');
   if (ids.includes('R11') || (primary==='R0' && domain==='tokens_only')) gates.push('tokens');

@@ -48,6 +48,16 @@ The 17 v2 collections were integrated on 2026-11-30 from the exact commits below
 
 Full 40-char SHAs are recorded in the release notes of this repository and reproducible from the atom feeds (`https://github.com/<owner>/<repo>/commits/<branch>.atom`).
 
+## v3.1 collections (2026-12-15)
+
+Markdown and licenses only. Web Quality includes the performance and Core Web Vitals subsets. See `graph.json` specialists for triggers.
+
+| # | Source | Upstream | Branch | Commit | License | Notes |
+|---|---|---|---|---|---|---|
+| 31 | `gsap-skills` | [greensock/gsap-skills](https://github.com/greensock/gsap-skills) | `main` | `aed9cfd3277740755f6bfc1155c7aa645403b760` | MIT | GSAP core, scroll, timelines, frameworks and performance |
+| 32 | `web-quality-skills` | [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills) | `main` | `afa8da942115f2961fdbfa80807ea0b232ff6c00` | MIT | Core Web Vitals and performance with measurement references |
+| 33 | `threejs-skills` | [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills) | `main` | `0e181866f095b5f06d005133876e926515390d95` | MIT | Three.js, React Three Fiber, shaders and asset delivery |
+
 ## Not included
 
 | Upstream | Reason |
