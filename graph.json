@@ -1,12 +1,13 @@
 {
   "$comment": "Design Master skill graph v1.1 — machine-readable routing. Read only the nodes this graph names for your Route/Stage; everything else is a violation (SKILL.md Iron Rule 1). Paths are relative to sources/ unless prefixed with orchestrator/ or SKILL.md.",
-  "graph_version": "1.1.0",
-  "orchestrator_version": "2.5.0",
+  "graph_version": "1.2.0",
+  "orchestrator_version": "3.0.0",
   "orchestrator_docs": [
     "SKILL.md",
     "orchestrator/decision-and-modes.md",
     "orchestrator/stages-playbook.md",
-    "orchestrator/review-and-council.md"
+    "orchestrator/review-and-council.md",
+    "orchestrator/field-guide.md"
   ],
   "rules": {
     "primary_owner_per_stage": 1,
@@ -143,7 +144,17 @@
         "tokens_only": "design-tokens-skill/SKILL.md",
         "deslop_only": "unslop/skills/unslop"
       },
-      "artifact": "minimal Output Contract"
+      "artifact": "minimal Output Contract",
+      "cues": [
+        "tweak",
+        "padding",
+        "отступ*",
+        "поменяй кнопку",
+        "spacing"
+      ],
+      "checks": [
+        "Compare the changed control in default and focus states at the same width."
+      ]
     },
     "R1": {
       "name": "Landing / company site",
@@ -157,6 +168,22 @@
         "anthropics-skills/skills/frontend-design",
         "ux-writing-skill/SKILL.md",
         "ui-ux-pro-max/.claude/skills/ui-ux-pro-max"
+      ],
+      "cues": [
+        "landing",
+        "website",
+        "marketing site",
+        "лендинг*",
+        "сайт*",
+        "landing page"
+      ],
+      "checks": [
+        "Cover the headline. Does the visual still identify this product? Restore it and trace the CTA to its destination."
+      ],
+      "compose_with": [
+        "R32",
+        "R14",
+        "R28"
       ]
     },
     "R2": {
@@ -176,7 +203,22 @@
         "designer-skills/interaction-design/skills/error-handling-ux",
         "designer-skills/interaction-design/skills/navigation-patterns"
       ],
-      "compose_with": ["R8"]
+      "compose_with": [
+        "R8",
+        "R30",
+        "R24"
+      ],
+      "cues": [
+        "dashboard",
+        "saas",
+        "admin",
+        "дашборд*",
+        "дэшборд*",
+        "админк*"
+      ],
+      "checks": [
+        "Reconcile a KPI with its filtered detail and expose freshness and units."
+      ]
     },
     "R3": {
       "name": "Critique / review / audit",
@@ -188,6 +230,22 @@
         "designer-skills/visual-critique",
         "impeccable/.claude/skills/impeccable#critique",
         "wondelai-skills/plugins/ux-design/skills/ux-heuristics"
+      ],
+      "cues": [
+        "audit",
+        "critique",
+        "review",
+        "аудит*",
+        "покритикуй",
+        "ревью",
+        "критик*"
+      ],
+      "checks": [
+        "Keep files untouched. Pair each severity with a reproducible state, evidence and proposed correction."
+      ],
+      "compose_with": [
+        "R16",
+        "R33"
       ]
     },
     "R4": {
@@ -202,6 +260,18 @@
         "anthropics-skills/skills/frontend-design",
         "oil-ui/references/design-direction.md",
         "world-class-web-design-os/.codex/skills/ai-smell-detector"
+      ],
+      "cues": [
+        "slop",
+        "deslop",
+        "ai generated",
+        "сгенерённый ии",
+        "слоп*",
+        "нейросет*",
+        "выглядит как ии"
+      ],
+      "checks": [
+        "Replace one interchangeable section with product evidence and compare the scan order before and after."
       ]
     },
     "R5": {
@@ -209,7 +279,17 @@
       "kind": "single",
       "full_cycle": false,
       "owner": "skills/diagram-design",
-      "owner_source": "diagram-design"
+      "owner_source": "diagram-design",
+      "cues": [
+        "diagram",
+        "flowchart",
+        "mermaid",
+        "диаграмм*",
+        "схем*"
+      ],
+      "checks": [
+        "Trace the longest path and one failure path. Label branches at their split and remove ambiguous crossings."
+      ]
     },
     "R6": {
       "name": "Figma to code",
@@ -219,6 +299,17 @@
       "owner_source": "jakub-skills",
       "support": [
         "design-system-skills/skills/tools/figma"
+      ],
+      "cues": [
+        "figma",
+        "фигм*"
+      ],
+      "checks": [
+        "Compare the same frame at its native width and map each recurring instance to a real component or documented gap."
+      ],
+      "compose_with": [
+        "R28",
+        "R29"
       ]
     },
     "R7": {
@@ -232,6 +323,16 @@
         "jakub-skills/skills/variant",
         "emil-skills/skills/prototype",
         "oil-ui/references/design-direction.md#style-explorer"
+      ],
+      "cues": [
+        "3 directions",
+        "three directions",
+        "3 разных направления",
+        "три концепции",
+        "3 концепции"
+      ],
+      "checks": [
+        "Show identical content in three thumbnails. Change composition, type and media treatment between options. Stop before build."
       ]
     },
     "R8": {
@@ -248,6 +349,17 @@
         "karthik-dataviz/dataviz-precision/claude",
         "dashboard-design-skill/skills/dashboard-design",
         "karthik-dataviz/dataviz-eval/claude"
+      ],
+      "cues": [
+        "chart",
+        "charts",
+        "plot",
+        "data viz",
+        "график*",
+        "визуализация данных"
+      ],
+      "checks": [
+        "Check a plotted value against its source and show missing data differently from zero. Run dataviz-eval."
       ]
     },
     "R9": {
@@ -261,6 +373,14 @@
         "emil-skills/skills/apple-design",
         "wondelai-skills/plugins/ux-design/skills/ios-hig-design",
         "dashboard-design-skill/skills/dashboard-design"
+      ],
+      "cues": [
+        "ios",
+        "swiftui",
+        "айос"
+      ],
+      "checks": [
+        "Check largest supported text, safe areas and back gesture on the target Apple device."
       ]
     },
     "R10": {
@@ -273,6 +393,15 @@
         "material-design-3/SKILL.md",
         "jakub-skills/skills/better-layout",
         "design-system-skills/skills/tokens/motion-scale"
+      ],
+      "cues": [
+        "android",
+        "material 3",
+        "compose ui",
+        "андроид*"
+      ],
+      "checks": [
+        "Check system Back, edge insets and font scaling on the target Android device."
       ]
     },
     "R11": {
@@ -288,6 +417,16 @@
         "jakub-skills/skills/better-colors",
         "ibelick-ui-skills/skills/create-design-md",
         "ui-ux-pro-max/.claude/skills/ui-ux-pro-max#theme-migration"
+      ],
+      "cues": [
+        "tokens",
+        "dark mode",
+        "theme",
+        "токен*",
+        "темн* тем*"
+      ],
+      "checks": [
+        "Resolve semantic pairs across themes including focus, error and selected. Record measured contrast for each."
       ]
     },
     "R12": {
@@ -299,6 +438,16 @@
       "support": [
         "jakub-skills/skills/better-writing",
         "taste-skill/skills/taste-skill#copy-references"
+      ],
+      "cues": [
+        "microcopy",
+        "ux writing",
+        "copywriting",
+        "микрокопи*",
+        "тексты интерфейса"
+      ],
+      "checks": [
+        "Read the error without context. It must identify the problem, preserved data and next action."
       ]
     },
     "R13": {
@@ -314,6 +463,18 @@
         "designer-skills/design-systems/skills/motion-system",
         "claude-skill-design-md/SKILL.md",
         "ibelick-ui-skills/src/content/design-md"
+      ],
+      "cues": [
+        "design system",
+        "design md",
+        "дизайн систем*"
+      ],
+      "checks": [
+        "Render two consumers of one semantic token, then change its theme and verify both update together."
+      ],
+      "compose_with": [
+        "R11",
+        "R20"
       ]
     },
     "R14": {
@@ -329,6 +490,20 @@
         "ibelick-ui-skills/skills/fixing-motion-performance",
         "motion-design-skill/skills/motion-design",
         "design-motion-principles/skills/design-motion-principles"
+      ],
+      "cues": [
+        "motion",
+        "animate",
+        "animation",
+        "animations",
+        "gsap",
+        "анимац*",
+        "моушен*",
+        "анимируй",
+        "transition"
+      ],
+      "checks": [
+        "Interrupt enter with exit, repeat rapidly, then reduce motion. Final focus and visibility must agree."
       ]
     },
     "R15": {
@@ -341,6 +516,15 @@
         "jakub-skills/skills/better-colors",
         "jakub-skills/skills/better-typography",
         "wondelai-skills/plugins/ux-design/skills/web-typography"
+      ],
+      "cues": [
+        "palette",
+        "font pairing",
+        "палитр*",
+        "шрифты"
+      ],
+      "checks": [
+        "Set a heading, body and numeric sample in the target script. Check fallback metrics and actual background contrast."
       ]
     },
     "R16": {
@@ -357,6 +541,17 @@
         "ibelick-ui-skills/skills/fixing-accessibility",
         "platform-design-skills/skills/web",
         "world-class-web-design-os/.codex/skills/a11y-performance"
+      ],
+      "cues": [
+        "wcag",
+        "accessibility",
+        "a11y",
+        "доступност*",
+        "контраст*",
+        "contrast"
+      ],
+      "checks": [
+        "Complete the main task without a pointer and record focus order, names and error announcements."
       ]
     },
     "R17": {
@@ -368,6 +563,16 @@
       "support": [
         "taste-skill/skills/taste-skill#photos-icons-references",
         "jakub-skills/skills/better-ui"
+      ],
+      "cues": [
+        "imagery",
+        "icons",
+        "photos",
+        "фото*",
+        "иконк*"
+      ],
+      "checks": [
+        "Check the focal point at both crops. Record asset provenance and distinguish informative from decorative content."
       ]
     },
     "R18": {
@@ -380,6 +585,20 @@
       "support": [
         "world-class-web-design-os/.codex/skills/design-discovery",
         "world-class-web-design-os/.codex/skills/creative-web"
+      ],
+      "cues": [
+        "end to end",
+        "web experience",
+        "сайт под ключ",
+        "веб проект*"
+      ],
+      "checks": [
+        "Load a direct URL on a slow connection and complete the primary action before enhancement finishes."
+      ],
+      "compose_with": [
+        "R32",
+        "R14",
+        "R28"
       ]
     },
     "R19": {
@@ -392,6 +611,13 @@
       "support": [
         "ui-ux-pro-max/src/ui-ux-pro-max/scripts/search.py",
         "world-class-web-design-os/.codex/skills/reference-forensics"
+      ],
+      "cues": [
+        "moodboard",
+        "мудборд*"
+      ],
+      "checks": [
+        "Annotate each reference with a transferable principle and a specific feature to exclude."
       ]
     },
     "R20": {
@@ -404,6 +630,15 @@
         "design-system-skills/skills/tokens/motion-scale",
         "designer-skills/design-systems/skills/motion-system",
         "motion-design-skill/skills/motion-design"
+      ],
+      "cues": [
+        "motion system",
+        "motion scale",
+        "система анимац*",
+        "моушен систем*"
+      ],
+      "checks": [
+        "Apply shared timing roles to a small control and a large panel. Define a reduced variant for each."
       ]
     },
     "R21": {
@@ -417,6 +652,310 @@
         "jakub-skills/skills/better-colors",
         "ibelick-ui-skills/skills/baseline-ui",
         "jakub-skills/skills/better-interface"
+      ],
+      "cues": [
+        "redesign",
+        "rebrand",
+        "редизайн*",
+        "сохрани узнаваемость"
+      ],
+      "checks": [
+        "Name three recognition cues, preserve them in a side-by-side comparison and log any deliberate deviation."
+      ],
+      "compose_with": [
+        "R11",
+        "R28",
+        "R29"
+      ]
+    },
+    "R22": {
+      "name": "Forms and validation",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "designer-skills",
+      "owner": "interaction-design/skills/form-design",
+      "support": [
+        "designer-skills/interaction-design/skills/error-handling-ux"
+      ],
+      "artifact": "Field recovery map",
+      "cues": [
+        "form",
+        "forms",
+        "validation",
+        "форм*",
+        "валидац*"
+      ],
+      "checks": [
+        "Label each field and its format before entry. Paste a formatted phone number and preserve valid characters.",
+        "Submit two bad fields. Link the summary to each input and announce one useful correction per error.",
+        "Retry after a server error. Keep safe values and prevent a second in-flight submission."
+      ]
+    },
+    "R23": {
+      "name": "Checkout and cart",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "designer-skills",
+      "owner": "interaction-design/skills/feedback-patterns",
+      "support": [
+        "designer-skills/interaction-design/skills/form-design"
+      ],
+      "artifact": "Order reconciliation",
+      "cues": [
+        "checkout",
+        "cart",
+        "чекаут*",
+        "корзин*",
+        "оформление заказа"
+      ],
+      "checks": [
+        "Change quantity from one to two. Reconcile line prices, shipping, discounts and final total in one currency.",
+        "Change availability before confirmation. Mark the affected line and let the buyer revise the order without losing the address.",
+        "Simulate a delayed receipt. Show pending, reconcile by order ID and offer a status lookup before another charge."
+      ],
+      "compose_with": [
+        "R22",
+        "R29"
+      ]
+    },
+    "R24": {
+      "name": "Search and filters",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "designer-skills",
+      "owner": "interaction-design/skills/search-ux",
+      "support": [
+        "designer-skills/interaction-design/skills/navigation-patterns"
+      ],
+      "artifact": "Query state matrix",
+      "cues": [
+        "search",
+        "filters",
+        "facets",
+        "поиск*",
+        "фильтр*"
+      ],
+      "checks": [
+        "Type two queries, deliver results in reverse order. Only the newest query can update the count and list.",
+        "Apply two filters, reload and use Back. Restore query, sort and page from a shareable URL where appropriate.",
+        "Render zero matches alongside removable constraints. Clearing one chip restores focus and announces the new count."
+      ]
+    },
+    "R25": {
+      "name": "First-run onboarding",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "designer-skills",
+      "owner": "interaction-design/skills/onboarding-design",
+      "support": [
+        "designer-skills/interaction-design/skills/feedback-patterns"
+      ],
+      "artifact": "Activation path",
+      "cues": [
+        "onboarding",
+        "first run",
+        "онбординг*",
+        "первый запуск"
+      ],
+      "checks": [
+        "Define the first useful outcome and remove every prerequisite that can wait until after it.",
+        "Decline optional permissions. Provide an equivalent manual path and explain how to enable them later.",
+        "Exit midway and resume. Preserve completed steps, allow Skip and distinguish sample content from user data."
+      ]
+    },
+    "R26": {
+      "name": "Conversational UI",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "designer-skills",
+      "owner": "interaction-design/skills/conversational-ux",
+      "support": [
+        "designer-skills/interaction-design/skills/loading-states"
+      ],
+      "artifact": "Conversation timeline",
+      "cues": [
+        "chat",
+        "chatbot",
+        "streaming",
+        "чат*",
+        "диалог с ии"
+      ],
+      "checks": [
+        "Stream a long reply while reading earlier messages. Preserve scroll position and expose a jump-to-latest action.",
+        "Cancel mid-sentence. Keep the partial response marked incomplete and retry from the original prompt without duplicates.",
+        "Send a multiline draft with an attachment failure. Preserve text, expose remove/retry and announce completed turns once."
+      ],
+      "compose_with": [
+        "R29"
+      ]
+    },
+    "R27": {
+      "name": "Navigation and wayfinding",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "designer-skills",
+      "owner": "interaction-design/skills/navigation-patterns",
+      "support": [
+        "designer-skills/interaction-design/skills/gesture-patterns"
+      ],
+      "artifact": "Destination map",
+      "cues": [
+        "navigation",
+        "sidebar",
+        "навигац*",
+        "сайдбар*",
+        "меню"
+      ],
+      "checks": [
+        "Deep-link to a nested destination. Mark the active item in text or semantics and expand its ancestors.",
+        "Collapse the desktop rail into a mobile drawer. Move focus inside, support Escape and return focus to the trigger.",
+        "Navigate away and Back. Restore list position and selection without duplicating history entries."
+      ]
+    },
+    "R28": {
+      "name": "Responsive recomposition",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "world-class-web-design-os",
+      "owner": ".codex/skills/responsive-recomposition",
+      "support": [
+        "designer-skills/ui-design/skills/responsive-design"
+      ],
+      "artifact": "Breakpoint sequence",
+      "cues": [
+        "responsive",
+        "reflow",
+        "адаптив*",
+        "мобильная версия",
+        "мобильную версию"
+      ],
+      "checks": [
+        "Rank content by task. At the first collision move secondary controls into a labelled disclosure before shrinking text.",
+        "Test at 320 CSS pixels and at intermediate widths. Keep any essential two-axis table scroll inside its own named region.",
+        "Open the keyboard on a short screen. Ensure sticky controls neither cover the current field nor hide its error."
+      ]
+    },
+    "R29": {
+      "name": "Localization and RTL",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "designer-skills",
+      "owner": "design-systems/skills/localization-design",
+      "support": [
+        "jakub-skills/skills/better-writing"
+      ],
+      "artifact": "Locale matrix",
+      "cues": [
+        "rtl",
+        "localization",
+        "i18n",
+        "локализац*",
+        "арабск*"
+      ],
+      "checks": [
+        "Double label lengths and test zero, one, two and many items using locale plural rules. Keep the action verb visible.",
+        "Switch writing direction. Use logical spacing, mirror navigation arrows and isolate mixed-direction order IDs.",
+        "Format one date near midnight and a fractional price in both locales. Make currency and time zone unambiguous."
+      ]
+    },
+    "R30": {
+      "name": "Data tables and bulk actions",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "karthik-dataviz",
+      "owner": "karthik-table-style/claude",
+      "support": [
+        "designer-skills/interaction-design/skills/search-ux"
+      ],
+      "artifact": "Table interaction spec",
+      "cues": [
+        "table",
+        "tables",
+        "bulk actions",
+        "таблиц*",
+        "массовые действия"
+      ],
+      "checks": [
+        "Sort mixed values with blanks and ties. Expose direction on the active header and keep numeric columns aligned.",
+        "Select a page then change filters. Distinguish visible rows from all matches and restate the affected count before acting.",
+        "Fail two rows in a bulk update. Preserve failed selections, show row-specific recovery and retry only failed items."
+      ],
+      "compose_with": [
+        "R24"
+      ]
+    },
+    "R31": {
+      "name": "Editorial typography",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "designer-skills",
+      "owner": "ui-design/skills/readable-measure",
+      "support": [
+        "design-system-skills/skills/tokens/responsive-typography"
+      ],
+      "artifact": "Reading specimen",
+      "cues": [
+        "article",
+        "magazine",
+        "longform",
+        "стать*",
+        "журнал*",
+        "лонгрид*"
+      ],
+      "checks": [
+        "Typeset a real headline, deck and three paragraphs. Adjust measure against the actual font and language before changing leading.",
+        "Insert a wide figure, source and caption. Keep the caption attached at narrow widths and reserve media space before loading.",
+        "Zoom text and open a section link. Keep anchors below sticky headers and wrap long references without shrinking body text."
+      ]
+    },
+    "R32": {
+      "name": "Interactive 3D product scenes",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "world-class-web-design-os",
+      "owner": ".codex/skills/creative-web",
+      "support": [
+        "emil-skills/skills/animation-performance"
+      ],
+      "artifact": "Shot and fallback sheet",
+      "cues": [
+        "webgl",
+        "three js",
+        "3d",
+        "3д",
+        "шейдер*",
+        "glb",
+        "threejs"
+      ],
+      "checks": [
+        "Block a silhouette, camera angle, light and material response for each shot. Check the product edge against the headline at both crops.",
+        "Tie one gesture to one transformation. Reverse mid-gesture and verify camera continuity, bounded travel and normal page scrolling.",
+        "Disable WebGL or lose context. Keep an equivalent poster and usable CTA. Reduce motion to static keyframes and release GPU resources on exit."
+      ],
+      "compose_with": [
+        "R14"
+      ]
+    },
+    "R33": {
+      "name": "Visual regression",
+      "kind": "pipeline",
+      "full_cycle": false,
+      "owner_source": "world-class-web-design-os",
+      "owner": ".codex/skills/visual-qa",
+      "support": [
+        "jakub-skills/skills/interface-review"
+      ],
+      "artifact": "Baseline diff report",
+      "cues": [
+        "visual regression",
+        "screenshot diff",
+        "визуальн* регресси*",
+        "сравни скриншоты"
+      ],
+      "checks": [
+        "Capture baseline and candidate at identical viewport, scale, fixture and font readiness. Freeze clocks and pause decorative loops.",
+        "Compare geometry, wrapping and focus separately from antialiasing. Report selector, state and measured displacement for each change.",
+        "Reproduce a changed region at an adjacent width. Accept intentional changes with rationale before replacing any baseline."
       ]
     }
   },
@@ -448,5 +987,41 @@
       "oil-ui/references/design-direction.md"
     ],
     "rule": "if the primary collection is missing or disabled, use the next named fallback and mark every inherited value as assumed: in the Output Contract"
-  }
+  },
+  "priority": [
+    "R16",
+    "R3",
+    "R4",
+    "R7",
+    "R19",
+    "R9",
+    "R10",
+    "R33",
+    "R6",
+    "R21",
+    "R18",
+    "R20",
+    "R13",
+    "R2",
+    "R1",
+    "R23",
+    "R32",
+    "R27",
+    "R26",
+    "R24",
+    "R25",
+    "R30",
+    "R22",
+    "R29",
+    "R28",
+    "R31",
+    "R5",
+    "R11",
+    "R8",
+    "R14",
+    "R12",
+    "R15",
+    "R17",
+    "R0"
+  ]
 }

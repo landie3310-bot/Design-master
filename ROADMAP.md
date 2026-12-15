@@ -12,17 +12,21 @@ shipped it. Statuses:
 2. New ideas land in the priority table first (P0/P1/P2), never directly in an area.
 3. Nothing leaves the file silently: rejected items stay with ❌ and a reason.
 
-## Live priority backlog for v2.6 (short list; everything else waits below)
+## Shipped in v3.0
+
+The [planner and quality toolkit](docs/toolkit.md) add local routing evaluation in two languages, 12 specialist workflows and a visual comparison viewer. Cross-model evaluation remains open. See [100 changes](docs/changes-v3.md).
+
+## Live priority backlog for v3.1 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|
 | P0 | Automated eval harness for `tests/briefs.md` across 2–3 models | 10 | turns manual regression into empirical proof |
 | P1 | design-master-lite repository — auto-generated from graph.json | 10 | graph now exists; lite = graph owners + their sources |
 | P1 | SOURCES.lock auto-refresh suggestions via CI | 11 | depends on the same CI |
-| P2 | Community routes via PR + graph.json validation | 10 | needs CONTRIBUTING.md first |
+| P2 | Community routes via PR + graph.json validation | 10 | extend bilingual coverage and review route conflicts |
 | P2 | Freshness/stars rating in SOURCES.lock refresh procedure | 10 | cheap to compute, useful signal |
 
-Parking lot (not scheduled): full subagent Design Council, local usage counters, CONTRIBUTING.md (before community influx).
+Parking lot (not scheduled): full subagent Design Council, local usage counters.
 
 ## Definition of Done — v2.5.0 (met)
 

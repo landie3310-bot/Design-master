@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame compare · Design Master</title>
+<style>
+*{box-sizing:border-box}body{background:#121516;color:#ecf0ea;font:16px/1.5 system-ui;margin:0}
+main{width:min(1400px,94%);margin:3vh auto}header,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;line-height:1.1;margin:.6em 0}
+small,output{font:14px/1.6 monospace;color:#c3ef79}label{display:grid;gap:6px;min-width:0;flex:1 1 190px}
+input,select,button{accent-color:#c3ef79;font:inherit;max-width:100%}input[type=file]{font-size:14px}
+button,select,input::file-selector-button{background:#293031;border:1px solid #6f7a76;color:white;border-radius:4px;padding:.5em;cursor:pointer}
+button:disabled{opacity:.55}button:enabled{color:#121516;background:#c3ef79}
+:focus-visible{outline:3px solid #c3ef79;outline-offset:3px}
+section{margin:20px 0;padding:16px 0;border-block:1px solid #374041}
+#stage{overflow:auto;max-height:70vh;background:#222728}canvas{display:block;max-width:100%;margin:auto}canvas.native{max-width:none}
+p{color:#b6c0bf;max-width:80ch}#status{display:block;margin:16px 0}
+</style>
+<main>
+<header><h1>Frame compare</h1><small>DESIGN MASTER / R33</small></header>
+<p>Choose two matching captures. Files stay in this browser. Freeze motion, data and fonts first. Pink pixels exceed the tolerance in at least one channel.</p>
+<div class="row"><label>Baseline<input id="a" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>Candidate<input id="b" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<section class="row">
+<label>View<select id="mode"><option>Difference</option><option>Split</option><option>Baseline</option><option>Candidate</option></select></label>
+<label>Tolerance <output id="value">8 / 255</output><input id="t" type="range" min="0" max="255" value="8"></label>
+<label>Split position<input id="split" type="range" value="50" disabled></label>
+<label>Scale<select id="zoom"><option>Fit</option><option>Actual pixels</option></select></label>
+<button id="save" disabled>Save PNG</button></section>
+<output id="status" role="status">Waiting for both images.</output>
+<div id="stage" tabindex="0" aria-label="Comparison preview"><canvas width="0" height="0"></canvas></div>
+</main>
+<script src="pixel-diff.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+let frames, generation=0, diff;
+async function load(){
+  const rev=++generation;
+  frames=diff=null;
+  $('save').disabled=true;
+  canvas.width=0;
+  $('status').textContent='Waiting for both images.';
+  const files=[$('a').files[0],$('b').files[0]];
+  if(files.some(f=>!f))return;
+  $('status').textContent='Reading images…';
+  const images=[];
+  try {
+    for(const f of files){
+      if(!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Use PNG, JPEG or WebP.');
+      images.push(await createImageBitmap(f));
+      if(rev!==generation)return;
+    }
+    const [a,b]=images;
+    if(a.width!==b.width||a.height!==b.height)throw Error('Size mismatch. Recapture at identical dimensions.');
+    if(a.width*a.height>12000000 || Math.max(a.width,a.height)>16384)throw Error('Crop both images to at most 12 MP and 16384 pixels per side.');
+    canvas.width=a.width;canvas.height=a.height;
+    frames=images.map(img=>{
+      ctx.clearRect(0,0,a.width,a.height);ctx.drawImage(img,0,0);
+      return ctx.getImageData(0,0,a.width,a.height);
+    });
+    render();
+    $('save').disabled=false;
+  }catch(e){if(rev===generation)$('status').textContent=e.message}
+  finally{images.forEach(img=>img.close())}
+}
+function render(){
+  const mode=$('mode').value,t=Number($('t').value);
+  $('split').disabled=mode!=='Split';
+  $('value').textContent=t+' / 255';
+  if(!frames)return;
+  const [a,b]=frames,w=a.width,h=a.height;
+  if(!diff||diff.t!==t){
+    const mask=ctx.createImageData(w,h);
+    diff={t,mask,...pixelDiff(a.data,b.data,mask.data,w,t)};
+  }
+  $('status').textContent=w+' × '+h+'   /   '+diff.count+' changed ('+(100*diff.count/(w*h)).toFixed(3)+'%)'+
+    (diff.bounds?'   /   bounds [left, top, right, bottom] '+diff.bounds.join(', '):'');
+  ctx.putImageData(mode==='Difference'?diff.mask:mode==='Candidate'?b:a,0,0);
+  if(mode==='Split'){
+    const x=Math.round(w*Number($('split').value)/100);
+    if(x<w) ctx.putImageData(b,0,0,x,0,w-x,h);
+  }
+}
+for(const id of ['a','b'])$(id).onchange=load;
+for(const id of ['mode','t','split'])$(id).oninput=render;
+$('zoom').onchange=()=>canvas.classList.toggle('native',$('zoom').selectedIndex===1);
+$('save').onclick=()=>canvas.toBlob(blob=>{
+  if(!blob)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='comparison.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+</script>
+</html>

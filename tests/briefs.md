@@ -5,7 +5,7 @@ expected columns. A mismatch in route/owner/artifacts = orchestrator regression.
 Keep briefs short — they test routing and discipline, not execution quality.
 Run against `graph.json` + SKILL.md of the current version.
 
-Last validated against: SKILL.md v2.5.0 / graph.json 1.1.0.
+Target: SKILL.md v3.0.0 / graph.json 1.2.0. Run `node --test tests/dm.test.mjs` for deterministic coverage. Model behavior still requires manual observation.
 
 ## Checklist per brief
 
@@ -92,10 +92,10 @@ Last validated against: SKILL.md v2.5.0 / graph.json 1.1.0.
 
 | Field | Expected |
 |---|---|
-| Route | R0 via R8 chain |
-| Owner | `data-visualization-skill` (+ karthik selector/color/eval as chain) |
+| Route | R8 (separate evaluation owner) |
+| Owner | `data-visualization-skill` (+ karthik selector/color/eval sequentially) |
 | Gates | `dataviz-eval` on the render |
-| Contract | Minimal |
+| Contract | Full |
 
 ## B8 — Tokens + dark mode
 

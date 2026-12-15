@@ -7,7 +7,7 @@
 **Единая библиотека дизайн-скилов для ИИ-агентов: 30 открытых коллекций,
 297 отобранных скилов и компактный оркестратор, который ведёт агента от брифа до ревью.**
 
-[![Version](https://img.shields.io/badge/version-v2.5.0-8A2BE2)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-v3.0.0-8A2BE2)](SKILL.md)
 [![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![Skills](https://img.shields.io/badge/skills-297%20SKILL.md-8A2BE2)](INDEX.md)
 [![Sources](https://img.shields.io/badge/collections-30-blue)](#состав-библиотеки)
@@ -26,6 +26,26 @@ build → polish → review — with canonical conflict-resolution rules. Pin ta
 </div>
 
 ---
+
+## Design Master 3.0
+
+Теперь доступно **34 маршрута**. Новые сценарии охватывают формы, корзину, поиск, онбординг, чат, навигацию, адаптивную вёрстку, локализацию, таблицы, лонгриды, интерактивные 3D-сцены и сравнение скриншотов.
+
+В папке проекта с Node.js 22 или новее можно выполнить команды без установки пакетов.
+
+```sh
+node scripts/dm.mjs plan "Лендинг с 3D и GSAP"
+node scripts/dm.mjs plan "Дашборд с графиками" --maturity ds-present
+node scripts/dm.mjs contrast "#777" "#fff"
+node scripts/dm.mjs tokens examples/themes.json
+node scripts/dm.mjs review examples/review.json
+```
+
+Первый запрос даёт R1 + R32 + R14, второй даёт R2 + R8. Планировщик ищет ключевые слова и показывает файлы, этапы и проверки. Маршрут можно задать вручную через `--route R2+R8`. Команда review проверяет заполненный отчёт. В примере данные условные.
+
+Для сравнения двух кадров откройте локально [compare.html](tools/compare.html) рядом с pixel-diff.js. Инструмент выделяет изменения и сохраняет PNG. Скрипт [probe.js](scripts/probe.js) помогает найти проблемы в открытом интерфейсе.
+
+[Все 100 изменений](docs/changes-v3.md) · [Команды и примеры](docs/toolkit.md) · [Арт-дирекшн и 3D](orchestrator/field-guide.md)
 
 ## Быстрый старт
 
@@ -232,7 +252,7 @@ flowchart LR
   `dataviz-selector`/`dataviz-color`, токены → DTCG + `design-system-skills`,
   iOS → HIG-пак, Android → `material-design-3` + M3-правила, микрокопирайт →
   `ux-writing-skill`**.
-- **22 готовых маршрута-связки (R0–R21)** — от быстрого R0-твика и лендинга до Android по Material 3 и редизайна с сохранением узнаваемости.
+- **34 готовых маршрута (R0–R33)** — от быстрого R0-твика и лендинга до Android по Material 3 и редизайна с сохранением узнаваемости.
 
 ## Состав библиотеки
 
@@ -409,10 +429,10 @@ cp -r sources/taste-skill/skills/taste-skill       .claude/skills/design-taste-f
 
 ```
 design-master-full/
-├── SKILL.md                 ← компактное ядро оркестратора v2.5 (~185 строк)
+├── SKILL.md                 ← компактное ядро оркестратора v3.0
 ├── orchestrator/            ← ленивые модули: decision-and-modes, stages-playbook, review-and-council
 ├── graph.json               ← машиночитаемый skill graph v1.1: owners, stages, rules, fallbacks
-├── INDEX.md                 ← автогенерируемая опись: карта R0–R21 + 30 коллекций и инвентарь
+├── INDEX.md                 ← автогенерируемая опись: карта R0–R33 + 30 коллекций и инвентарь
 ├── SOURCES.lock.md          ← запиненные коммиты 30 источников + процедура обновления
 ├── ORCHESTRATOR-CHANGELOG.md← behavior diffs оркестратора по версиям (для mid-session)
 ├── ROADMAP.md               ← живой приоритетный бэклог и Definition of Done

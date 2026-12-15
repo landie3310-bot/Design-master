@@ -2,11 +2,11 @@
 
 # Design Master
 
-**Stop shipping generic AI slop. One lean orchestrator + 30 curated open-source design skill collections (297 skills) for Claude Code, Cursor, Codex, Windsurf, Gemini CLI & Copilot.**
+**Route a design brief, build the interface and check the result. 34 workflows over 297 curated skills for Claude Code, Cursor, Codex, Windsurf, Gemini CLI and Copilot.**
 
 **English** · [Русский](README.ru.md)
 
-[![Version](https://img.shields.io/badge/version-v2.5.0-8A2BE2)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-v3.0.0-8A2BE2)](SKILL.md)
 [![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![Skills](https://img.shields.io/badge/skills-297%20curated-8A2BE2)](INDEX.md)
 [![Collections](https://img.shields.io/badge/collections-30-blue)](SOURCES.lock.md)
@@ -20,6 +20,21 @@ npx skills add landie3310-bot/Design-master
 </div>
 
 ---
+
+## Design Master 3.0
+
+A brief like “Product landing with 3D and GSAP” selects landing, 3D and motion specialists. The local planner returns the files to read, artifacts to produce and checks for the result. No package install is required for these commands in a checkout with Node 22+.
+
+```sh
+node scripts/dm.mjs plan "Product landing with 3D and GSAP"
+node scripts/dm.mjs plan "Дашборд с графиками"
+node scripts/dm.mjs tokens examples/themes.json
+node scripts/dm.mjs review examples/review.json
+```
+
+Open [the comparison viewer](tools/compare.html) locally to compare captures side by side or highlight changed pixels. The toolkit also includes a [browser probe](scripts/probe.js), contrast calculator and fluid type scale. The example review uses synthetic observations. Collect your own evidence before delivery.
+
+[100 changes](docs/changes-v3.md) · [CLI and examples](docs/toolkit.md) · [Art direction and 3D guide](orchestrator/field-guide.md) · [Regression tests](tests/dm.test.mjs)
 
 ## Built with Design Master
 
@@ -39,8 +54,8 @@ Left on their own, AI coding agents repeat the same **AI-slop defaults**: Inter 
 Great design skills already exist across open-source repos — **Anthropic**, **Emil Kowalski**, **Jakub Krehel**, **ibelick**, **LottieFiles**, **Paul Bakaus (`impeccable`)**, **Apple HIG / Material 3**, **Bertin/Tufte dataviz**, **DTCG tokens** — but dumping 30 repos into an agent causes context bloat and contradicting rules.
 
 **Design Master solves this with three layers:**
-1. **Lean Orchestrator Core ([`SKILL.md`](SKILL.md), ~190 lines / ~3.5k tokens)** — 5-step Decision Layer, maturity check (*greenfield vs existing design system*), R0 Fast Path for small tweaks, canonical conflict-resolution hierarchy (`a11y/platform > performance > DS consistency > taste`), hard anti-slop ban-list scan, and bounded 2-round verification loops.
-2. **Machine-Readable Skill Graph ([`graph.json`](graph.json))** — maps **22 routes (`R0–R21`)** and **7 stages** to exact primary owners, support chains, and named fallbacks. Agents open only 1–2 skills at a time instead of burning context.
+1. **Lean Orchestrator Core ([`SKILL.md`](SKILL.md))** — 5-step Decision Layer, maturity check (*greenfield vs existing design system*), R0 Fast Path for small tweaks, canonical conflict-resolution hierarchy (`a11y/platform > performance > DS consistency > taste`), hard anti-slop ban-list scan, and bounded 2-round verification loops.
+2. **Machine-Readable Skill Graph ([`graph.json`](graph.json))** — maps **34 routes (`R0–R33`)** and **7 stages** to exact primary owners, support chains, and named fallbacks. Agents open only 1–2 skills at a time instead of burning context.
 3. **30 Curated Collections (`sources/`, pruned to ~83 MB)** — stripped of upstream test suites, Rust crates, demo videos, and duplicate agent mirrors via reproducible [`scripts/prune-sources.mjs`](scripts/prune-sources.mjs), with every commit pinned in [`SOURCES.lock.md`](SOURCES.lock.md).
 
 ---
@@ -84,7 +99,7 @@ Follow the routed stages and run the anti-slop ban-list scan + review gate befor
 
 ---
 
-## Routes (`R0–R21`)
+## Routes (`R0–R33`)
 
 The orchestrator picks the right route automatically via [`graph.json`](graph.json) (and composes routes like `R2 + R8` for dashboards with charts):
 
@@ -110,6 +125,10 @@ The orchestrator picks the right route automatically via [`graph.json`](graph.js
 | **R17** | Imagery, photography & icons | `oil-ui/references/media.md` + `better-ui` |
 | **R18** | End-to-end Web OS & creative 3D | `world-class-web-design-os` (`creative-web`, `visual-qa`) |
 | **R19–R21** | Moodboard · Motion system · Brand-safe redesign | `oil-ui` · `emil-skills` + `motion-scale` · `ui-ux-pro-max` |
+| **R22–R24** | Forms · checkout · search | `form-design` · `feedback-patterns` · `search-ux` |
+| **R25–R27** | Onboarding · chat · navigation | `onboarding-design` · `conversational-ux` · `navigation-patterns` |
+| **R28–R30** | Responsive layout · RTL · tables | `responsive-recomposition` · `localization-design` · `karthik-table-style` |
+| **R31–R33** | Editorial · interactive 3D · visual regression | `readable-measure` · `creative-web` · `visual-qa` |
 
 Full inventory of all 30 collections and 297 skills: **[`INDEX.md`](INDEX.md)**.
 
@@ -119,17 +138,20 @@ Full inventory of all 30 collections and 297 skills: **[`INDEX.md`](INDEX.md)**.
 
 ```text
 Design-master/
-├── SKILL.md                 ← Lean orchestrator core v2.5 (~190 lines)
+├── SKILL.md                 ← Lean orchestrator core v3.0
 ├── orchestrator/            ← Lazy reference modules (decision/modes, stages, review/council)
-├── graph.json               ← Machine-readable skill graph (22 routes, 7 stages, fallbacks)
+├── graph.json               ← Machine-readable skill graph (34 routes, 7 stages, fallbacks)
 ├── INDEX.md                 ← Auto-generated inventory of all 30 collections & 297 skills
 ├── SOURCES.lock.md          ← Pinned upstream commits & safe update procedure
 ├── ORCHESTRATOR-CHANGELOG.md← Behavior diffs across orchestrator versions
 ├── ROADMAP.md               ← Living priority backlog & Definition of Done
 ├── scripts/
-│   ├── validate.mjs         ← Strict JSON + filesystem + license validator (331 checks)
+│   ├── validate.mjs         ← Strict JSON + filesystem + license validator
 │   ├── prune-sources.mjs    ← Reproducible debloat script (286 MB → 83 MB)
 │   └── build-index.mjs      ← Regenerates INDEX.md from graph.json + sources/
+├── tools/compare.html       ← Offline screenshot comparison
+├── scripts/dm.mjs           ← Bilingual planner and quality tools
+├── tests/dm.test.mjs        ← Automated tool and routing checks
 ├── tests/briefs.md          ← 12-brief routing & gate regression set
 ├── assets/showcase/         ← Real projects built with Design Master
 └── sources/                 ← 30 curated open-source skill collections
@@ -144,7 +166,7 @@ node scripts/validate.mjs
 
 ## Licenses & Credits
 
-- The **Design Master** orchestrator (`SKILL.md`, `orchestrator/`, `graph.json`, `scripts/`, docs) is licensed under the **[MIT License](LICENSE)**.
+- The **Design Master** orchestrator (`SKILL.md`, `orchestrator/`, `graph.json`, `scripts/`, `tools/`, tests, examples, docs) is licensed under the **[MIT License](LICENSE)**.
 - Every collection in `sources/` belongs to its original author(s) under its respective open-source license (**MIT**, **Apache-2.0**, or **CC-BY-4.0** for `unslop` — attribution preserved). See [`SOURCES.lock.md`](SOURCES.lock.md) for the complete attribution table and upstream links.
 - Collections without an open-source license (`figma/mcp-server-guide`, `vercel-labs/agent-skills`, `markj81/ux-writing`) are intentionally excluded.
 
