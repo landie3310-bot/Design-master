@@ -31,6 +31,11 @@ test('every bilingual brief retains owners, checks, outputs, gates and stage ord
   assert.ok(compact<verbose*0.7);
   assert.ok(file('SKILL.md').length<5000);
 });
+test('route cue sets are unique even in a checkout without the full source inventory',()=>{
+  for (const [id,r] of Object.entries(graph.routes))
+    assert.equal(new Set(r.cues).size,r.cues.length,id);
+});
+
 test('compact mode preserves explicit review and unresolved triage',()=>{
   assert.match(focus('dashboard, no edits'),/No file edits/);
   assert.equal(focus('iOS and Android').status,'triage');
