@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { graph, plan, matches, normalize } from './planner.mjs';
+import { graph, plan, matches, intent } from './planner.mjs';
 
 const specialists = Object.entries(graph.specialists);
 const owns = (object,key)=>Object.hasOwn(object,key);
 const entry = (path)=>'sources/'+path.split('#')[0]+(/\.(md|py)$/.test(path.split('#')[0])?'':'/SKILL.md');
 
 export function suggest(brief, ids) {
-  const words=normalize(brief).split(' ');
+  const {words}=intent(brief);
   const hit=cue=>matches(words,cue);
   const gsap=ids.includes('R14') && ['gsap','greensock','гсап','scrolltrigger','splittext','morphsvg','drawsvg','motionpath'].some(hit);
   const scene=ids.includes('R32');
@@ -38,6 +38,7 @@ export function focus(brief, options={}) {
   }
   if(p.stages.length) lines.push(...p.stages.map(s=>s.id+' '+s.artifact+' → '+
     (s.id==='5'?ids[0]:s.owner.replace(/^sources\//,''))));
+  if(p.excluded) lines.push('Excluded: '+p.excluded);
   const picks=suggest(brief,ids);
   if(picks.length) lines.push('Optional, one at a time: '+picks.join(', '));
   if(p.otherMatches.length) lines.push('Other signals: '+p.otherMatches.join(', '));

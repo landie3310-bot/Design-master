@@ -1,0 +1,167 @@
+{
+  "anthropics-skills": {
+    "repo": "anthropics/skills",
+    "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+    "tree": "3bc5b195dbe08e497335662d5d626d36f91bbf4f"
+  },
+  "ui-ux-pro-max": {
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "commit": "968fb3156775cd86f2b2be8652fa25971b9ecacd",
+    "tree": "3477f0617a87ca85491397dff5ecbf226482b3ac"
+  },
+  "taste-skill": {
+    "repo": "Leonxlnx/taste-skill",
+    "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+    "tree": "a3380b42035e522a49ec9822c20f35930887adc9"
+  },
+  "impeccable": {
+    "repo": "pbakaus/impeccable",
+    "commit": "89dd7ea1627fa5a68fc528212293fa9e46ee8972",
+    "tree": "80f224aa793a648c471f58b9c427cf49d8bcf3d4"
+  },
+  "diagram-design": {
+    "repo": "cathrynlavery/diagram-design",
+    "commit": "795eec47fd376e5dda0b9e056a49520060cd2f13",
+    "tree": "d105441383bf335c96a68bce618515d18ac6efd5"
+  },
+  "emil-skills": {
+    "repo": "emilkowalski/skills",
+    "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+    "tree": "077236db83bae6edbe6867bcfb60d01de7aa51c1"
+  },
+  "stitch-skills": {
+    "repo": "google-labs-code/stitch-skills",
+    "commit": "38ab6f9f2f0c46714256a1001a130765eb7ef3da",
+    "tree": "d023827d454611158c6b8b11f1e11b6ed8deb0b1"
+  },
+  "interface-design": {
+    "repo": "Dammyjay93/interface-design",
+    "commit": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
+    "tree": "3ef4b36629d18b78eb0fd294189168583bd2b6ac"
+  },
+  "jakub-skills": {
+    "repo": "jakubkrehel/skills",
+    "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+    "tree": "30353e1352b008590e30ebb9bb69cb1c6a35278c"
+  },
+  "ibelick-ui-skills": {
+    "repo": "ibelick/ui-skills",
+    "commit": "8185e64690b8f5e4e7a18df600ea2e67cf3a7128",
+    "tree": "8c57007addd0ff3f14040f03eb35b117074e46f5"
+  },
+  "designer-skills": {
+    "repo": "Owl-Listener/designer-skills",
+    "commit": "9a6930cf84a822eb458624bd11c61aac5bbdf224",
+    "tree": "aee5d098107b7ec2395b5255309236291a00f499"
+  },
+  "wondelai-skills": {
+    "repo": "wondelai/skills",
+    "commit": "c37678106e63ef1c5472d848fb3d8b8c5b33fafe",
+    "tree": "428e076f3685cc4108a91fc628bc208436664994"
+  },
+  "oil-ui": {
+    "repo": "oil-oil/oil-ui",
+    "commit": "f0febcebb4cefc11069c53bc895c11cb75960f5d",
+    "tree": "7cf613ce006592baa0fde3c642e7ee5aeda6cef9"
+  },
+  "motion-design-skill": {
+    "repo": "LottieFiles/motion-design-skill",
+    "commit": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb",
+    "tree": "97600ecf2c4f745469f166d923386faf5120cc91"
+  },
+  "design-motion-principles": {
+    "repo": "kylezantos/design-motion-principles",
+    "commit": "4a9ca879f24a361f4dca4174fe2da0f67b5ddee3",
+    "tree": "222261dd7c5d30a4d61a7acae5488e528814363f"
+  },
+  "unslop": {
+    "repo": "heydamir/unslop",
+    "commit": "620163eedb3529d9cd23a3994ed8d287d06f760d",
+    "tree": "acfcd9a08c64dc8d5429829448f4d39ce6699f8c"
+  },
+  "dashboard-design-skill": {
+    "repo": "abdiraimov-otabek/dashboard-design-skill",
+    "commit": "57f96688862668b482f647fa1e370efb5d3ddd31",
+    "tree": "004c52265795cb380bb489bd3c80e0c761671552"
+  },
+  "dataviz-design-skill": {
+    "repo": "Dheemant19/dataviz-design-skill",
+    "commit": "696fa4b16f96534183dd2124ab8431b210347d3b",
+    "tree": "3685f19c4f73598f9198578b2b1ac67df4e94051"
+  },
+  "data-visualization-skill": {
+    "repo": "vikast908/data-visualization-skill",
+    "commit": "d7a14e7cf10d796896b095f44c18b9d8b488c017",
+    "tree": "830f8bca2de9ca5abf06171ab845b03d0bd70863"
+  },
+  "karthik-dataviz": {
+    "repo": "skthewimp/karthik-data-visualization-skill",
+    "commit": "71ebbba1b7b1b4e4ab56540c2b8ac483b802d7df",
+    "tree": "9a5486801811bf5a7c68523b6b4034b76f3a7389"
+  },
+  "design-tokens-skill": {
+    "repo": "ilikescience/design-tokens-skill",
+    "commit": "787f9724ecc171715d132cdde2215a7ab88d8b0d",
+    "tree": "3a570d5a3706f3d6cfc39557b8bd4717a5b9a2d9"
+  },
+  "claude-skill-design-md": {
+    "repo": "moesuito/claude-skill-design-md",
+    "commit": "aeddb0d588f8ded1cc4d431c3532dbb76cb12678",
+    "tree": "ae3c7ffbd24cb3df4a7149c1f64b6969da86ad02"
+  },
+  "design-system-skills": {
+    "repo": "dylantarre/design-system-skills",
+    "commit": "45bddad0fb1e3a0c3a05781324621d78bdacd3bc",
+    "tree": "f1920e891654a65c255b7efe1c4f77ef1cb849cf"
+  },
+  "global-design-skill": {
+    "repo": "staurus86/global-design-skill",
+    "commit": "a7b4fd26e8a70ab786b125664227c473caa194b5",
+    "tree": "e59db219860cb382f3b95759e7b5b6c0a183c43f"
+  },
+  "hig-agent-skills": {
+    "repo": "justinwetch/HIGAgentSkills",
+    "commit": "2206ff935b4affa9ad249a5399a3e8e29f5f6edd",
+    "tree": "284dd4e473559ea64ea54ddfe3ae0a3f52850059"
+  },
+  "platform-design-skills": {
+    "repo": "ehmo/platform-design-skills",
+    "commit": "38dad6e1e3c7f0c430a87903b3237f52922e0f4c",
+    "tree": "404b7df63f78459b220138660afe75dbe0d35ed8"
+  },
+  "material-design-3": {
+    "repo": "skydashnet/material-design-3-ui-skill",
+    "commit": "82783f76de4a5b08a60421cae935cf8de7ca1ee8",
+    "tree": "3e18a0aae5b3ebec6e0d196853cc6beec6e52d4e"
+  },
+  "ux-writing-skill": {
+    "repo": "content-designer/ux-writing-skill",
+    "commit": "98cacde4ba2dd10ed28df43a8d53eef1e321c539",
+    "tree": "07de07331dd89dee6140a6518799d840d3d904d0"
+  },
+  "world-class-web-design-os": {
+    "repo": "Lrinvl1203/world-class-web-design-os",
+    "commit": "4c5f30c5c3989a34fea17f5a54fb2c29f1583b44",
+    "tree": "b946a6e644960cd1f24057d9d981e9b1365aa40f"
+  },
+  "juliano-designer-skills": {
+    "repo": "julianoczkowski/designer-skills",
+    "commit": "c259656c76d9758d7ead46b0d2f125cbe84f8665",
+    "tree": "7f0432893041a1a120d9e0d7ee2bf9f37fe7b1b7"
+  },
+  "gsap-skills": {
+    "repo": "greensock/gsap-skills",
+    "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+    "tree": "2fd406f39745d55d8132c45b9ab10fdfba856ea2"
+  },
+  "web-quality-skills": {
+    "repo": "addyosmani/web-quality-skills",
+    "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+    "tree": "9dd06951252d9a474ecab9f517c2c9eacf57cf14"
+  },
+  "threejs-skills": {
+    "repo": "CloudAI-X/threejs-skills",
+    "commit": "0e181866f095b5f06d005133876e926515390d95",
+    "tree": "2929e274bdeb72603fdfcbc62740662f45fac9dd"
+  }
+}

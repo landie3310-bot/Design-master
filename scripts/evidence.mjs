@@ -1,0 +1,90 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { join, relative, isAbsolute, resolve, sep } from 'node:path';
+import { createRequire } from 'node:module';
+import { review } from './quality.mjs';
+
+export const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+export const states=['default','empty','loading','error'];
+
+export function verify(data,dir) {
+  const result=review(data);
+  const errors=result.errors;
+  const root=realpathSync(dir);
+  const seen=new Set();
+  for(const s of data.screens) {
+    for(const state of states) {
+      const shot=s.captures?.[state];
+      const id=s.width+' '+state;
+      try {
+        if(!shot?.file || isAbsolute(shot.file)) throw Error('missing relative capture');
+        const path=realpathSync(resolve(root,shot.file));
+        const rel=relative(root,path);
+        if(rel==='..'||rel.startsWith('..'+sep)||isAbsolute(rel)) throw Error('outside evidence directory');
+        if(seen.has(path)) throw Error('reused path');
+        seen.add(path);
+        if(state==='default' && s.evidence!==shot.file) throw Error('reference mismatch');
+        const png=readFileSync(path);
+        if(png.length<57 || png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a' ||
+           png.toString('ascii',12,16)!=='IHDR' || png.toString('ascii',png.length-8,png.length-4)!=='IEND' ||
+           png.readUInt32BE(16)!==s.width || !png.readUInt32BE(20)) throw Error('invalid PNG or width');
+        if(digest(png)!==shot.sha256) throw Error('digest mismatch');
+        if(shot.overflow!==false || shot.consoleErrors!==0) throw Error('overflow, errors or missing observation');
+      } catch(e) {errors.push(id+' — '+e.message);}
+    }
+  }
+  return {...result,pass:!errors.length,filesChecked:seen.size,evidence:'capture checks and supplied review'};
+}
+
+export async function capture(config,destination) {
+  const widths=config.widths??[390,1440];
+  if(!Array.isArray(widths)||new Set(widths).size<2||new Set(widths).size!==widths.length||
+    !widths.every(w=>Number.isSafeInteger(w)&&w>=240&&w<=4096)) throw Error('Use distinct widths between 240 and 4096');
+  const entries=Object.entries(config.states??{});
+  if(!config.states?.default||entries.some(([name,v])=>!states.includes(name)||
+    !['http:','https:','file:'].includes(new URL(v.url).protocol) || !v.ready?.trim()))
+    throw Error('Provide default and optional state URLs with visible ready selectors');
+  const {chromium}=createRequire(import.meta.url)('playwright');
+  const probe=readFileSync(new URL('./probe.js',import.meta.url),'utf8');
+  const browser=await chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
+  const data={screens:[],constraints:[],fixRounds:0};
+  for(const key of ['keyboard','reducedMotion','primaryAction','visual','copy'])
+    data[key]={pass:null,evidence:''};
+  try {
+    mkdirSync(destination);
+    for(const width of widths) {
+      const screen={width,evidence:width+'-default.png',consoleErrors:0,overflow:false,states:{},captures:{}};
+      data.screens.push(screen);
+      for(const [name,state] of entries) {
+        const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1,
+          reducedMotion:config.reducedMotion?'reduce':'no-preference'});
+        if(config.offline) await page.route('**/*',route=>{
+          const url=route.request().url();
+          return url===state.url || url.startsWith('data:') ? route.continue() : route.abort();
+        });
+        const messages=[];
+        page.on('pageerror',e=>messages.push(e.message));
+        page.on('console',m=>{if(m.type()==='error') messages.push(m.text());});
+        try {
+          const response=await page.goto(state.url,{waitUntil:'domcontentloaded'});
+          if(response && !response.ok()) throw Error(name+' returned '+response.status());
+          await page.locator(state.ready).waitFor({state:'visible',timeout:10000});
+          await page.evaluate(()=>document.fonts.ready);
+          const file=width+'-'+name+'.png';
+          const bytes=await page.screenshot({path:join(destination,file),animations:'disabled',caret:'hide'});
+          const observation=await page.evaluate(probe);
+          if(!await page.locator(state.ready).isVisible()) throw Error(name+' disappeared during capture');
+          screen.states[name]='Visible: '+state.ready;
+          screen.captures[name]={file,sha256:digest(bytes),overflow:observation.overflow,
+            consoleErrors:messages.length,messages,issues:observation.issues,reducedMotion:observation.reducedMotion};
+          screen.consoleErrors+=messages.length;
+          screen.overflow ||= observation.overflow;
+        } finally {await page.close();}
+      }
+    }
+    const manifest=join(destination,'review.json');
+    writeFileSync(manifest,JSON.stringify(data,null,2)+'\n');
+    return {manifest,captures:widths.length*entries.length,review:'pending',
+      pass:data.screens.every(s=>!s.overflow && !s.consoleErrors)};
+  } finally {await browser.close();}
+}

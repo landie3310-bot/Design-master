@@ -7,7 +7,7 @@
 **Единая библиотека дизайн-скилов для ИИ-агентов: 33 открытых коллекций,
 320 отобранных скилов и компактный оркестратор, который ведёт агента от брифа до ревью.**
 
-[![Version](https://img.shields.io/badge/version-v3.1.0-8A2BE2)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-v3.2.0-8A2BE2)](SKILL.md)
 [![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![Skills](https://img.shields.io/badge/skills-320%20SKILL.md-8A2BE2)](INDEX.md)
 [![Sources](https://img.shields.io/badge/collections-33-blue)](#состав-библиотеки)
@@ -27,7 +27,13 @@ build → polish → review — with canonical conflict-resolution rules. Pin ta
 
 ---
 
-## Design Master 3.1
+## Design Master 3.2
+
+Планировщик учитывает распространённые отрицания на русском и английском. «Лендинг без 3D и анимаций» выбирает R1. «Лендинг с GSAP, Three.js и Lighthouse» сохраняет все четыре маршрута — R1, R32, R14 и R34.
+
+Добавлены [снимки через Playwright, проверка файлов и слепое A/B-сравнение](docs/verification.md). Для 33 коллекций [зафиксированы полные SHA](SOURCES.lock.md). Для съёмки нужны Playwright и Chromium. Проверки вручную отмечаются отдельно.
+
+## Экономия контекста в 3.1
 
 Используйте `focus` для короткого плана и `read` для нужного раздела. На 68 исходных брифах объём стартовых инструкций и ответа планировщика снизился в среднем с 4 623 до 1 072 токенов. Это экономия около 77% на этапе выбора маршрута. Расход на код, изображения и дальнейшую работу зависит от задачи.
 
@@ -447,7 +453,7 @@ cp -r sources/taste-skill/skills/taste-skill       .claude/skills/design-taste-f
 
 ```
 design-master-full/
-├── SKILL.md                 ← компактное ядро оркестратора v3.1
+├── SKILL.md                 ← компактное ядро оркестратора v3.2
 ├── orchestrator/            ← ленивые модули: decision-and-modes, stages-playbook, review-and-council
 ├── graph.json               ← машиночитаемый skill graph v1.1: owners, stages, rules, fallbacks
 ├── INDEX.md                 ← автогенерируемая опись: карта R0–R34 + 33 коллекции и инвентарь

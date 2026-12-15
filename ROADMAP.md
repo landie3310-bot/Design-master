@@ -21,7 +21,11 @@ shipped it. Statuses:
 
 The [planner and quality toolkit](docs/toolkit.md) add local routing evaluation in two languages, 12 specialist workflows and a visual comparison viewer. Cross-model evaluation remains open. See [100 changes](docs/changes-v3.md).
 
-## Live priority backlog for v3.2 (short list; everything else waits below)
+## Shipped in v3.2
+
+Negation-aware routing, state captures, evidence verification, a paired benchmark harness and full source pins. Independent model runs and human ratings remain outstanding.
+
+## Live priority backlog for v3.3 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|

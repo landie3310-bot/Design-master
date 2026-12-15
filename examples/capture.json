@@ -1,0 +1,24 @@
+{
+  "widths": [
+    390,
+    1440
+  ],
+  "states": {
+    "default": {
+      "url": "http://127.0.0.1:3000/orders?state=default",
+      "ready": "[data-state=\"default\"]"
+    },
+    "empty": {
+      "url": "http://127.0.0.1:3000/orders?state=empty",
+      "ready": "[data-state=\"empty\"]"
+    },
+    "error": {
+      "url": "http://127.0.0.1:3000/orders?state=error",
+      "ready": "[data-state=\"error\"]"
+    },
+    "loading": {
+      "url": "http://127.0.0.1:3000/orders?state=loading",
+      "ready": "[data-state=\"loading\"]"
+    }
+  }
+}

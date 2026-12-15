@@ -6,7 +6,7 @@
 
 **English** · [Русский](README.ru.md)
 
-[![Version](https://img.shields.io/badge/version-v3.1.0-8A2BE2)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-v3.2.0-8A2BE2)](SKILL.md)
 [![GitHub Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=social)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![Skills](https://img.shields.io/badge/skills-320%20curated-8A2BE2)](INDEX.md)
 [![Collections](https://img.shields.io/badge/collections-33-blue)](SOURCES.lock.md)
@@ -21,9 +21,15 @@ npx skills add landie3310-bot/Design-master
 
 ---
 
-## Design Master 3.1
+## Design Master 3.2
 
-Start with `focus`. It loads the graph locally and returns only the plan, route checks and selected references. Across the 68 original briefs, startup text averaged **1,072 tokens** with the compact plan, down from 4,623 using the old root and JSON plan. This measures routing only. [Method, limitations and single-entry installation](docs/context.md).
+The planner handles common Russian and English exclusions and keeps the primary build ahead of supporting performance checks. “Лендинг без 3D и анимаций” selects R1. “Landing with GSAP, Three.js and Lighthouse” selects R1 + R32 + R14 + R34. Specialists run sequentially.
+
+Use [browser verification and blind comparisons](docs/verification.md) for Playwright captures, file checks and matched A/B trials. [Source provenance](SOURCES.lock.md) now includes full upstream commits and a lock for every bundled collection tree.
+
+## Compact reading in 3.1
+
+Start with `focus`. It loads the graph locally and returns only the plan, route checks and selected references. In the 3.1 measurement across the 68 original briefs, startup text averaged **1,072 tokens** with the compact plan, down from 4,623 using the old root and JSON plan. This measures routing only. [Method, limitations and single-entry installation](docs/context.md).
 
 ```sh
 node scripts/dm.mjs focus "Landing page with GSAP and Three.js"
@@ -154,7 +160,7 @@ Full inventory of all 33 collections and 320 skills: **[`INDEX.md`](INDEX.md)**.
 
 ```text
 Design-master/
-├── SKILL.md                 ← Lean orchestrator core v3.1
+├── SKILL.md                 ← Lean orchestrator core v3.2
 ├── orchestrator/            ← Lazy reference modules (decision/modes, stages, review/council)
 ├── graph.json               ← Machine-readable skill graph (35 routes, 7 stages, fallbacks)
 ├── INDEX.md                 ← Auto-generated inventory of all 33 collections & 320 skills

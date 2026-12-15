@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { graph, plan, find } from './planner.mjs';
 import { focus, read } from './context.mjs';
+import { dirname, resolve } from 'node:path';
+import { capture, verify } from './evidence.mjs';
 import { report } from './reports.mjs';
 import { contrast, tokens, review, scale } from './quality.mjs';
 
@@ -13,6 +15,7 @@ const help = [
   'plan "brief" [--route R2+R8] [--domain tweak] [--maturity greenfield|existing|ds-present]',
   'find "terms" | routes | show R22',
   'contrast "#111" "#fff" | scale minPx maxPx fromPx toPx [rootPx]',
+  'capture config.json new-directory | review review.json --verify',
   'tokens file.json | review file.json (use - for stdin)'
 ].join('\n');
 
@@ -51,16 +54,22 @@ function run() {
     }
     case 'contrast': count(2); return contrast(...args);
     case 'scale': count(4,5); return scale(...args.map(Number));
+    case 'capture': {
+      count(2);
+      return capture(JSON.parse(readFileSync(args[0],'utf8')),args[1]);
+    }
     case 'tokens': case 'review': {
-      count(1);
+      count(1,command==='review'?2:1);
+      if(args.length===2 && (args[1]!=='--verify'||args[0]==='-')) throw Error('Use review file.json --verify');
       const input=JSON.parse(readFileSync(args[0]==='-'?0:args[0],'utf8').replace(/^\uFEFF/,''));
-      return command==='tokens'?tokens(input):review(input);
+      if(command==='tokens') return tokens(input);
+      return args[1]?verify(input,dirname(resolve(args[0]))):{...review(input),evidence:'declared only'};
     }
     default: throw Error('Unknown command. See --help');
   }
 }
 try {
-  const result=run();
+  const result=await run();
   console.log(typeof result==='string'?result:JSON.stringify(result,null,2));
   if (result.pass===false || result.status==='triage') process.exitCode=1;
 } catch(e) {

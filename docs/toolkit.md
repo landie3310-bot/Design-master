@@ -1,6 +1,6 @@
 # Design Master toolkit
 
-Run in the repository root with Node 22 or newer. No npm install, browser extension or network required. Agents without Node can use [the graph](../graph.json) and [the field guide](../orchestrator/field-guide.md) directly.
+Run in the repository root with Node 22 or newer. Core commands run offline. The optional [capture and benchmark commands](verification.md) have separate requirements. Agents without Node can use [the graph](../graph.json) and [the field guide](../orchestrator/field-guide.md) directly.
 
 ## Start with a compact plan
 
@@ -20,7 +20,7 @@ node scripts/dm.mjs plan "Screens from design team" --route R6+R28
 
 The first example brief selects R2 + R8. Open the dashboard owner during the build, then evaluate the chart separately. The second selects R1 + R32 + R14. Plan the poster before animating. Results include owner entry points, section hints, checks, stage artifacts, gate names, limits and unused matches. The JSON is advisory. A route match cannot infer your assets, intent or ability to edit files.
 
-The planner normalizes case, punctuation, Russian ё and inflection stems marked with a trailing asterisk. It uses graph priority and at most two automatic companions. Negations and domain jargon can mislead it. Check the original constraints. Override the route explicitly, especially for a tiny change on a large surface. R0 uses one of `tweak`, `review_only`, `motion_only`, `charts_only`, `copy_only`, `tokens_only`, `deslop_only`. A second owner means leaving R0. Other maturity options are `unknown`, `greenfield` and `existing`.
+The planner normalizes case, punctuation, Russian ё and inflection stems marked with a trailing asterisk. It filters common English and Russian exclusions, distinguishes build and optimization requests, and keeps compatible companions in sequence. Check ambiguous clauses and specialist jargon. Check the original constraints. Override the route explicitly, especially for a tiny change on a large surface. R0 uses one of `tweak`, `review_only`, `motion_only`, `charts_only`, `copy_only`, `tokens_only`, `deslop_only`. A second owner means leaving R0. Other maturity options are `unknown`, `greenfield` and `existing`.
 
 ## Measure values
 
@@ -54,4 +54,4 @@ node scripts/build-index.mjs --check
 node scripts/validate.mjs
 ```
 
-For fast checks run `node --test tests/dm.test.mjs tests/context.test.mjs`. These regression cases exercise a deterministic planner and tools. Use [the manual briefs](../tests/briefs.md) for model behavior and design judgments.
+For fast checks run `node --test tests/*.test.mjs`. These regression cases exercise a deterministic planner and tools. Use [the manual briefs](../tests/briefs.md) for model behavior and design judgments.

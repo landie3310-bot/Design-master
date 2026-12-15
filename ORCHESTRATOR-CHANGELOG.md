@@ -8,6 +8,12 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.2.0 (from 3.1.0)
+
+- Scope common negations before matching, allow more than two compatible companions and distinguish explicit build intent from a performance pass. Expose exclusions in both plans.
+- Use captured PNGs for strict evidence checks. Structured review alone is marked as declared evidence.
+- See [the verification guide](docs/verification.md) for paired trials, costs and limitations. All source commits and bundled trees are pinned.
+
 ## 3.1.0 (from 3.0.0)
 
 - Run focus first. JSON plan remains available. The [full protocol](orchestrator/protocol.md) preserves the detailed rules on demand. Lite remains opt-in.

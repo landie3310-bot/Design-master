@@ -2,7 +2,7 @@
 name: design-master-full
 description: Route UI design, critique, Figma, web and native builds, motion, GSAP, Three.js, charts, accessibility, UX copy, design systems and web performance. Use for design work and visual QA.
 metadata:
-  version: 3.1.0
+  version: 3.2.0
   license: MIT core. See SOURCES.lock.md for third-party licenses.
 ---
 
@@ -14,7 +14,7 @@ Work in the user's language. Deliver the requested artifact. Skip this skill for
 
 From the skill directory use Node 22+ once with a short, non-sensitive task summary:
 `node scripts/dm.mjs focus "Лендинг с 3D и GSAP"`
-The command reads graph.json locally. Keep the compact result. Do not dump the graph, index or source tree. No Node? Use the route key below and look up only matching entries in graph.json. The graph owns routes, checks, fallbacks and stage assignments. Confirm keywords against real intent and negations. Override with `--route R2+R8`. Review-only means no edits. Split iOS and Android plans.
+The command reads graph.json locally. Keep the compact result. Do not dump the graph, index or source tree. No Node? Use the route key below and look up only matching entries in graph.json. The graph owns routes, checks, fallbacks and stage assignments. Confirm excluded terms against the brief. Run matched companions sequentially. Override with `--route R2+R8`. Review-only means no edits. Split iOS and Android plans.
 
 Record internally: route and owner, Execute or Explore, intensity and dials, maturity (greenfield, existing or ds-present), confidence and constraints. Inspect existing design tokens and components before adding values. Document gaps. Ask only for necessary user decisions. State other assumptions.
 
@@ -42,4 +42,4 @@ R0 tweak · R1 landing · R2 dashboard · R3 critique · R4 de-slop · R5 diagra
 
 Be concise. R0: routing header plus result, decisions, constraints, risks and exclusions. Otherwise report result and owners, decisions and exceptions, checks with repair counts, exclusions, risks and constraint status. No invented measurements. Carry forward only decisions, evidence and open issues.
 
-For exact rules read just the matching §0–7 in orchestrator/protocol.md (also `dm.mjs read protocol`). Open orchestrator/decision-and-modes.md for dials or Lite, stages-playbook.md for stage detail, field-guide.md for art direction or 3D, review-and-council.md for deep review. Summarize existing axe or Lighthouse JSON via `node scripts/dm.mjs report file.json`. See docs/toolkit.md for tool details.
+For exact rules read just the matching §0–7 in orchestrator/protocol.md (also `dm.mjs read protocol`). Open orchestrator/decision-and-modes.md for dials or Lite, stages-playbook.md for stage detail, field-guide.md for art direction or 3D, review-and-council.md for deep review. For stateful web apps use `node scripts/dm.mjs capture config.json out` if Playwright is installed. Inspect actual frames and complete the manual checks before `node scripts/dm.mjs review out/review.json --verify`. See docs/verification.md. Summarize existing axe or Lighthouse JSON via `node scripts/dm.mjs report file.json`. See docs/toolkit.md for tool details.

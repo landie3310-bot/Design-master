@@ -1,0 +1,13 @@
+{
+  "model": "replace-with-fixed-model-id",
+  "repeats": 3,
+  "settings": {
+    "temperature": 0.3,
+    "maxOutputTokens": 6000
+  },
+  "briefs": [
+    "Build a responsive tea shop landing page in English. Feature two teas, real prices from the brief (£12 and £18), a keyboard-accessible selector and a visible total. Use no external assets.",
+    "Собери дашборд продаж на русском с фильтром периода, таблицей и графиком. Продажи по месяцам за январь, февраль и март составили 12, 8 и 16 заказов. Покажи пустое состояние для апреля.",
+    "Create a product page for an adjustable desk lamp. Include an interactive brightness control, a motion treatment with a reduced-motion alternative and a static silhouette. No external assets."
+  ]
+}
