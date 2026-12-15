@@ -2,7 +2,7 @@
 /**
  * build-index.mjs — regenerates INDEX.md from graph.json, SOURCES.lock.md,
  * and the actual pruned contents of sources/ so counts, numbering (1..30),
- * route maps (R0..R21), and skill inventories never drift.
+ * route maps (R0..R33), and skill inventories never drift.
  */
 
 import fs from 'node:fs';
@@ -137,7 +137,7 @@ lines.push(
 );
 lines.push('');
 
-// Route map from graph.json (R0..R21)
+// Route map from graph.json (R0..R33)
 lines.push('## Route → Primary & Support Skills (`graph.json`)');
 lines.push('');
 lines.push('| Route | Task | Kind | Primary Owner | Support |');
@@ -195,7 +195,14 @@ for (const c of colData) {
   }
 }
 
-fs.writeFileSync(path.join(ROOT, 'INDEX.md'), lines.join('\n') + '\n', 'utf8');
+const output = lines.join('\n') + '\n';
+const target = path.join(ROOT, 'INDEX.md');
+if (process.argv.includes('--check')) {
+  if (fs.readFileSync(target, 'utf8').replace(/\r\n/g,'\n') !== output) {
+    console.error('Stale INDEX.md. Run node scripts/build-index.mjs');
+    process.exit(1);
+  }
+} else fs.writeFileSync(target, output, 'utf8');
 console.log(
   `Generated INDEX.md: ${colData.length} collections, ${totalSkills} skills, ${totalFiles} files, ${(totalBytes / 1048576).toFixed(1)} MB.`
 );

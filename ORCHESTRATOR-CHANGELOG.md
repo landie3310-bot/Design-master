@@ -8,6 +8,13 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.0.0 (from 2.5.x)
+
+- Graph 1.2 adds cues, checks, priority and R22–R33. R0–R21 IDs remain stable. Existing scripts that assume 22 routes must enumerate graph entries instead.
+- Review-only and concept-only requests skip builds. Lite controls reading budget. R0 still requires one owner. A chart requiring separate evaluation goes to R8.
+- Apply route checks to the real artifact. Report missing evidence. The planner, DOM hints and review fixture cannot certify a design.
+- Keep upstream snapshots unchanged. [Detailed changes](docs/changes-v3.md).
+
 ## 2.5.0 (from 2.4.x)
 
 **Routing changed**

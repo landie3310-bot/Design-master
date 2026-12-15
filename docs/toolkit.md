@@ -1,0 +1,53 @@
+# Design Master toolkit
+
+Run in the repository root with Node 22 or newer. No npm install, browser extension or network required. Agents without Node can use [the graph](../graph.json) and [the field guide](../orchestrator/field-guide.md) directly.
+
+## Route a task
+
+```sh
+node scripts/dm.mjs routes
+node scripts/dm.mjs find "motion"
+node scripts/dm.mjs show R32
+node scripts/dm.mjs plan "Дашборд с графиками" --maturity ds-present
+node scripts/dm.mjs plan "Product landing with 3D and GSAP"
+node scripts/dm.mjs plan "Change one button" --route R0 --domain tweak
+node scripts/dm.mjs plan "Screens from design team" --route R6+R28
+```
+
+The first example brief selects R2 + R8. Open the dashboard owner during the build, then evaluate the chart separately. The second selects R1 + R32 + R14. Plan the poster before animating. Results include owner entry points, section hints, checks, stage artifacts, gate names, limits and unused matches. The JSON is advisory. A route match cannot infer your assets, intent or ability to edit files.
+
+The planner normalizes case, punctuation, Russian ё and inflection stems marked with a trailing asterisk. It uses graph priority and at most two automatic companions. Negations and domain jargon can mislead it. Check the original constraints. Override the route explicitly, especially for a tiny change on a large surface. R0 uses one of `tweak`, `review_only`, `motion_only`, `charts_only`, `copy_only`, `tokens_only`, `deslop_only`. A second owner means leaving R0. Other maturity options are `unknown`, `greenfield` and `existing`.
+
+## Measure values
+
+```sh
+node scripts/dm.mjs contrast "#777" "#fff"
+node scripts/dm.mjs scale 16 32 400 1200
+node scripts/dm.mjs tokens examples/themes.json
+node scripts/dm.mjs review examples/review.json
+```
+
+- **contrast** reports the raw opaque sRGB contrast ratio and individual threshold flags. #777 on white fails normal AA. Determine large text eligibility and any non-text exceptions separately. Flatten alpha and sample the actual background for imagery or gradients.
+- **scale** interpolates min and max CSS pixel sizes across two viewport widths. Optional fifth argument sets the assumed root size in pixels (default 16). This example yields `clamp(1rem, 0.5rem + 2vw, 2rem)`. Test intermediate widths and browser text zoom.
+- **tokens** reads a [compact fixture](../examples/themes.json). Each pair contains foreground path, background path and optional minimum ratio (default 4.5). Groups inherit $type, leaves carry $value, references are whole strings like `{light.text}`. Use opaque hex strings. Composite tokens, extended color spaces and full DTCG conformance require a separate validator. All aliases are checked even outside the listed pairs.
+- **review** checks [a supplied evidence record](../examples/review.json) for a stateful web screen. The example is synthetic. Replace every observation. Use paths to actual captures, measured console counts and overflow flags, state observations, a fix count and the results of keyboard, reduced motion, primary action, visual and copy checks. Each listed constraint needs a verdict and evidence. The checker verifies structure and reported outcomes. It cannot verify capture contents or run the application. For static pages or native apps, report the applicable checks directly.
+
+For review and tokens use `-` to read JSON on stdin. Exit codes are 0 for successful execution, 1 for a reported validation failure or unresolved plan, and 2 for invalid usage or malformed input. Contrast is a measurement command. Inspect its flags.
+
+## Inspect the real screen
+
+1. Load a known fixture. Run [probe.js](../scripts/probe.js) in the page console at each width. It reads the current document and returns observations without changing the page. Inspect every warning, including small targets with sufficient spacing. The heuristics do not traverse shadow roots or frames and cannot compute every accessible name.
+2. Open [compare.html](../tools/compare.html) from a local checkout, keeping pixel-diff.js next to it. Choose PNG, JPEG or WebP captures. The viewer highlights pixels where any RGBA channel differs by more than tolerance (0–255). Bounds are inclusive, from the top left. Use lossless images for exact diffs. The limit is 12 megapixels per capture and 16384 pixels per side.
+3. Record observations independently. Follow [revision rules](../orchestrator/field-guide.md#revision-and-evidence-log). Re-run tests for every affected state.
+
+## Maintain the graph
+
+Add cues in both languages and actionable checks to a route. Include it once in the priority order, add companions only for intended combinations, update the core route table and add a pair of briefs to [routes.json](../tests/routes.json). Run:
+
+```sh
+node scripts/build-index.mjs
+node scripts/build-index.mjs --check
+node scripts/validate.mjs
+```
+
+For fast checks run `node --test tests/dm.test.mjs`. These regression cases exercise a deterministic planner and tools. Use [the manual briefs](../tests/briefs.md) for model behavior and design judgments.

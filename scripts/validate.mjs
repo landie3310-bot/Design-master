@@ -7,11 +7,12 @@
  *  2. Every owner_source+owner, secondary_pool, support, domain_skills, and
  *     fallback path in graph.json resolves strictly under sources/.
  *  3. Every orchestrator_docs entry exists and SKILL.md version matches graph.json.
- *  4. Every route in graph.json (R0..R21) appears in SKILL.md and INDEX.md.
+ *  4. Every route in graph.json (R0..R33) appears in SKILL.md and INDEX.md.
  *  5. Every explicit `sources/...` path and local markdown image in core docs exists.
  *  6. Root LICENSE and per-collection LICENSE* files exist.
  */
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +31,10 @@ function fail(msg) {
 function assertExists(relFromRoot, label) {
   checks++;
   const clean = relFromRoot.split('#')[0].replace(/\/$/, '');
+  if (path.isAbsolute(clean) || clean.split(/[\\/]/).includes('..')) {
+    fail(label + ': invalid relative path ' + clean);
+    return false;
+  }
   const full = path.join(ROOT, clean);
   if (fs.existsSync(full)) return true;
   if (fs.existsSync(full + '.md')) return true;
@@ -39,6 +44,11 @@ function assertExists(relFromRoot, label) {
 }
 
 function assertSourceRef(relFromSources, label) {
+  if (typeof relFromSources !== 'string' || !relFromSources.trim() ||
+      path.isAbsolute(relFromSources) || relFromSources.split(/[\\/]/).includes('..')) {
+    fail(label + ': invalid source reference');
+    return false;
+  }
   if (relFromSources.includes('*') || relFromSources.includes('{')) {
     // Validate directory prefix before glob/brace
     const prefix = relFromSources.split(/[*{}]/)[0].replace(/\/$/, '');
@@ -78,10 +88,12 @@ if (!verMatch) {
 
 // 3. Validate stages (1..7)
 const stageKeys = Object.keys(graph.stages || {});
-if (stageKeys.length !== 7) {
+if (stageKeys.join(',') !== '1,2,3,4,5,6,7') {
   fail(`graph.stages: expected 7 stages, got ${stageKeys.length}`);
 }
 for (const [id, st] of Object.entries(graph.stages || {})) {
+  checks++;
+  if (!st.owner || !st.owner_source || !st.artifact || !st.name) fail('Incomplete stage '+id);
   if (st.owner_source && st.owner_source !== 'see routes') {
     assertSourceRef(`${st.owner_source}/${st.owner}`, `graph.stages.${id}.owner`);
   }
@@ -90,11 +102,26 @@ for (const [id, st] of Object.entries(graph.stages || {})) {
   }
 }
 
-// 4. Validate routes (R0..R21) and cross-check SKILL.md + INDEX.md
+// 4. Validate routes (R0..R33) and cross-check SKILL.md + INDEX.md
 const indexMd = fs.readFileSync(path.join(ROOT, 'INDEX.md'), 'utf8');
 const routeIds = Object.keys(graph.routes || {});
 for (const [id, r] of Object.entries(graph.routes || {})) {
+  checks++;
+  if (!/^R(0|[1-9]\d*)$/.test(id) || !r.owner || !r.name || !r.kind ||
+      typeof r.full_cycle !== 'boolean' || (id !== 'R0' && !r.owner_source)) fail('Incomplete route '+id);
+  for (const field of ['cues','checks']) {
+    checks++;
+    const values=r[field];
+    if (!Array.isArray(values) || !values.length || values.some(x=>typeof x!=='string' || !x.trim()) ||
+        new Set(values).size!==values.length) fail(id+' invalid '+field);
+  }
+  if (r.kind==='pipeline' && Number(id.slice(1))>=22 && (!r.artifact || r.checks?.length<3))
+    fail(id+' needs output and three acceptance checks');
   if (r.owner_source) {
+    const owner = (r.owner_source+'/'+r.owner).split('#')[0];
+    const entry = /\.(md|py)$/.test(owner) ? owner : owner+'/SKILL.md';
+    checks++;
+    if (!fs.existsSync(path.join(SOURCES,entry))) fail(id+' missing owner entry '+entry);
     assertSourceRef(`${r.owner_source}/${r.owner}`, `graph.routes.${id}.owner`);
   }
   for (const sup of r.support || []) {
@@ -108,7 +135,7 @@ for (const [id, r] of Object.entries(graph.routes || {})) {
   if (r.compose_with) {
     for (const target of r.compose_with) {
       checks++;
-      if (!graph.routes[target]) {
+      if (id===target || !Object.hasOwn(graph.routes,target)) {
         fail(`graph.routes.${id}.compose_with: unknown route "${target}"`);
       }
     }
@@ -134,6 +161,9 @@ for (const [domain, chain] of Object.entries(graph.fallbacks || {})) {
 const docFiles = [
   'SKILL.md',
   'README.md',
+  'README.ru.md',
+  'orchestrator/field-guide.md',
+  'docs/toolkit.md',
   'INDEX.md',
   'ORCHESTRATOR-CHANGELOG.md',
   'tests/briefs.md',
@@ -153,6 +183,8 @@ for (const relDoc of docFiles) {
   }
   const text = fs.readFileSync(fullDoc, 'utf8');
 
+  if (['README.md','README.ru.md','INDEX.md'].includes(relDoc) && !text.includes('v'+graph.orchestrator_version))
+    fail(relDoc+' stale version');
   for (const m of text.matchAll(srcRefRx)) {
     const ref = m[0].replace(/[.,;:)\]`'"]+$/, '');
     if (ref.includes('*') || ref.includes('<') || ref.includes('…') || ref === 'sources/') continue;
@@ -174,7 +206,12 @@ const collections = fs
   .map((d) => d.name)
   .sort();
 
+const lock = fs.readFileSync(path.join(ROOT,'SOURCES.lock.md'),'utf8');
+const pinned = [...lock.matchAll(/^\|\s*\d+\s*\|\s*`([^`]+)`/gm)].map(m=>m[1]);
+for (const slug of pinned) if (!collections.includes(slug)) fail('Stale source pin '+slug);
 for (const col of collections) {
+  checks++;
+  if (pinned.filter(s=>s===col).length!==1) fail('Expected one pin for '+col);
   checks++;
   const colDir = path.join(SOURCES, col);
   const entries = fs.readdirSync(colDir);
@@ -209,4 +246,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
+const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs'],{cwd:ROOT,stdio:'inherit'});
+if (suite.error) throw suite.error;
+if (suite.status!==0) process.exit(1);
 console.log('ALL CHECKS PASSED.');

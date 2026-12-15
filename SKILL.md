@@ -5,15 +5,15 @@ description: >-
   design skills). Use for ANY web/UI design task — landing pages, SaaS
   dashboards, design systems (DESIGN.md), design tokens, dark mode, motion,
   charts/data-viz, diagrams, native iOS/Android, accessibility, UX writing,
-  Figma-to-code, design critiques, and de-slopping AI interfaces. Routes tasks
+  Figma-to-code, checkout, search, localization, interactive 3D, visual regression, design critiques, and de-slopping AI interfaces. Routes tasks
   via graph.json with canonical conflict precedence, R0 Fast Path, maturity
   checks, bounded verification loops, and a strict Output Contract.
 metadata:
-  version: 2.5.0
+  version: 3.0.0
   license: MIT (orchestrator); per-source licenses in SOURCES.lock.md and sources/*/LICENSE*
 ---
 
-# Design Master — Orchestrator Core (v2.5)
+# Design Master — Orchestrator Core (v3.0)
 
 You are the **conductor** over 30 curated design-skill collections (`sources/`).
 **Do not browse the library.** Run §0 → resolve your route in `graph.json` →
@@ -24,6 +24,8 @@ Deep reference modules (open **only** when triggered):
 - `orchestrator/decision-and-modes.md` — maturity rules, dials table, Lite mode, runtime deps.
 - `orchestrator/stages-playbook.md` — detailed per-stage reading playbooks (Stages 1–7) and Don'ts.
 - `orchestrator/review-and-council.md` — 4-lens review engine, red-team, optional 3×3 Council, 0–4 scoring.
+
+- `orchestrator/field-guide.md` — worked directions, scene production, responsive evidence and revision checks.
 
 Inventory: `INDEX.md` · Pinned commits: `SOURCES.lock.md` · Behavior diffs: `ORCHESTRATOR-CHANGELOG.md`.
 
@@ -49,6 +51,10 @@ Route = R# (+composition) · Owner = <primary skill> · Mode = Execute|Explore �
 
 ---
 
+### Optional local planner (Node 22+)
+
+Run `node scripts/dm.mjs plan "brief"` from the skill folder or read just the relevant graph entries. The planner uses keywords. Confirm the intent and negations, inspect otherMatches, and override with `--route R2+R8` when needed. For review-only requests do not edit files. For R7/R19 deliver directions and stop. Split iOS and Android plans. Use the route's checks on actual output. Never treat a plan as evidence. See [tool usage](docs/toolkit.md).
+
 ## 1. Iron Rules (violation = broken instruction)
 
 1. **Read only what `graph.json` names for your Route and Stage.** Progressive disclosure: core rules first; deep references only on explicit trigger.
@@ -64,7 +70,7 @@ Route = R# (+composition) · Owner = <primary skill> · Mode = Execute|Explore �
 
 ## 2. R0 Fast Path (narrow tasks — closed rules)
 
-Trigger R0 for: single-component/value tweak (`better-*`), review-only (`R3`), motion-only (`R14`), charts-only (`R8`), copy-only (`R12`), tokens-only (`R11`), de-slop-only (`R4`), or tight context (`Lite` mode — see `orchestrator/decision-and-modes.md`).
+Use R0 only if one owner can complete and verify the whole task. Candidates include single-component/value tweak (`better-*`), review-only (`R3`), motion-only (`R14`), charts-only (`R8`), copy-only (`R12`), tokens-only (`R11`), de-slop-only (`R4`), or another narrow fix. Lite reduces the reading budget independently of route. If a chart needs a separate evaluator, use R8.
 
 **Closed execution:** pick 1 domain owner (`graph.json → routes.R0.domain_skills`) → execute → **at most 1 verification pass** → emit the 5-line Minimal Contract (§6) → **stop**. No stage artifacts, no direction-card, no Council.
 
@@ -100,7 +106,9 @@ Every hit must be fixed or logged as `kept because …` in the Decision Log — 
 
 Anti-slop pass: `ibelick-ui-skills/skills/baseline-ui` + `impeccable/.claude/skills/impeccable/reference/craft-floor.md` + `anthropics-skills/skills/frontend-design`. For already-built AI slop: `unslop/skills/unslop` + `interface-design/.claude/commands/design-deslop.md` + `world-class-web-design-os/.codex/skills/ai-smell-detector`.
 
-**3.3 Degradation:** if a source is missing/disabled, follow `graph.json → fallbacks` and tag every inherited value as `assumed:` in the contract.
+**3.3 Specificity test:** before building, tie the main composition to one real product fact and test the longest real copy at phone width. Use the field guide for alternate compositions, 3D shot lists and motion interruptions. A brand-specified font or color is a valid logged exception.
+
+**3.4 Degradation:** if a source is missing/disabled, follow `graph.json → fallbacks` and tag every inherited value as `assumed:` in the contract.
 
 ---
 
@@ -151,6 +159,20 @@ Compose routes when a task spans domains (e.g., `R2+R8`, `R3+R4`) and log the co
 | **R19** | Moodboard / fast exploration | `oil-ui/references/design-direction.md` | Direction |
 | **R20** | Motion system for a product | `emil-skills/skills/emil-design-eng` | Pipeline |
 | **R21** | Redesign keeping recognizability | `ui-ux-pro-max/.claude/skills/ui-ux-pro-max` | Full 1–7 |
+| **R22** | Forms and validation | `designer-skills/interaction-design/skills/form-design` | Pipeline |
+| **R23** | Checkout and cart | `designer-skills/interaction-design/skills/feedback-patterns` | Pipeline |
+| **R24** | Search and filters | `designer-skills/interaction-design/skills/search-ux` | Pipeline |
+| **R25** | First-run onboarding | `designer-skills/interaction-design/skills/onboarding-design` | Pipeline |
+| **R26** | Conversational UI | `designer-skills/interaction-design/skills/conversational-ux` | Pipeline |
+| **R27** | Navigation and wayfinding | `designer-skills/interaction-design/skills/navigation-patterns` | Pipeline |
+| **R28** | Responsive recomposition | `world-class-web-design-os/.codex/skills/responsive-recomposition` | Pipeline |
+| **R29** | Localization and RTL | `designer-skills/design-systems/skills/localization-design` | Pipeline |
+| **R30** | Data tables and bulk actions | `karthik-dataviz/karthik-table-style/claude` | Pipeline |
+| **R31** | Editorial typography | `designer-skills/ui-design/skills/readable-measure` | Pipeline |
+| **R32** | Interactive 3D product scenes | `world-class-web-design-os/.codex/skills/creative-web` | Pipeline |
+| **R33** | Visual regression | `world-class-web-design-os/.codex/skills/visual-qa` | Pipeline |
+
+For R22–R33 deliver the graph artifact and exercise the three checks. For a composition, work through specialists sequentially within the stage budget. Report untested behavior explicitly. Use `tools/compare.html` for matched captures on R33.
 
 ---
 
@@ -158,7 +180,7 @@ Compose routes when a task spans domains (e.g., `R2+R8`, `R3+R4`) and log the co
 
 Every route ends with its contract. Dropped sections or unexplained blanks are violations (write `none — because …` when empty). Translate section labels to the user's language if needed, keeping the exact structure.
 
-### Minimal Contract (R0 — exactly 5 lines)
+### Minimal Contract (R0 — routing header + 5 lines)
 ```text
 Route = R0 (via <route/skill>) · Owner = <skill> · Maturity = <…> · Lite = yes|no
 1. Done: <what changed, file:line where useful>
@@ -168,10 +190,10 @@ Route = R0 (via <route/skill>) · Owner = <skill> · Maturity = <…> · Lite = 
 5. Intentional non-goals: <scope deliberately skipped | none>
 ```
 
-### Full Contract (R1–R21 — 6 sections)
+### Full Contract (R1–R33 — 6 sections)
 1. **Done** — artifacts produced, route/composition, Lite flag, **owner per stage**.
 2. **Decision Log (brief)** — `decision → why → source → rejected alternatives`; Council one-liners; **ban-list scan result** (§3.2: fixed or `kept because …`).
-3. **Checks** — **fix rounds used per stage** (cap 2), contrast numbers, browser gate status (≥2 viewports), `dataviz-eval`, DTCG validation, 4-lens review findings (or Before/After/Why table for R3).
+3. **Checks** — **fix rounds used per stage** (cap 2), applicable contrast numbers, browser gate status (≥2 viewports for web builds), chart evaluation for charts, token validation for tokens, 4-lens review findings (or Before/After/Why table for R3).
 4. **Intentional non-goals** — scope explicitly cut and why.
 5. **Risks & assumptions** — unchecked areas, every `assumed:` value (incl. `assumed: no browser verification`), user-supplied assets needed.
 6. **Constraints compliance** — every constraints-register item → **met | unmet**.

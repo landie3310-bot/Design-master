@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import { graph, plan, find } from './planner.mjs';
+import { contrast, tokens, review, scale } from './quality.mjs';
+
+const [command,...args] = process.argv.slice(2);
+const help = [
+  'Design Master '+graph.orchestrator_version,
+  'plan "brief" [--route R2+R8] [--domain tweak] [--maturity greenfield|existing|ds-present]',
+  'find "terms" | routes | show R22',
+  'contrast "#111" "#fff" | scale minPx maxPx fromPx toPx [rootPx]',
+  'tokens file.json | review file.json (use - for stdin)'
+].join('\n');
+
+function count(lo,hi=lo) {
+  if (args.length<lo || args.length>hi) throw Error('Wrong argument count. See --help');
+}
+function run() {
+  switch (command) {
+    case undefined: case '--help': case 'help': return help;
+    case '--version': return graph.orchestrator_version;
+    case 'routes': return Object.entries(graph.routes).map(([id,{name,kind}])=>({id,name,kind}));
+    case 'show': {
+      count(1);
+      const id=args[0].toUpperCase();
+      if (!Object.hasOwn(graph.routes,id)) throw Error('Unknown route '+id);
+      return graph.routes[id];
+    }
+    case 'find': return find(args.join(' '));
+    case 'plan': {
+      const options={}, words=[];
+      for (let i=0;i<args.length;i++) {
+        const a=args[i];
+        if (!a.startsWith('--')) { words.push(a); continue; }
+        if (!['--route','--domain','--maturity'].includes(a) || !args[i+1] || args[i+1].startsWith('--'))
+          throw Error('Unknown or incomplete option '+a);
+        options[a.slice(2)]=args[++i];
+      }
+      return plan(words.join(' '),options);
+    }
+    case 'contrast': count(2); return contrast(...args);
+    case 'scale': count(4,5); return scale(...args.map(Number));
+    case 'tokens': case 'review': {
+      count(1);
+      const input=JSON.parse(readFileSync(args[0]==='-'?0:args[0],'utf8').replace(/^\uFEFF/,''));
+      return command==='tokens'?tokens(input):review(input);
+    }
+    default: throw Error('Unknown command. See --help');
+  }
+}
+try {
+  const result=run();
+  console.log(typeof result==='string'?result:JSON.stringify(result,null,2));
+  if (result.pass===false || result.status==='triage') process.exitCode=1;
+} catch(e) {
+  console.error('dm: '+e.message);
+  process.exitCode=2;
+}

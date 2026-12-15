@@ -30,3 +30,5 @@ Before opening a PR that adds a collection under `sources/<slug>/`:
    node scripts/validate.mjs
    ```
 4. Open a pull request describing what changed and why.
+
+For route changes follow [the graph checklist](docs/toolkit.md#maintain-the-graph). Add one English and one Russian fixture, verify the owner entry, and test any new composition or precedence rule.

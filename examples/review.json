@@ -1,0 +1,56 @@
+{
+  "fixRounds": 1,
+  "screens": [
+    {
+      "width": 360,
+      "consoleErrors": 0,
+      "overflow": false,
+      "evidence": "example-360.png",
+      "states": {
+        "default": "Results visible",
+        "empty": "Clear filters restores results",
+        "loading": "Busy while fetching",
+        "error": "Retry keeps query"
+      }
+    },
+    {
+      "width": 1280,
+      "consoleErrors": 0,
+      "overflow": false,
+      "evidence": "example-1280.png",
+      "states": {
+        "default": "Results visible",
+        "empty": "Clear filters restores results",
+        "loading": "Busy while fetching",
+        "error": "Retry keeps query"
+      }
+    }
+  ],
+  "keyboard": {
+    "pass": true,
+    "evidence": "Tab to retry, Enter restores results"
+  },
+  "reducedMotion": {
+    "pass": true,
+    "evidence": "Transitions disabled, results still appear"
+  },
+  "primaryAction": {
+    "pass": true,
+    "evidence": "Selecting a result opens detail"
+  },
+  "visual": {
+    "pass": true,
+    "evidence": "No wrapping in price column"
+  },
+  "copy": {
+    "pass": true,
+    "evidence": "Error includes next step"
+  },
+  "constraints": [
+    {
+      "name": "Keep brand heading",
+      "met": true,
+      "evidence": "Original font family retained"
+    }
+  ]
+}

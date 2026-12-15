@@ -1,0 +1,41 @@
+{
+  "tokens": {
+    "ink": {
+      "$type": "color",
+      "$value": "#222"
+    },
+    "paper": {
+      "$type": "color",
+      "$value": "#fff"
+    },
+    "light": {
+      "$type": "color",
+      "text": {
+        "$value": "{ink}"
+      },
+      "surface": {
+        "$value": "{paper}"
+      }
+    },
+    "dark": {
+      "$type": "color",
+      "text": {
+        "$value": "{paper}"
+      },
+      "surface": {
+        "$value": "{ink}"
+      }
+    }
+  },
+  "pairs": [
+    [
+      "light.text",
+      "light.surface"
+    ],
+    [
+      "dark.text",
+      "dark.surface",
+      7
+    ]
+  ]
+}
