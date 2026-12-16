@@ -32,3 +32,7 @@ Before opening a PR that adds a collection under `sources/<slug>/`:
 4. External contributors should open a pull request describing what changed and why. For owner-directed maintenance, agents follow the [direct commit workflow](AGENTS.md) on `main`.
 
 For route changes follow [the graph checklist](docs/toolkit.md#maintain-the-graph). Add one English and one Russian fixture, verify the owner entry, and test any new composition or precedence rule.
+
+## Route submissions
+
+Include a distinct English and Russian example in tests/routes.json for each route. Avoid normalized cue collisions across routes. Companion IDs must exist and cannot repeat or reference the parent. Run `node scripts/validate.mjs` and include one negative example in a test. Keep changes to graph priority explicit in the review.

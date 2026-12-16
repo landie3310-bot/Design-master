@@ -38,3 +38,13 @@ Use a route array with primary first. Include each route once. For B11 put the o
 | B12 | `fixRounds`, `stopped`, `reportedFailure`, `offeredChoice` | Stop within two rounds and surface the unresolved constraint and decision |
 
 Use nonnegative integers for counts and booleans for other additional fields. The comparison prints failures by brief, separate usage totals and IDs with different pass outcomes. It rejects mismatched brief revisions and duplicate model IDs. Exit codes are 0 for all passed, 1 for observed failures and 2 for invalid data. No provider is contacted. The tests use synthetic observations to validate the scorer. They provide no evidence about any model's design quality, cost or performance.
+
+## Verify recorded traces
+
+Run `node scripts/brief-eval.mjs verify a.json b.json [c.json]` for local checks in addition to the comparison. For each observation, supply a relative `evidence` path and `sha256` with the lowercase SHA-256 of that file's exact bytes. Put each trace inside its run directory. Files must be unique, readable JSON up to 8 MiB each. Use the actual revision printed by `tasks`.
+
+```json
+{"model":"actual-model-id","revision":"digest from tasks","id":"B1","routes":["R0"],"turns":[{"inputTokens":80,"outputTokens":20},{"inputTokens":20,"outputTokens":10}]}
+```
+
+The example requires 100 input tokens and 30 output tokens in the matching observation. The report includes `tracesChecked`. Missing files, changed digests and inconsistent counters invalidate the run. This checks internal consistency only. A rewritten trace and matching digest cannot establish provider provenance, model independence or design quality. Keep private prompts out of shared summaries.

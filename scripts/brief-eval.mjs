@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { verifyTraces } from './traces.mjs';
 import { graph } from './planner.mjs';
 
 const read=file=>readFileSync(file,'utf8').replace(/\r\n/g,'\n');
@@ -75,9 +76,12 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
     const [cmd,...files]=process.argv.slice(2);
     let result;
     if(cmd==='tasks'&&!files.length) result={revision,tasks};
-    else if(cmd==='compare'&&files.length>=2&&files.length<=3)
-      result=compare(files.map(f=>JSON.parse(read(f).replace(/^\uFEFF/,''))));
-    else throw Error('Use tasks or compare A.json B.json [C.json]');
+    else if(['compare','verify'].includes(cmd)&&files.length>=2&&files.length<=3){
+      const runs=files.map(f=>JSON.parse(read(f).replace(/^\uFEFF/,'')));
+      result=compare(runs);
+      if(cmd==='verify') result.tracesChecked=verifyTraces(runs,files);
+    }
+    else throw Error('Use tasks or compare|verify A.json B.json [C.json]');
     console.log(JSON.stringify(result,null,2));
     if(result.pass===false) process.exitCode=1;
   }catch(e){console.error(e.message);process.exitCode=2;}

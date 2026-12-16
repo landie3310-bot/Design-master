@@ -19,7 +19,7 @@ Adapt [the configuration](../examples/capture.json) to a local test fixture. Eac
 
 Inspect the images. Exercise the primary action, keyboard, reduced motion and error recovery. Complete the five pending verdicts, repair count and constraints in review.json. Use real observations. The strict check needs four states at each of at least two widths. A default-only run is useful for static pages but cannot pass this stateful check. Legacy review without --verify only checks declarations.
 
-Verification checks file containment, unique paths, PNG signature, header width, end marker, digest and reported outcomes. It cannot authenticate a rewritten manifest, interpret visual quality or establish that a state label is truthful. Inspect the selectors and the actual frames. Keep sensitive test data out of screenshots.
+Verification checks file containment, unique paths, file digests, PNG chunk checksums, scanline reconstruction and reported outcomes. Use the capture command's non-interlaced 8-bit RGB or RGBA PNGs up to 4096 pixels per side and 80 MiB per file. The verifier normalizes opaque RGB to RGBA and rejects repeated pixels at the same dimensions across states and interaction frames. A legitimate unchanged state still needs a distinct visible observation to pass this strict gate. Differences in transparent color channels count as pixel differences. It cannot authenticate a rewritten manifest, interpret visual quality or establish that a state label is truthful. Inspect the selectors and the actual frames. Keep sensitive test data out of screenshots.
 
 ## Blind comparison
 

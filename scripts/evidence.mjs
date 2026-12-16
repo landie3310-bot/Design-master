@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { pixels } from './png.mjs';
+import { statSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, isAbsolute, resolve, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { review } from './quality.mjs';
@@ -11,7 +12,7 @@ export function verify(data,dir) {
   const result=review(data);
   const errors=result.errors;
   const root=realpathSync(dir);
-  const seen=new Set();
+  const seen=new Set(),frames=new Map();
   for(const s of data.screens) {
     if(s.interaction && s.interaction.pass!==true) errors.push(s.width+' interaction failed');
     for(const state of s.interaction?[...states,'after']:states) {
@@ -25,11 +26,13 @@ export function verify(data,dir) {
         if(seen.has(path)) throw Error('reused path');
         seen.add(path);
         if(state==='default' && s.evidence!==shot.file) throw Error('reference mismatch');
+        const info=statSync(path);
+        if(!info.isFile()||info.size>80*1024*1024) throw Error('invalid screenshot size or type');
         const png=readFileSync(path);
-        if(png.length<57 || png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a' ||
-           png.toString('ascii',12,16)!=='IHDR' || png.toString('ascii',png.length-8,png.length-4)!=='IEND' ||
-           png.readUInt32BE(16)!==s.width || !png.readUInt32BE(20)) throw Error('invalid PNG or width');
         if(digest(png)!==shot.sha256) throw Error('digest mismatch');
+        const key=pixels(png,s.width);
+        if(frames.has(key)) throw Error('identical pixels to '+frames.get(key));
+        frames.set(key,id);
         if(shot.overflow!==false || shot.consoleErrors!==0) throw Error('overflow, errors or missing observation');
       } catch(e) {errors.push(id+' — '+e.message);}
     }

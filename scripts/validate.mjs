@@ -12,6 +12,7 @@
  *  6. Root LICENSE and per-collection LICENSE* files exist.
  */
 
+import { checkRoutes } from './route-check.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -105,6 +106,7 @@ for (const [id, st] of Object.entries(graph.stages || {})) {
 
 // 4. Validate routes (R0..R34) and cross-check SKILL.md + INDEX.md
 const indexMd = fs.readFileSync(path.join(ROOT, 'INDEX.md'), 'utf8');
+for(const issue of checkRoutes(graph,JSON.parse(fs.readFileSync(path.join(ROOT,'tests/routes.json'),'utf8')))) fail(issue);
 const routeIds = Object.keys(graph.routes || {});
 for (const [id, r] of Object.entries(graph.routes || {})) {
   checks++;
@@ -174,7 +176,8 @@ const docFiles = [
   'docs/toolkit.md',
   'docs/mcp.md',
   'docs/brief-eval.md',
-  'docs/release-3.6.0.md',
+  'docs/release-3.7.0.md',
+  'docs/sources-3.7.md',
   'docs/verification.md',
   'INDEX.md',
   'ORCHESTRATOR-CHANGELOG.md',
@@ -258,7 +261,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs','tests/constraints.test.mjs','tests/scope.test.mjs','tests/mcp.test.mjs','tests/brief-eval.test.mjs','tests/updates.test.mjs','tests/release360.test.mjs'],{cwd:ROOT,stdio:'inherit'});
+const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs','tests/constraints.test.mjs','tests/scope.test.mjs','tests/mcp.test.mjs','tests/brief-eval.test.mjs','tests/updates.test.mjs','tests/release360.test.mjs','tests/release370.test.mjs'],{cwd:ROOT,stdio:'inherit'});
 if (suite.error) throw suite.error;
 if (suite.status!==0) process.exit(1);
 console.log('ALL CHECKS PASSED.');

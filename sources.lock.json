@@ -1,7 +1,7 @@
 {
   "anthropics-skills": {
     "repo": "anthropics/skills",
-    "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+    "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
     "tree": "3bc5b195dbe08e497335662d5d626d36f91bbf4f"
   },
   "ui-ux-pro-max": {
@@ -51,8 +51,8 @@
   },
   "designer-skills": {
     "repo": "Owl-Listener/designer-skills",
-    "commit": "9a6930cf84a822eb458624bd11c61aac5bbdf224",
-    "tree": "aee5d098107b7ec2395b5255309236291a00f499"
+    "commit": "42241ae6e1f74a536a731923b4ea3ec24a3a6a43",
+    "tree": "58e9862ab21c4023edd967062720042907c44b15"
   },
   "wondelai-skills": {
     "repo": "wondelai/skills",

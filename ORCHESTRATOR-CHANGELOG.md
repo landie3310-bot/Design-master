@@ -8,6 +8,12 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.7.0 (from 3.6.0)
+
+- Strict screenshot verification now requires distinct pixel content and intact PNG chunks. Review any identical states before handoff.
+- Verify model observations against local per-turn traces when available. Plain compare retains its original interface.
+- Route contributions must supply distinct bilingual fixtures, valid companions and unambiguous exact cues. Source review details live in [the snapshot report](docs/sources-3.7.md).
+
 ## 3.6.0 (from 3.5.1)
 
 - Recognize Russian audit inflections without treating an audience description as R3.

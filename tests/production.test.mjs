@@ -61,6 +61,8 @@ test('Chromium captures, overflow and tamper detection',{skip:!process.env.DM_BR
   delete review.screens[0].interaction;
   writeFileSync(join(out,'390-empty.png'),readFileSync(join(out,'390-error.png')));
   assert.ok(verify(review,out).errors.some(e=>e.includes('digest mismatch')));
+  review.screens[0].captures.empty.sha256=review.screens[0].captures.error.sha256;
+  assert.ok(verify(review,out).errors.some(e=>e.includes('identical pixels')));
   writeFileSync(join(dir,'default.html'),'<main id="default" style="width:800px">Overflow</main>');
   const bad=await capture({states:{default:config.states.default}},join(dir,'fail'));
   assert.equal(bad.pass,false);

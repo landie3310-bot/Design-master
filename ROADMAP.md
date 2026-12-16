@@ -41,13 +41,15 @@ Plan and review boundaries, static polish, product-page routing, startup measure
 
 [Lite and source reporting](docs/toolkit.md#lite-archive-and-source-maintenance) ship from the same commit as Full. The release archive avoids maintaining a second repository. The upstream report offers review links without modifying source pins. Planner tests cover B1–B12. Real model observations are still outstanding.
 
-## Live priority backlog for v3.7 (short list; everything else waits below)
+## Shipped in v3.7
+
+[Pixel verification](docs/verification.md), [trace consistency checks](docs/brief-eval.md), route contribution checks and [upstream review with optional metadata](docs/sources-3.7.md). Independent model evaluations remain open.
+
+## Live priority backlog for v3.8 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|
 | P0 | Collect independent model runs for the 12 briefs and publish reviewed outcomes | 10 | measure actual routing, behavior and token use |
-| P2 | Community routes via PR + graph.json validation | 10 | extend bilingual coverage and review route conflicts |
-| P2 | Freshness/stars rating in SOURCES.lock refresh procedure | 10 | cheap to compute, useful signal |
 
 Parking lot (not scheduled): full subagent Design Council, local usage counters.
 

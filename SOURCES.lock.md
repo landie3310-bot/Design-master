@@ -4,6 +4,8 @@ This file pins every collection in `sources/` to an exact upstream commit. **Upd
 
 ## Snapshot verification
 
+On 2026-12-17 the Anthropic and Designer Skills pins advanced after checking every retained blob. See [the comparison report](docs/sources-3.7.md).
+
 All 33 pins use full commit IDs. During the 3.2 update, we compared all 4,643 retained blobs with upstream by path and Git object ID. For ui-ux-pro-max, stitch-skills and ibelick-ui-skills we selected earlier revisions matching the bundled files. These are reproducible content matches. The exact original download date is unknown.
 
 One file has a legacy filename in the archive. In ui-ux-pro-max the bundled `docs/ф¬Йф¬к data-scripts-templates чЪДхМ¦хИл.md` matches upstream `docs/三个 data-scripts-templates 的区别.md` (blob `3cb36df13314174a164e1e8febe0588d04d20ac9`). Preserve the mapping when reproducing this version.
@@ -14,7 +16,7 @@ Run `node scripts/check-sources.mjs` in a Git checkout to compare the committed 
 
 | # | Source (`sources/…`) | Upstream | Branch | Commit | License | Notes |
 |---|---|---|---|---|---|---|
-| 1 | `anthropics-skills` | [anthropics/skills](https://github.com/anthropics/skills) | `main` | `e4bb5d960d87126ff3b3a8af1a104b7db67560ba` | Apache-2.0 | fonts in `canvas-design` — OFL |
+| 1 | `anthropics-skills` | [anthropics/skills](https://github.com/anthropics/skills) | `main` | `c82f95bc9d46711013adb11f692bcd915f559ce0` | Apache-2.0 | fonts in `canvas-design` — OFL |
 | 2 | `ui-ux-pro-max` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | `main` | `968fb3156775cd86f2b2be8652fa25971b9ecacd` | MIT | |
 | 3 | `taste-skill` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | `main` | `952435f63acece7d2fcb4b4d3c1786c1c43603e0` | MIT | |
 | 4 | `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `main` | `89dd7ea1627fa5a68fc528212293fa9e46ee8972` | Apache-2.0 | bundled copy still includes site/tests |
@@ -24,7 +26,7 @@ Run `node scripts/check-sources.mjs` in a Git checkout to compare the committed 
 | 8 | `interface-design` | [Dammyjay93/interface-design](https://github.com/Dammyjay93/interface-design) | `main` | `2f9be3206855bcb2d1d0af262c8bae25cba6658d` | MIT | |
 | 9 | `jakub-skills` | [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | `main` | `672ae44ace6aaed65b86cbb1e2fd6fbea0e79578` | MIT | |
 | 10 | `ibelick-ui-skills` | [ibelick/ui-skills](https://github.com/ibelick/ui-skills) | `main` | `8185e64690b8f5e4e7a18df600ea2e67cf3a7128` | MIT | |
-| 11 | `designer-skills` | [Owl-Listener/designer-skills](https://github.com/Owl-Listener/designer-skills) | `main` | `9a6930cf84a822eb458624bd11c61aac5bbdf224` | MIT | |
+| 11 | `designer-skills` | [Owl-Listener/designer-skills](https://github.com/Owl-Listener/designer-skills) | `main` | `42241ae6e1f74a536a731923b4ea3ec24a3a6a43` | MIT | |
 | 12 | `wondelai-skills` | [wondelai/skills](https://github.com/wondelai/skills) | `main` | `c37678106e63ef1c5472d848fb3d8b8c5b33fafe` | MIT | book paraphrases; `.claude/…` mirrors are unexpanded symlinks |
 | 13 | `oil-ui` | [oil-oil/oil-ui](https://github.com/oil-oil/oil-ui) | `main` | `f0febcebb4cefc11069c53bc895c11cb75960f5d` | MIT | primary content Chinese |
 
