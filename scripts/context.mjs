@@ -6,10 +6,10 @@ const owns = (object,key)=>Object.hasOwn(object,key);
 const entry = (path)=>'sources/'+path.split('#')[0]+(/\.(md|py)$/.test(path.split('#')[0])?'':'/SKILL.md');
 
 export function suggest(brief, ids) {
-  const {words}=intent(brief);
+  const {words,excluded}=intent(brief);
   const hit=cue=>matches(words,cue);
   const gsap=ids.includes('R14') && ['gsap','greensock','гсап','scrolltrigger','splittext','morphsvg','drawsvg','motionpath'].some(hit);
-  const scene=ids.includes('R32');
+  const scene=ids.includes('R32') && !matches(excluded,'three js') && !matches(excluded,'threejs');
   const speed=ids.includes('R34');
   const ranked=[];
   for(const [name,s] of specialists) {
@@ -38,6 +38,8 @@ export function focus(brief, options={}) {
   }
   if(p.stages.length) lines.push(...p.stages.map(s=>s.id+' '+s.artifact+' → '+
     (s.id==='5'?ids[0]:s.owner.replace(/^sources\//,''))));
+  for(const s of p.scopes??[]) lines.push('Scope: '+s.feature+' '+s.rule+' '+s.area);
+  for(const m of p.migrations??[]) lines.push('Migrate: '+m.from+' → '+m.to);
   if(p.preserve) lines.push('Keep unchanged: '+p.preserve.join(', '));
   if(p.excluded) lines.push('Excluded: '+p.excluded);
   const picks=suggest(brief,ids);

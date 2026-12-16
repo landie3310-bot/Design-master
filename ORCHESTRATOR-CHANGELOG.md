@@ -8,6 +8,13 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.4.0 (from 3.3.0)
+
+- Plans can carry device and section rules in `scopes`, requested technology changes in `migrations` and website subject mentions in `topics`. Preserve the original case and extension of protected paths.
+- Conflicting feature requests and incompatible route overrides can return `triage` with no stages. Inspect `conflicts` before proceeding. More read-only phrases suppress execution.
+- `doctor`, `inspect`, `why` and `tools` provide on-demand diagnostics. Suggestions never install dependencies or connect to MCP. See the [toolkit](docs/toolkit.md#installation-and-project-diagnostics).
+- The compact entry keeps the same size. Tool discovery is optional. Refresh generated entries when upgrading.
+
 ## 3.3.0 (from 3.2.0)
 
 - Plan-only briefs return `mode: plan` and no execution stages. Scoped restrictions appear in `preserve`. Review mode stays read-only. Recheck ambiguous clauses against the original request.

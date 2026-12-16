@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 
+import { parseScope, conflicts } from './scope.mjs';
+
 export const graph = JSON.parse(readFileSync(new URL('../graph.json', import.meta.url), 'utf8'));
 const entries = Object.entries(graph.routes);
 export const normalize = s => s.toLowerCase().normalize('NFC').replaceAll('ё', 'е')
@@ -16,12 +18,13 @@ export function matches(words, cue) {
 function instructions(brief) {
   const s=brief.toLowerCase().normalize('NFC').replaceAll('ё','е').replace(/[’‘]/g,"'");
   const planning=/(?:^|\s)\/plan(?=\s|$|[:,])|только план|план (?:для )?(?:сайта|редизайна|лендинга)|без реализации|\b(?:plan only|only (?:a )?plan|planning only)\b/.test(s);
-  const review=/(?:ничего не (?:меня|изменя|редактиру|трога)|не (?:трогай|меняй|изменяй|редактируй) (?:код|файл|ничего)|без (?:правок|изменений)(?!\s+(?:(?:в|для|у)\s|логотип|брендбук))|не (?:меняй|изменяй|меняя|изменяя)(?=\s*(?:$|[.,;!?]))|\b(?:no (?:edits|changes)|review only|read[- ]only)\b|\b(?:do not|don't) (?:change|edit|modify|touch)(?=\s*(?:$|[.,;!?])|\s+(?:the )?(?:files?|code|anything|project)\b))/.test(s);
+  const review=/(?:только анализ|без внесения изменений|оставь код как есть|не вноси (?:правки|изменения)|ничего не пиши в файлы|не записывай|analysis only|leave (?:the )?code (?:as is|unchanged)|no file writes|do not write to files)/.test(s) || /(?:ничего не (?:меня|изменя|редактиру|трога)|не (?:трогай|меняй|изменяй|редактируй) (?:код|файлы?(?=\s*(?:$|[.,;!?]))|ничего)|без (?:правок|изменений)(?!\s+(?:(?:в|для|у)\s|логотип|брендбук))|не (?:меняй|изменяй|меняя|изменяя)(?=\s*(?:$|[.,;!?]))|\b(?:no (?:edits|changes)|review only|read[- ]only)\b|\b(?:do not|don't) (?:change|edit|modify|touch)(?=\s*(?:$|[.,;!?])|\s+(?:the )?(?:files?(?=\s*(?:$|[.,;!?]))|code|anything|project)\b))/.test(s);
   return planning?'plan':review?'review':null;
 }
 
 export function intent(brief) {
-  const tokens=brief.toLowerCase().normalize('NFC').replaceAll('ё','е').replace(/[’‘]/g,"'")
+  const scope=parseScope(brief);
+  const tokens=scope.text.toLowerCase().normalize('NFC').replaceAll('ё','е').replace(/[’‘]/g,"'")
     .replace(/\bgsop\b/g,'gsap')
     .replace(/(?:расход|трат|лимит|бюджет|эконом|стоимост|потреблен|оптимизац)[а-я]*\s+токен[а-я]*|токен[а-я]*\s+(?:модел[а-я]*|llm)|\b(?:llm|model|input|output|context) tokens?\b|\btokens? (?:budget|usage|costs?|limit)\b/g,'context')
     .replace(/\b(?:do not|don't|without)\s+(?:use|using|add|include|enable|apply)\b/g,'without')
@@ -46,7 +49,7 @@ export function intent(brief) {
     comma=false;
     (negative?excluded:words).push(token);
   }
-  return {words,excluded};
+  return {words,excluded,scope};
 }
 
 function primaryFor(candidates,words) {
@@ -66,9 +69,8 @@ export function plan(brief, options = {}) {
   const maturity = options.maturity ?? 'unknown';
   if (!['greenfield','existing','ds-present','unknown'].includes(maturity)) throw Error('Invalid maturity');
   const boundary=instructions(brief);
-  const {words,excluded}=intent(brief);
-  const preserve=boundary?[]:[...brief.replace(/[’‘]/g,"'").matchAll(/(?:не (?:меняй|изменяй|трогай)|без (?:изменений|правок) в|(?:don't|do not) (?:change|edit|modify|touch))\s+([^,.;!?\n]+)/gi)]
-    .map(m=>m[1].trim()).filter(Boolean);
+  const {words,excluded,scope}=intent(brief);
+  const {preserve,scopes,migrations,topics}=scope;
   const passive=boundary?{mode:boundary,policy:'No file edits',stages:[]}:{};
   const hits = new Map(entries.map(([id,r]) => [id, r.cues.filter(c => matches(words,c))]));
   const priority = graph.priority;
@@ -76,6 +78,14 @@ export function plan(brief, options = {}) {
   const forced = options.route?.toUpperCase().split('+');
   if (forced && (forced.some(k => !Object.hasOwn(graph.routes,k)) || new Set(forced).size !== forced.length ||
       (forced.length > 1 && forced.includes('R0')))) throw Error('Invalid route selection');
+  const clashes=conflicts(words,excluded,forced,scopes);
+  for(const id of forced??[]) {
+    const cues=graph.routes[id].cues;
+    if(!hits.get(id).length && cues.some(c=>matches(excluded,c)) && !clashes.some(x=>x.endsWith(' vs '+id)))
+      clashes.push('excluded route '+id);
+  }
+  if(clashes.length) return {status:'triage',mode:boundary??'review',policy:'No file edits',stages:[],
+    reason:'Resolve conflicting constraints',conflicts:clashes,candidates};
   if (!forced && candidates.includes('R9') && candidates.includes('R10'))
     return {status:'triage', ...passive, reason:'Split iOS and Android into independent plans', candidates};
   const primary = forced?.[0] ?? primaryFor(candidates,words);
@@ -113,6 +123,9 @@ export function plan(brief, options = {}) {
   if (direction) gates.push('difference');
   return {
     status:'planned', version:graph.orchestrator_version, routes,
+    ...(scopes.length?{scopes}:{}),
+    ...(topics.length?{topics}:{}),
+    ...(migrations.length?{migrations}:{}),
     ...(preserve.length?{preserve}:{}),
     ...(excluded.length ? {excluded:excluded.join(' ')} : {}),
     otherMatches:candidates.filter(k=>!ids.includes(k)), maturity,

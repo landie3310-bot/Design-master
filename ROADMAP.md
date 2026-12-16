@@ -29,11 +29,16 @@ Negation-aware routing, state captures, evidence verification, a paired benchmar
 
 Plan and review boundaries, static polish, product-page routing, startup measurements and paired interaction checks. Real independent agent runs with human raters remain open.
 
-## Live priority backlog for v3.4 (short list; everything else waits below)
+## Shipped in v3.4
+
+[Scoped briefs and local diagnostics](docs/release-3.4.md) cover protected files, device and section rules, conflict reporting, project inspection and advisory tool selection. CI validates both guides. Live MCP connections remain separate work.
+
+## Live priority backlog for v3.5 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|
 | P0 | Automated eval harness for `tests/briefs.md` across 2–3 models | 10 | turns manual regression into empirical proof |
+| P1 | Optional browser and MCP capability checks | 10 | distinguish a resolvable module from a live client tool |
 | P1 | design-master-lite repository — auto-generated from graph.json | 10 | graph now exists; lite = graph owners + their sources |
 | P1 | SOURCES.lock auto-refresh suggestions via CI | 11 | depends on the same CI |
 | P2 | Community routes via PR + graph.json validation | 10 | extend bilingual coverage and review route conflicts |

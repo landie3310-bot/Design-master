@@ -255,7 +255,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs','tests/constraints.test.mjs'],{cwd:ROOT,stdio:'inherit'});
+const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs','tests/constraints.test.mjs','tests/scope.test.mjs'],{cwd:ROOT,stdio:'inherit'});
 if (suite.error) throw suite.error;
 if (suite.status!==0) process.exit(1);
 console.log('ALL CHECKS PASSED.');

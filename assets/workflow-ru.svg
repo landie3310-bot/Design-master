@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="340" viewBox="0 0 1160 340" role="img" aria-labelledby="title">
+<title id="title">От задачи до проверки</title>
+<rect width="1160" height="340" rx="18" fill="#121211"/>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ff5834"/></marker></defs>
+<g fill="none" stroke="#ff5834" stroke-width="2.5" marker-end="url(#arrow)">
+<path d="M218 113h39"/>
+<path d="M444 113h39"/>
+<path d="M670 113h39"/>
+<path d="M896 113h39"/>
+<path d="M354 158v68"/><path d="M580 158v68"/><path d="M1032 158v68"/>
+</g>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+<g transform="translate(128,0)">
+<text y="47" font-size="17" font-weight="bold" letter-spacing="3" fill="#ff6544">01</text>
+<rect x="-90" y="69" width="180" height="89" rx="9" stroke="#5e5a56" fill="#222221"/>
+<text y="121" fill="#fffaf2" font-size="22" font-weight="bold">Задача</text></g>
+<g transform="translate(354,0)">
+<text y="47" font-size="17" font-weight="bold" letter-spacing="3" fill="#ff6544">02</text>
+<rect x="-90" y="69" width="180" height="89" rx="9" stroke="#5e5a56" fill="#222221"/>
+<text y="121" fill="#fffaf2" font-size="22" font-weight="bold">Ограничения</text></g>
+<g transform="translate(580,0)">
+<text y="47" font-size="17" font-weight="bold" letter-spacing="3" fill="#ff6544">03</text>
+<rect x="-90" y="69" width="180" height="89" rx="9" stroke="#5e5a56" fill="#222221"/>
+<text y="121" fill="#fffaf2" font-size="22" font-weight="bold">Маршруты</text></g>
+<g transform="translate(806,0)">
+<text y="47" font-size="17" font-weight="bold" letter-spacing="3" fill="#ff6544">04</text>
+<rect x="-90" y="69" width="180" height="89" rx="9" stroke="#5e5a56" fill="#222221"/>
+<text y="121" fill="#fffaf2" font-size="22" font-weight="bold">Реализация</text></g>
+<g transform="translate(1032,0)">
+<text y="47" font-size="17" font-weight="bold" letter-spacing="3" fill="#ff6544">05</text>
+<rect x="-90" y="69" width="180" height="89" rx="9" stroke="#5e5a56" fill="#222221"/>
+<text y="121" fill="#fffaf2" font-size="22" font-weight="bold">Проверка</text></g>
+<g transform="translate(354,0)">
+<rect x="-102" y="232" width="204" height="65" rx="32.5" fill="#121211" stroke="#ff5834"/>
+<text y="271" font-weight="bold" font-size="18" fill="#fffaf2">Уточнение</text></g>
+<g transform="translate(580,0)">
+<rect x="-102" y="232" width="204" height="65" rx="32.5" fill="#121211" stroke="#ff5834"/>
+<text y="271" font-weight="bold" font-size="18" fill="#fffaf2">План или аудит</text></g>
+<g transform="translate(1032,0)">
+<rect x="-102" y="232" width="204" height="65" rx="32.5" fill="#ff5834" stroke="#ff5834"/>
+<text y="271" font-weight="bold" font-size="18" fill="#111110">Готовый результат</text></g>
+</g></svg>

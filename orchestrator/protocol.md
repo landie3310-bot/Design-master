@@ -1,10 +1,12 @@
-# Reference protocol · Design Master 3.1
+# Reference protocol · Design Master 3.4
 
 Read one numbered section as needed. Paths are relative to the repository root. Start in `SKILL.md`. Budgeted reading is independent of Lite mode.
 
 ## 0. Decision Layer — Five-Step Gate
 
 Respect `/plan` and review-only boundaries before any execution step. Keep named protected objects unchanged during builds. When motion is excluded, substitute the static stage 6 owner and `static-state-pass` from the graph. Still verify state visibility and reduced motion.
+
+Keep the original brief available. Apply each scope to its named section or device, and verify both affected and unaffected states. For a migration, remove the old dependency only where requested. If the result is `triage`, resolve the conflict or missing intent before starting work. Use `why` for ambiguous choices and `tools --project` with the brief for optional suggestions. Confirm actual tool access in the client.
 
 **Answer all five lines and emit the routing line BEFORE opening any file in `sources/`:**
 

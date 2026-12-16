@@ -6,6 +6,20 @@ Run in the repository root with Node 22 or newer. Core commands run offline. The
 
 Use `node scripts/dm.mjs focus "Лендинг с 3D и GSAP"` for normal work. Read the [context guide](context.md) for section selection, single-entry setup, benchmarks and axe/Lighthouse JSON. Keep the commands below for structured output and maintenance.
 
+## Installation and project diagnostics
+
+```sh
+node scripts/dm.mjs doctor
+node scripts/dm.mjs inspect ../my-app
+node scripts/dm.mjs why "3D landing without 3D on mobile"
+node scripts/dm.mjs tools "Dashboard with charts" --project ../my-app
+```
+
+- Run `doctor` from the checkout after upgrading. Check the runtime, entry version, route priorities, scripts and owner references. Restore missing files from the same release. Optional Playwright and browser findings do not fail a core install.
+- Point `inspect` at a project directory. It reports selected dependency ranges, known lockfiles and component markers without running package scripts. Private or custom dependency specifications appear as `custom`.
+- Use `why` when the selected route is surprising. Check matched cues, exclusions, protected paths and local restrictions. A conflict returns `triage` even with a forced route. Exit code 1 indicates a failed check or need for clarification. Invalid input exits with 2.
+- Request `tools` only when needed. It returns candidates for execution, each with a fallback. With no project argument it checks the working directory. `checkout` and `project only` refer to Node module resolution. `not resolved` means neither probe found the package. Check client access separately, including for Blender. No process starts and no client settings change. An explicit “without MCP” filters MCP package suggestions.
+
 ## Route a task
 
 ```sh

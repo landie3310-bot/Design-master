@@ -1,24 +1,51 @@
 ![Design Master — a folded red ribbon on a black studio backdrop](assets/cover.webp)
 
-<p align="center">
-  <strong>English</strong> · <a href="README.ru.md">Русский</a>　 /　 <a href="https://github.com/landie3310-bot/Design-master/releases/tag/v3.3.0">v3.3.0</a> · <a href="docs/toolkit.md">CLI guide</a> · <a href="INDEX.md">Skill library</a> · <a href="docs/verification.md">Testing</a>
-</p>
+<div align="center">
 
 # Design Master
 
-Give your coding agent a design brief. Design Master selects the relevant specialists, maps out the work and lists what to check in the browser. One entry point covers **35 workflows, 320 skills and 33 collections**.
+**Design workflows for coding agents · UI/UX · Motion · 3D · Accessibility**
 
-> Build a product page for a desk lamp. Don't change the existing logo. Let visitors adjust the brightness with the keyboard. Respect reduced motion.
+Turn a brief into a build plan, select the right references and test the interface in a browser.
 
-This brief selects **R1** for the page and **R14** for motion. The agent plans the layout, copy and controls before it touches the animation. The logo stays in place. The final review checks the result at mobile and desktop widths.
+[![v3.4.0](https://img.shields.io/badge/release-v3.4.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.4.0)
+[![CI](https://img.shields.io/github/actions/workflow/status/landie3310-bot/Design-master/validate.yml?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
+[![Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/stargazers)
+[![320 skills](https://img.shields.io/badge/skills-320-ff502c?style=flat-square&labelColor=212121&color=ff502c)](INDEX.md)
+[![35 routes](https://img.shields.io/badge/routes-35-ff502c?style=flat-square&labelColor=212121&color=ff502c)](#routes)
+[![33 collections](https://img.shields.io/badge/collections-33-ff502c?style=flat-square&labelColor=212121&color=ff502c)](SOURCES.lock.md)
+[![MIT core](https://img.shields.io/badge/core-MIT-ff502c?style=flat-square&labelColor=212121&color=ff502c)](LICENSE)
 
-## Start in a minute
+**English** · [Русский](README.ru.md)
+
+<a href="#start">Quick start</a>　·　<a href="#gallery">Gallery</a>　·　<a href="#workflow">Architecture</a>　·　<a href="#routes">Routes</a>　·　<a href="#tools">Tools</a>　·　<a href="#budget">Tokens</a>　·　<a href="#faq">FAQ</a>
+
+</div>
+
+## Start with a brief
+
+Imagine a desk lamp product page. On desktop, shoppers can turn the lamp and adjust its brightness. On a phone they get a lightweight image, a color selector and a clear way to buy. The logo and brand colors have already been approved.
+
+That single brief includes layout, materials, animation, small-screen behavior and accessibility. Design Master splits the work across **R1** for the page, **R32** for the scene and **R14** for motion. Each stage has an output and a way to check it.
+
+```text
+Build a product page with 3D and GSAP, but without 3D on mobile.
+Don't change the file public/logo.svg. Let me choose a color by keyboard.
+Check that the price and buy button stay visible on a narrow screen.
+```
+
+**New in v3.4.0** · Keep filenames intact, scope constraints to specific devices and sections, explain a route with `why` and discover suitable tools with `tools`. [Read the release notes](docs/release-3.4.md)
+
+<a id="start"></a>
+
+## Quick start
 
 With Git and Node.js 22+ installed, run the planner from a checkout.
 
 ```sh
 git clone --depth 1 https://github.com/landie3310-bot/Design-master.git
 cd Design-master
+node scripts/dm.mjs doctor
 node scripts/dm.mjs focus "Product page with GSAP and Three.js"
 ```
 
@@ -39,6 +66,19 @@ If your client cannot access an external checkout, keep the full library in the 
 
 </details>
 
+## Installation and compatibility
+
+| Environment | Where to start |
+|---|---|
+| Codex and clients with Agent Skills support | Use `entry.mjs` to create one entry under the directory your client scans. |
+| Claude Code | Run the same command with the path to your Claude Code skills folder. |
+| Cursor, Windsurf, Gemini CLI and GitHub Copilot | Reference the root `SKILL.md` from your project instructions. Check that the agent can read the checkout and run Node. |
+| Terminal or CI | Run commands from the repository root. Diagnostics and analysis of existing reports work without an agent. |
+
+The planner works in a source archive without Git history. Use a Git checkout for the source tree verification step. A tool recommendation does not establish support in your client.
+
+<a id="gallery"></a>
+
 ## Gallery
 
 [![Forno — a wood-fired pizza landing page with a 3D hero](assets/showcase/forno-pizza-3d.png)](assets/showcase/forno-pizza-3d.png)
@@ -49,7 +89,31 @@ If your client cannot access an external checkout, keep the full library in the 
 |:---:|:---:|
 | [![Apple keynote-style product composition](assets/showcase/apple-keynote-3d.png)](assets/showcase/apple-keynote-3d.png) | [![Sun over a painted waterfront](assets/showcase/sun-city-motion.png)](assets/showcase/sun-city-motion.png) |
 
-## What changes with the brief?
+<a id="workflow"></a>
+
+## Architecture
+
+[SKILL.md](SKILL.md) holds the shared rules. [graph.json](graph.json) defines who owns each task, which workflows can run together and how to check the result. [INDEX.md](INDEX.md) lists the references in all 33 collections. The `focus` command reads the graph locally and returns the selected plan.
+
+![A brief passes through scope checks, routing, implementation and review](assets/workflow-en.svg)
+
+There are several valid stopping points. A `/plan` request ends with a plan. Review ends with findings. A conflict calls for clarification. A full build follows seven stages.
+
+| Stage | What you should have when it ends |
+|---|---|
+| 01 · Brief | Audience, main action, constraints and acceptance criteria |
+| 02 · Direction | Palette, type, composition, one defining visual idea and a reason for the choice |
+| 03 · System | Reused or new design tokens, components and states |
+| 04 · Copy | Headlines, controls, guidance, error messages and empty states |
+| 05 · Build | A working interface with a tested primary action |
+| 06 · Polish | Transitions and feedback, or visible state changes without motion for a static brief |
+| 07 · Review | Evidence, repairs and outstanding constraints |
+
+A narrow R0 adjustment uses one specialist and one verification pass. Full builds use at most five files per stage, with one primary and one optional supporting specialist at a time. [Stage guide](orchestrator/stages-playbook.md)
+
+<a id="briefs"></a>
+
+## How wording changes the plan
 
 | Try this | What the agent gets |
 |---|---|
@@ -61,11 +125,151 @@ If your client cannot access an external checkout, keep the full library in the 
 
 [Browse all 35 routes](INDEX.md) · [See the 40 constraint cases](tests/constraints.json) · [Read the decision rules](orchestrator/protocol.md)
 
-## A smaller starting context
+### Why did it pick that route?
+
+```sh
+node scripts/dm.mjs why "3D landing without 3D on mobile"
+node scripts/dm.mjs why "Build a landing, do not edit logo.svg and add GSAP"
+node scripts/dm.mjs why "Landing with 3D and without 3D"
+```
+
+The first answer puts the mobile restriction in `scopes`. The second preserves the complete filename under `preserve`. The third example intentionally contradicts itself. The planner returns `triage` with exit code 1 and no execution stages. An explicit `--route` is checked against exclusions too.
+
+The planner uses English and Russian rules. Compare the plan with the original wording before acting on it. If two sections have different requirements, describe them in separate sentences.
+
+<a id="routes"></a>
+
+## All 35 routes
+
+Each example is a bilingual regression fixture. Use `node scripts/dm.mjs show R32` to see the owner, checks and compatible routes.
+
+<details>
+<summary><strong>Open the route directory and sample prompts</strong></summary>
+
+| ID | Task | Example | Primary collection |
+|---|---|---|---|
+| **R0** | Fast Path | Adjust padding | By domain |
+| **R1** | Landing / company site | Coffee landing page | [taste-skill](sources/taste-skill) |
+| **R2** | Dashboard / admin / SaaS | Sales dashboard | [interface-design](sources/interface-design) |
+| **R3** | Critique / review / audit | Critique the screen | [jakub-skills](sources/jakub-skills) |
+| **R4** | De-slop | Remove AI slop | [unslop](sources/unslop) |
+| **R5** | Diagrams | Flowchart for imports | [diagram-design](sources/diagram-design) |
+| **R6** | Figma to code | Implement Figma design | [jakub-skills](sources/jakub-skills) |
+| **R7** | 3 directions | Three directions | [oil-ui](sources/oil-ui) |
+| **R8** | Data viz / dashboard charts | Revenue charts | [data-visualization-skill](sources/data-visualization-skill) |
+| **R9** | Native iOS | iOS settings | [platform-design-skills](sources/platform-design-skills) |
+| **R10** | Native Android | Android settings | [platform-design-skills](sources/platform-design-skills) |
+| **R11** | Design tokens / multi-theme / dark mode | Dark mode | [design-tokens-skill](sources/design-tokens-skill) |
+| **R12** | Content design | Improve microcopy | [ux-writing-skill](sources/ux-writing-skill) |
+| **R13** | Design system / DESIGN.md | Document design system | [ibelick-ui-skills](sources/ibelick-ui-skills) |
+| **R14** | Animations | Animate the logo | [emil-skills](sources/emil-skills) |
+| **R15** | Palette / fonts for industry | Bakery palette | [ui-ux-pro-max](sources/ui-ux-pro-max) |
+| **R16** | A11y audit | Accessibility check | [jakub-skills](sources/jakub-skills) |
+| **R17** | Photos / icons / imagery | Product photos | [oil-ui](sources/oil-ui) |
+| **R18** | Web project end-to-end (OS-style) | End to end web experience | [world-class-web-design-os](sources/world-class-web-design-os) |
+| **R19** | Moodboard / exploration | Fashion moodboard | [oil-ui](sources/oil-ui) |
+| **R20** | Motion system | Motion system | [emil-skills](sources/emil-skills) |
+| **R21** | Redesign keeping recognizability | Brand redesign | [ui-ux-pro-max](sources/ui-ux-pro-max) |
+| **R22** | Forms and validation | Create a shipping address form | [designer-skills](sources/designer-skills) |
+| **R23** | Checkout and cart | Build a cart | [designer-skills](sources/designer-skills) |
+| **R24** | Search and filters | Design faceted search | [designer-skills](sources/designer-skills) |
+| **R25** | First-run onboarding | Shorten onboarding | [designer-skills](sources/designer-skills) |
+| **R26** | Conversational UI | Streaming chat UI | [designer-skills](sources/designer-skills) |
+| **R27** | Navigation and wayfinding | Simplify sidebar | [designer-skills](sources/designer-skills) |
+| **R28** | Responsive recomposition | Responsive layout | [world-class-web-design-os](sources/world-class-web-design-os) |
+| **R29** | Localization and RTL | Arabic RTL layout | [designer-skills](sources/designer-skills) |
+| **R30** | Data tables and bulk actions | Sortable table | [karthik-dataviz](sources/karthik-dataviz) |
+| **R31** | Editorial typography | Magazine article | [designer-skills](sources/designer-skills) |
+| **R32** | Interactive 3D product scenes | WebGL product viewer | [world-class-web-design-os](sources/world-class-web-design-os) |
+| **R33** | Visual regression | Screenshot diff | [world-class-web-design-os](sources/world-class-web-design-os) |
+| **R34** | Web performance and Core Web Vitals | Measure Core Web Vitals | [web-quality-skills](sources/web-quality-skills) |
+
+</details>
+
+## Three briefs to adapt
+
+<details>
+<summary><strong>01 · An automotive landing page with 3D</strong></summary>
+
+> Build a premium landing page with Three.js and GSAP. Show the body from three angles on desktop. Use a still on phones. Don't change the file assets/logo.svg. Keep the specifications visible when visitors prefer reduced motion.
+
+Agree on the camera angle and headline position first. Check the silhouette without the text, then bring back the title and call to action. If WebGL fails, visitors should still recognize the model, see the price and reach the configurator.
+
+</details>
+
+<details>
+<summary><strong>02 · Sales dashboard</strong></summary>
+
+> Build a sales dashboard with a chart and table. January, February and March had 12, 8 and 16 orders. April had none. Keep the selected period when I open an order and return to the table.
+
+Check the total of 36 orders, axis labels, sorting and the April filter. Show the difference between zero sales and a failed request. The chart and table should agree.
+
+</details>
+
+<details>
+<summary><strong>03 · Read-only design review</strong></summary>
+
+> Review the site, leave the code unchanged. Identify three obstacles between a product page and the cart. For each, include the screen, user action, observed effect and a way to verify a fix.
+
+In this mode the agent examines available material and lists findings. File changes, package installation and actions with side effects are outside the brief. Label observations without evidence as hypotheses.
+
+</details>
+
+<a id="tools"></a>
+
+## Diagnostics and tools
+
+```sh
+node scripts/dm.mjs doctor
+node scripts/dm.mjs inspect ../my-app
+node scripts/dm.mjs tools "Landing with 3D and Lighthouse" --project ../my-app
+```
+
+Replace `../my-app` with your project path. The `inspect` command reports known dependencies in package.json, markers for Storybook and shadcn, and common directory names. It does not execute application scripts. A manifest version is a declared range. Check installation separately.
+
+| Tool | When it helps | Alternative check |
+|---|---|---|
+| Playwright | Rendered states and screenshots | Exercise the flow manually at two widths |
+| axe | Forms, navigation and accessibility | Check names, focus and keyboard operation |
+| Lighthouse | Loading performance | Analyze saved JSON with `report` |
+| Chrome DevTools | Animation and frame timing | Inspect a local browser trace |
+| glTF Transform | Model size and scene structure | Compare asset size and scene statistics |
+| Blender | An available source scene | Inspect the exported model |
+| Storybook | The project has `.storybook` | Read component stories |
+| shadcn | The project has `components.json` | Inspect the local component registry |
+
+This registry provides suggestions. The `tools` command never installs packages, connects to MCP servers or starts processes. The `project only` status means the module resolves from the application but the Design Master checkout cannot resolve it. Planning, review and unresolved requests produce an empty tool list.
+
+## Art direction and visual critique
+
+Ask the agent to name a visual choice that belongs to this particular product. For a pizzeria it might be the way ingredients move when you change a topping. For an analytics screen it might be the way a one-off spike stands out from a long-term trend.
+
+- Cover the headline. Can someone still tell which product the first screen shows?
+- Replace three similar cards with a direct comparison if the content describes a single choice.
+- Remove decorative motion and repeat the main action. Keep the meaning and controls intact.
+- Trace each number and quote to a source. Flag missing material before shipping.
+
+[Art direction and 3D guide](orchestrator/field-guide.md) · [Review protocol](orchestrator/review-and-council.md)
+
+## Motion and 3D
+
+For GSAP, start with one event and one state change. Check a fast scroll reversal, repeated opening and navigation away from the page. For Three.js, lock camera, light and materials before wiring up scroll behavior. Test WebGL context loss and check the still image on a phone.
+
+```sh
+node scripts/dm.mjs read gsap-core
+node scripts/dm.mjs read threejs-performance
+node scripts/dm.mjs read threejs-loaders
+```
+
+These commands return outlines. Append a section number for a specific excerpt. Expand to the full reference when an example depends on setup instructions or caveats.
+
+<a id="budget"></a>
+
+## Startup tokens
 
 ![Mean startup fell from 1,131 to 756 tokens on 70 English and Russian briefs](assets/startup-en.svg)
 
-The shorter entry saves **375 tokens per start**. All 70 compact planner responses stayed identical to v3.2.0. This measures the root instructions and the first plan only. Code, reference reads, screenshots and subsequent model calls are outside the measurement. [Reproduce the comparison](docs/context.md#measured-startup-cost)
+In v3.3.0 the shorter entry saved **375 tokens per start**. All 70 compact planner responses stayed identical to v3.2.0. This measures the root instructions and the first plan only. Code, reference reads, screenshots and subsequent model calls are outside the measurement. [Reproduce the comparison](docs/context.md#measured-startup-cost)
 
 For a long reference, ask for the outline and select just the section you need. Check the prerequisites before using the example.
 
@@ -74,7 +278,9 @@ node scripts/dm.mjs read gsap-scrolltrigger
 node scripts/dm.mjs read gsap-scrolltrigger 14
 ```
 
-## Verify a design
+<a id="verify"></a>
+
+## Check the finished interface
 
 1. **Check the build.** Adapt [the capture config](examples/capture.json) to your local site. With Playwright installed, run `node scripts/dm.mjs capture examples/capture.json run-01`.
 2. **Inspect the evidence.** Review the PNGs and test the controls. Complete the manual checks in `run-01/review.json` and run `node scripts/dm.mjs review run-01/review.json --verify`. Strict review expects four states at two or more widths.
@@ -82,8 +288,71 @@ node scripts/dm.mjs read gsap-scrolltrigger 14
 
 The [blind benchmark](docs/verification.md#blind-comparison) compares paired outputs. Its sample tasks now test a price change, an empty sales period and a lamp control with Enter. The runner reports visual ratings and interaction outcomes separately. No model win is claimed.
 
+## What counts as evidence?
+
+A report without `--verify` checks the supplied fields. Strict review opens each file, checks frame width and digest, and checks for reported console errors and horizontal overflow. Two screenshots under different filenames can still show the same state. Inspect the actual frames.
+
+The sample benchmark tests a tea price, an empty sales month and a lamp control. A design comparison requires independent ratings. Green tests alone cannot establish that the result looks better.
+
+## Inside the library
+
+| Area | Selected collections |
+|---|---|
+| Composition and visual direction | Taste Skill, Impeccable, Anthropic Skills, Oil UI |
+| Product interfaces | Interface Design, UI/UX Pro Max, Dashboard Design |
+| Platforms and accessibility | Apple HIG, Material Design 3, Platform Design Skills |
+| Motion and space | Emil Skills, GSAP Skills, Three.js Skills |
+| Systems and copy | Design Tokens, Design System Skills, UX Writing Skill |
+
+[All 320 skills](INDEX.md) · [Credits and licenses for 33 collections](SOURCES.lock.md) · [Pinned revisions](sources.lock.json)
+
+<a id="faq"></a>
+
+## Frequently asked questions
+
+**Why did hundreds of skills appear?** Your client probably scans nested folders. Move the checkout outside its skills folder and generate a single entry with `entry.mjs`.
+
+**How do I upgrade from v3.3.0?** Update the checkout. If you generated an entry, run the installer again using the same destination and `--refresh`. Then run `doctor`.
+
+**Why is doctor reporting missing files?** Check for the entire `sources` directory from the same release. A copy of the root instructions alone cannot resolve the library.
+
+**Do I need an API key?** Planning, diagnostics and reading local reports run offline. An external model endpoint for a paired study may require access and incur charges.
+
+**Can I ask for advice only?** Start with `/plan` or request a read-only review. The original brief remains authoritative when interpreting restrictions.
+
+**How can I investigate a surprising route?** Use `why`, inspect its matches and look for exclusions. See [the scope tests](tests/scope.test.mjs) for example inputs and expected results.
+
+## Command reference
+
+| Command after `node scripts/dm.mjs` | Output |
+|---|---|
+| `routes` or `find "chart"` | Browse the graph or search for a subject |
+| `focus "brief"` or `plan "brief"` | Compact text or a machine-readable plan |
+| `contrast "#171717" "#ffffff"` | Contrast ratio for two opaque sRGB colors |
+| `tokens examples/themes.json` | Alias, type and color-pair checks |
+| `scale 16 24 375 1440` | A fluid type scale between two widths |
+| `review examples/review.json` | A demonstration using declared observations |
+
+## Working with an existing product
+
+Start in the application folder and identify the existing tokens and primitives. Use `--maturity ds-present` when a design system is in place. Record gaps before adding new values. For a single adjustment ask for one change and one check. For a redesign, agree on the parts that make the product recognizable before touching shared components.
+
+## What the planner cannot guarantee
+
+The parser handles common clauses. A local scope in a plan still needs a corresponding implementation and test. A filename in `preserve` is an instruction for the agent, not a filesystem permission. Keep the original brief available when reviewing a patch.
+
+## Updating the library
+
+Use [the contribution guide](CONTRIBUTING.md) to pin an upstream source, preserve its license and rebuild the index. Run `node scripts/build-index.mjs --check` and `node scripts/validate.mjs` before shipping. The GitHub workflow also checks the recorded source trees.
+
+## Roadmap
+
+The next integration work concerns browser tooling and optional MCP clients. The [roadmap](ROADMAP.md) tracks experiments separately from shipped commands. Suggest a new route with one English and one Russian example, the expected owner and a clear way to check the output.
+
+<a id="project"></a>
+
 ## Project notes
 
-[Release notes](docs/release-3.3.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
+[Release notes](docs/release-3.4.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 
 The orchestrator uses the [MIT license](LICENSE). Each bundled collection retains its own terms. See [authors, licenses and pinned revisions](SOURCES.lock.md). The gallery uses existing project images. The cover is an AI-generated illustration.
