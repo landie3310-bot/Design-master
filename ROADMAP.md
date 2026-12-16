@@ -37,13 +37,15 @@ Plan and review boundaries, static polish, product-page routing, startup measure
 
 [Local MCP, conditional reads and browser checks](docs/mcp.md) are available on demand. The [brief comparison tool](docs/brief-eval.md) scores supplied observations across two or three models. Collecting independent runs and verifying evidence remain open.
 
-## Live priority backlog for v3.6 (short list; everything else waits below)
+## Shipped in v3.6
+
+[Lite and source reporting](docs/toolkit.md#lite-archive-and-source-maintenance) ship from the same commit as Full. The release archive avoids maintaining a second repository. The upstream report offers review links without modifying source pins. Planner tests cover B1–B12. Real model observations are still outstanding.
+
+## Live priority backlog for v3.7 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|
 | P0 | Collect independent model runs for the 12 briefs and publish reviewed outcomes | 10 | measure actual routing, behavior and token use |
-| P1 | design-master-lite repository — auto-generated from graph.json | 10 | graph now exists; lite = graph owners + their sources |
-| P1 | SOURCES.lock auto-refresh suggestions via CI | 11 | depends on the same CI |
 | P2 | Community routes via PR + graph.json validation | 10 | extend bilingual coverage and review route conflicts |
 | P2 | Freshness/stars rating in SOURCES.lock refresh procedure | 10 | cheap to compute, useful signal |
 

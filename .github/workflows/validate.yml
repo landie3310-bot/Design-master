@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -42,9 +43,40 @@ jobs:
           DM_CHROMIUM: /usr/bin/google-chrome
         run: node scripts/validate.mjs
 
+      - name: Build and verify Lite
+        run: python3 scripts/build-lite.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lite
+          path: design-master-lite-*.zip*
+          if-no-files-found: error
+
+  upstream:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release Design Master 3.6.0')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare pinned sources with public branches
+        env:
+          DM_SOURCE_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          node scripts/source-report.mjs > source-report.json || status=$?
+          node -e "const r=require('./source-report.json');console.log('Upstream',r.totals)"
+          if [ "$status" -ne 0 ]; then echo "::warning::Some upstream heads are unavailable. Inspect the report."; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-report
+          path: source-report.json
+
   release:
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 3.5.1'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 3.6.0'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -52,7 +84,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: lite
+      - name: Confirm the transferred archive
+        run: sha256sum -c design-master-lite-3.6.0.zip.sha256
       - name: Publish the tested revision
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v3.5.1 --target "$GITHUB_SHA" --title "Design Master 3.5.1 · Stable release notifications" --notes-file docs/release-3.5.1.md
+        run: gh release create v3.6.0 design-master-lite-3.6.0.zip design-master-lite-3.6.0.zip.sha256 --target "$GITHUB_SHA" --title "Design Master 3.6.0 · Lite and routing fixes" --notes-file docs/release-3.6.0.md

@@ -78,6 +78,9 @@ export function plan(brief, options = {}) {
   const forced = options.route?.toUpperCase().split('+');
   if (forced && (forced.some(k => !Object.hasOwn(graph.routes,k)) || new Set(forced).size !== forced.length ||
       (forced.length > 1 && forced.includes('R0')))) throw Error('Invalid route selection');
+  const expanded=candidates.includes('R0')&&candidates.includes('R21');
+  if(expanded&&forced?.includes('R0')) return {status:'triage',mode:boundary??'review',policy:'No file edits',
+    stages:[],reason:'Redesign exceeds R0. Confirm the broader scope.',candidates};
   const clashes=conflicts(words,excluded,forced,scopes);
   for(const id of forced??[]) {
     const cues=graph.routes[id].cues;
@@ -123,6 +126,7 @@ export function plan(brief, options = {}) {
   if (direction) gates.push('difference');
   return {
     status:'planned', version:graph.orchestrator_version, routes,
+    ...(expanded&&primary==='R21'?{escalation:'Announce the change from R0 to R21 before redesign.'}:{}),
     ...(scopes.length?{scopes}:{}),
     ...(topics.length?{topics}:{}),
     ...(migrations.length?{migrations}:{}),

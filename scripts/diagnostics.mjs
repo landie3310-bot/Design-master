@@ -37,7 +37,7 @@ export function doctor(base=root){
   try { graph=JSON.parse(get('graph.json')); }
   catch { issues.push('Invalid graph.json'); }
   if(!version||version!==graph?.orchestrator_version) issues.push('Update the entry and graph together');
-  for(const name of ['planner','scope','context','reports','quality','evidence','dm','mcp','capabilities'])
+  for(const name of ['planner','scope','context','reports','quality','evidence','dm','mcp','capabilities','updates','diagnostics'])
     if(!file(join(base,'scripts',name+'.mjs'))) issues.push('Missing '+name+'.mjs');
   const routes=Object.entries(graph?.routes??{});
   if(!routes.length||!Array.isArray(graph?.priority)||graph.priority.length!==routes.length||
@@ -61,7 +61,7 @@ export function doctor(base=root){
   }
   if(missing.length) issues.push('Restore the full sources directory from this release');
   const chrome=process.env.DM_CHROMIUM;
-  return {pass:!issues.length,node:process.versions.node,version,routes:routes.length,
+  return {pass:!issues.length,distribution:file(join(base,'LITE.json'))?'lite':'full',node:process.versions.node,version,routes:routes.length,
     references:refs.size,missingCount:missing.length,missingSample:missing.slice(0,5),issues,
     optional:{playwright:moduleAt(base,'playwright')?'resolvable':'not resolved',
       chromiumOverride:!chrome?'unset':file(chrome)?'file exists':'missing file'}};

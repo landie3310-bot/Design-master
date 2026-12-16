@@ -5,7 +5,7 @@ expected columns. A mismatch in route/owner/artifacts = orchestrator regression.
 Keep briefs short — they test routing and discipline, not execution quality.
 Run against `graph.json` + SKILL.md of the current version.
 
-Target: SKILL.md v3.5.1 / graph.json 1.3.0. Run `node --test tests/*.test.mjs` for deterministic coverage. Model behavior still requires manual observation.
+Target: SKILL.md v3.6.0 / graph.json 1.3.0. Run `node --test tests/*.test.mjs` for deterministic coverage. Model behavior still requires manual observation.
 
 ## Checklist per brief
 

@@ -8,6 +8,12 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.6.0 (from 3.5.1)
+
+- Recognize Russian audit inflections without treating an audience description as R3.
+- Announce the R0 to R21 transition for small changes expanded into a redesign. Conflicting R0 overrides return triage.
+- [Lite](docs/release-3.6.0.md) shares the planner and instruction texts with Full. Check the omission manifest before using bundled assets. All normal verification gates remain in force.
+
 ## 3.5.1 (from 3.5.0)
 
 - Check GitHub once per online skill session. Offer a newer stable release in the user's language and require approval before installing. Skip silently when disabled or unavailable.

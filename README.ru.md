@@ -8,7 +8,7 @@
 
 От задачи до работающего интерфейса. Агент получает план, подходящие инструкции и список проверок в браузере.
 
-[![v3.5.1](https://img.shields.io/badge/release-v3.5.1-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.5.1)
+[![v3.6.0](https://img.shields.io/badge/release-v3.6.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.6.0)
 [![CI](https://img.shields.io/github/actions/workflow/status/landie3310-bot/Design-master/validate.yml?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 [![Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![320 skills](https://img.shields.io/badge/skills-320-ff502c?style=flat-square&labelColor=212121&color=ff502c)](INDEX.md)
@@ -34,7 +34,7 @@
 Проверь, что цена и кнопка покупки видны на узком экране.
 ```
 
-**В v3.5.1** агент сообщает о новой стабильной версии и предлагает обновиться. [Описание релиза](docs/release-3.5.1.md)
+**В v3.6.0** можно скачать облегчённый архив Lite. Планировщик отличает аудит сайта от описания целевой аудитории и распознаёт переход от мелкой правки к редизайну. [Что изменилось](docs/release-3.6.0.md)
 
 <a id="start"></a>
 
@@ -67,6 +67,17 @@ node scripts/entry.mjs /path/to/skills/design-master-full
 </details>
 
 ## Установка и совместимость
+
+**Какую версию скачать?**
+
+| Вариант | Для каких задач |
+|---|---|
+| [Lite ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v3.6.0/design-master-lite-3.6.0.zip) · [SHA-256](https://github.com/landie3310-bot/Design-master/releases/download/v3.6.0/design-master-lite-3.6.0.zip.sha256) | Планирование, чтение инструкций, MCP и работа с собственными материалами |
+| [Полная версия](https://github.com/landie3310-bot/Design-master/archive/refs/tags/v3.6.0.zip) | Проекты со встроенными фотографиями, шрифтами и примерами из коллекций |
+
+Lite сохраняет 35 маршрутов, 320 файлов SKILL.md внутри коллекций и лицензии. В архиве отсутствует часть медиафайлов. Их список находится в `LITE.json`. Для примера, которому нужен такой файл, используйте полную версию. Размер установки и расход токенов измеряются отдельно.
+
+Распакуйте архив в отдельную папку, откройте её в терминале и выполните `node scripts/dm.mjs doctor`. В поле `distribution` появится `lite` или `full`. Устанавливайте только одну копию для каждого клиента.
 
 | Среда | Как начать |
 |---|---|
@@ -354,7 +365,7 @@ node scripts/dm.mjs read gsap-scrolltrigger 14
 
 **Как узнать о новой версии?** При первом использовании скилла в сеансе агент проверяет последний стабильный релиз на GitHub. Если он новее, агент показывает обе версии и ссылку, затем предлагает обновиться. Установка требует согласия. Для ручной проверки выполните `node scripts/dm.mjs check-update`. Чтобы отключить запросы, задайте `DM_NO_UPDATE_CHECK=1`. Без сети работа продолжается. Отдельные вызовы `focus` и MCP остаются автономными.
 
-**Как обновиться с v3.5.0?** Обновите копию репозитория. Если устанавливали одну точку входа, повторите команду установки с прежним путём и флагом `--refresh`. Затем выполните `doctor`.
+**Как обновиться с v3.5.1?** Обновите копию репозитория. Если устанавливали одну точку входа, повторите команду установки с прежним путём и флагом `--refresh`. Затем выполните `doctor`.
 
 **Почему doctor сообщает о недостающих файлах?** Проверьте наличие полного каталога `sources` из того же релиза. Копии только `SKILL.md` для локального запуска недостаточно.
 
@@ -395,6 +406,6 @@ node scripts/dm.mjs read gsap-scrolltrigger 14
 
 ## О проекте
 
-[Описание релиза](docs/release-3.5.1.md) · [История изменений](ORCHESTRATOR-CHANGELOG.md) · [Планы](ROADMAP.md) · [Участие в разработке](CONTRIBUTING.md) · [Проверки CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
+[Описание релиза](docs/release-3.6.0.md) · [История изменений](ORCHESTRATOR-CHANGELOG.md) · [Планы](ROADMAP.md) · [Участие в разработке](CONTRIBUTING.md) · [Проверки CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 
 Ядро распространяется по [лицензии MIT](LICENSE). У каждой коллекции свои условия. [Авторы, лицензии и версии исходников](SOURCES.lock.md). В галерее использованы изображения из репозитория. Обложка создана с помощью ИИ.

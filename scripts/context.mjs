@@ -31,6 +31,7 @@ export function focus(brief, options={}) {
     active+' | '+p.mode+' | '+p.maturity+' | '+p.contract+' | '+p.policy,
     'Gates: '+(p.gates.join(', ')||'route checks')+' | fixes ≤'+p.limits.fixes,
   ];
+  if(p.escalation) lines.push(p.escalation);
   for (const r of p.routes) {
     lines.push(r.id+' '+r.owner+(r.section?' #'+r.section:''));
     if(r.artifact!==r.name) lines.push('Output: '+r.artifact);
