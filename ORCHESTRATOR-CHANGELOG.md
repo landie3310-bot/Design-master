@@ -8,6 +8,11 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.5.1 (from 3.5.0)
+
+- Check GitHub once per online skill session. Offer a newer stable release in the user's language and require approval before installing. Skip silently when disabled or unavailable.
+- Set `DM_NO_UPDATE_CHECK=1` to suppress the request. Offline planner and MCP calls remain unchanged.
+
 ## 3.5.0 (from 3.4.0)
 
 - Use `dm_focus`, `dm_read` and `dm_contrast` over [local MCP](docs/mcp.md). The existing CLI and compact startup remain available.

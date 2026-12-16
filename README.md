@@ -8,7 +8,7 @@
 
 Turn a brief into a build plan, select the right references and test the interface in a browser.
 
-[![v3.5.0](https://img.shields.io/badge/release-v3.5.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.5.0)
+[![v3.5.1](https://img.shields.io/badge/release-v3.5.1-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.5.1)
 [![CI](https://img.shields.io/github/actions/workflow/status/landie3310-bot/Design-master/validate.yml?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 [![Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![320 skills](https://img.shields.io/badge/skills-320-ff502c?style=flat-square&labelColor=212121&color=ff502c)](INDEX.md)
@@ -34,7 +34,7 @@ Don't change the file public/logo.svg. Let me choose a color by keyboard.
 Check that the price and buy button stay visible on a narrow screen.
 ```
 
-**New in v3.5.0** · Connect a local MCP server, check your browser and reuse reference pages you already have. [Release notes](docs/release-3.5.md)
+**New in v3.5.1** · The agent checks for a newer stable release and offers to update. [Release notes](docs/release-3.5.1.md)
 
 <a id="start"></a>
 
@@ -352,7 +352,9 @@ The sample benchmark tests a tea price, an empty sales month and a lamp control.
 
 **Why did hundreds of skills appear?** Your client probably scans nested folders. Move the checkout outside its skills folder and generate a single entry with `entry.mjs`.
 
-**How do I upgrade from v3.4.0?** Update the checkout. If you generated an entry, run the installer again using the same destination and `--refresh`. Then run `doctor`.
+**When will I see an update?** On first skill use per session the agent checks the latest stable GitHub release. If newer, it shows both versions, links to the release and asks before updating. Run `node scripts/dm.mjs check-update` manually or set `DM_NO_UPDATE_CHECK=1` to disable requests. Offline work continues. Standalone `focus` and MCP calls stay offline.
+
+**How do I upgrade from v3.5.0?** Update the checkout. If you generated an entry, run the installer again using the same destination and `--refresh`. Then run `doctor`.
 
 **Why is doctor reporting missing files?** Check for the entire `sources` directory from the same release. A copy of the root instructions alone cannot resolve the library.
 
@@ -393,6 +395,6 @@ The next step is to collect independent runs on matching tasks and publish the r
 
 ## Project notes
 
-[Release notes](docs/release-3.5.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
+[Release notes](docs/release-3.5.1.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 
 The orchestrator uses the [MIT license](LICENSE). Each bundled collection retains its own terms. See [authors, licenses and pinned revisions](SOURCES.lock.md). The gallery uses existing project images. The cover is an AI-generated illustration.

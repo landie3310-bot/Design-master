@@ -8,6 +8,7 @@ function count(lo,hi=lo) {
   if (args.length<lo || args.length>hi) throw Error('Wrong argument count. See --help');
 }
 async function run() {
+  if(command==='check-update'){count(0);return (await import('./updates.mjs')).checkUpdate();}
   if(command==='doctor'){count(0);return doctor();}
   if(command==='inspect'){count(0,1);return inspect(args[0]);}
   if(command==='probe'){count(1);return (await import('./capabilities.mjs')).probe(args[0]);}
@@ -19,7 +20,7 @@ async function run() {
     'focus "brief" (same options as plan) | read R32|alias [section|all] [page]',
     'report file.json [rule-or-audit-id] (axe or Lighthouse)',
     'plan "brief" [--route R2+R8] [--domain tweak] [--maturity greenfield|existing|ds-present]',
-    'doctor | inspect [directory] | why "brief" | tools "brief" [--project directory]',
+    'check-update | doctor | inspect [directory] | why "brief" | tools "brief" [--project directory]',
     'page key [index|section] [page] [--known hash]',
     'mcp-config | probe browser|mcp|playwright-mcp|chrome-devtools',
     'find "terms" | routes | show R22',

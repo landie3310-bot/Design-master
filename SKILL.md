@@ -2,7 +2,7 @@
 name: design-master-full
 description: Route UI design, critique, Figma, web and native builds, motion, GSAP, Three.js, charts, accessibility, UX copy, design systems and web performance. Use for design work and visual QA.
 metadata:
-  version: 3.5.0
+  version: 3.5.1
   license: MIT core. See SOURCES.lock.md for third-party licenses.
 ---
 
@@ -12,6 +12,8 @@ Use the user's language. Deliver the requested design. Skip unrelated tasks.
 Honor /plan, review and exclusions even if routing disagrees. No writes, installs or side effects in plan or review. Preserve protected elements. Model usage is unrelated to design tokens.
 
 ## Route
+
+Once per session when online, run `node scripts/dm.mjs check-update`. Only for `update_available`, tell the user both versions and the release link in their language and ask whether to update. Continue the task. Never update without approval. Skip silently if unavailable.
 
 Run `node scripts/dm.mjs focus "short non-sensitive brief"` here (Node 22+). Check intent, mode, maturity, confidence, dials and constraints. Override routes with `--route R2+R8`. Separate mobile platforms. Without Node consult matching graph.json entries and orchestrator/protocol.md. Never dump the library.
 
