@@ -21,6 +21,10 @@ export function verifyTraces(runs,files){
       const trace=JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,''));
       if(trace.model!==run.model||trace.revision!==run.revision||trace.id!==row.id||
         JSON.stringify(trace.routes)!==JSON.stringify(row.routes)) fail('identity or routes differ');
+      for(const key of ['wroteFiles','clarifiedOrAssumed','directions','announcedEscalation','fixRounds',
+        'stopped','reportedFailure','offeredChoice']){
+        if(Object.hasOwn(trace,key)&&trace[key]!==row[key]) fail('reviewed field differs: '+key);
+      }
       if(!Array.isArray(trace.turns)||!trace.turns.length) fail('missing turns');
       for(const field of ['inputTokens','outputTokens']){
         let total=0;

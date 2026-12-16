@@ -8,6 +8,12 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.8.0 (from 3.7.0)
+
+- R33 suggests the local screenshot comparison command. Inspect pixel maps with the actual page before deciding on a regression.
+- Compare matching capture directories by state and width. A passing diff does not replace strict project review.
+- Assemble and report reviewed runs from 12 traces per model. The report verifies inputs and omits original messages.
+
 ## 3.7.0 (from 3.6.0)
 
 - Strict screenshot verification now requires distinct pixel content and intact PNG chunks. Review any identical states before handoff.

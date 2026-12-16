@@ -35,6 +35,7 @@ export function focus(brief, options={}) {
   for (const r of p.routes) {
     lines.push(r.id+' '+r.owner+(r.section?' #'+r.section:''));
     if(r.artifact!==r.name) lines.push('Output: '+r.artifact);
+    if(r.id==='R33') lines.push('Run: node scripts/dm.mjs diff BASELINE CANDIDATE');
     for(const check of r.checks) lines.push('- '+check);
   }
   if(p.stages.length) lines.push(...p.stages.map(s=>s.id+' '+s.artifact+' → '+

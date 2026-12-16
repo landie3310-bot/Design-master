@@ -45,7 +45,11 @@ Plan and review boundaries, static polish, product-page routing, startup measure
 
 [Pixel verification](docs/verification.md), [trace consistency checks](docs/brief-eval.md), route contribution checks and [upstream review with optional metadata](docs/sources-3.7.md). Independent model evaluations remain open.
 
-## Live priority backlog for v3.8 (short list; everything else waits below)
+## Shipped in v3.8
+
+[Pixel maps and batch comparison](docs/verification.md#screenshot-diffs) support visual regression work. [Collection and reporting](docs/brief-eval.md#collect-and-report) prepare reviewed model observations for publication. Independent runs still require actual model sessions.
+
+## Live priority backlog for v3.9 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|

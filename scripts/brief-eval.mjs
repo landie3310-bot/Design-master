@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { verifyTraces } from './traces.mjs';
+import { collectRun,markdown } from './run-report.mjs';
 import { graph } from './planner.mjs';
 
 const read=file=>readFileSync(file,'utf8').replace(/\r\n/g,'\n');
@@ -61,7 +62,11 @@ export function compare(runs){
     if(hash!==revision||!Array.isArray(observations)||observations.length!==tasks.length||
       observations.some((row,i)=>row?.id!==tasks[i].id)) throw Error('Use the same revision and B1–B12 in order');
     const failures=observations.map(check).filter(r=>r.failures.length);
-    const total=key=>observations.reduce((n,r)=>n+r[key],0);
+    const total=key=>{
+      const n=observations.reduce((sum,r)=>sum+r[key],0);
+      if(!Number.isSafeInteger(n)) throw Error('Usage exceeds safe integer range');
+      return n;
+    };
     return {model,passed:tasks.length-failures.length,failures,inputTokens:total('inputTokens'),outputTokens:total('outputTokens')};
   });
   const disputed=tasks.filter(({id})=>{
@@ -76,13 +81,14 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
     const [cmd,...files]=process.argv.slice(2);
     let result;
     if(cmd==='tasks'&&!files.length) result={revision,tasks};
-    else if(['compare','verify'].includes(cmd)&&files.length>=2&&files.length<=3){
+    else if(cmd==='collect'&&files.length===1) result=collectRun(files[0],tasks,revision,check);
+    else if(['compare','verify','report'].includes(cmd)&&files.length>=2&&files.length<=3){
       const runs=files.map(f=>JSON.parse(read(f).replace(/^\uFEFF/,'')));
       result=compare(runs);
-      if(cmd==='verify') result.tracesChecked=verifyTraces(runs,files);
+      if(cmd!=='compare') result.tracesChecked=verifyTraces(runs,files);
     }
-    else throw Error('Use tasks or compare|verify A.json B.json [C.json]');
-    console.log(JSON.stringify(result,null,2));
+    else throw Error('Use tasks, collect DIR or compare|verify|report A.json B.json [C.json]');
+    console.log(cmd==='report'?markdown(result):JSON.stringify(result,null,2));
     if(result.pass===false) process.exitCode=1;
   }catch(e){console.error(e.message);process.exitCode=2;}
 }

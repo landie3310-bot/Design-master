@@ -24,6 +24,7 @@ async function run() {
     'page key [index|section] [page] [--known hash]',
     'mcp-config | probe browser|mcp|playwright-mcp|chrome-devtools',
     'find "terms" | routes | show R22',
+    'diff baseline candidate [--map new.png] [--tolerance 0] [--budget 0]',
     'contrast "#111" "#fff" | scale minPx maxPx fromPx toPx [rootPx]',
     'capture config.json new-directory | review review.json --verify',
     'tokens file.json | review file.json (use - for stdin)'
@@ -79,6 +80,7 @@ async function run() {
       if(command==='tools') return toolsFor(result,options.project);
       return result;
     }
+    case 'diff': return (await import('./diff.mjs')).diffCommand(args);
     case 'contrast': count(2); return (await import('./quality.mjs')).contrast(...args);
     case 'scale': count(4,5); return (await import('./quality.mjs')).scale(...args.map(Number));
     case 'capture': {

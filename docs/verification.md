@@ -44,3 +44,19 @@ The sample declares expected routes for all briefs. Collection stops before cont
 Visual wins reflect human ratings only. Read `interactionsPassed`, `interactionsTested` and `cleanCaptures` alongside them. If a custom study omits `interactions`, zero interaction tests run. The ordinary strict four-state review remains a separate requirement for stateful products.
 
 For a full workflow use `"mode": "agent"` with a trusted agent adapter. Start each arm in a fresh workspace, enable the skill only in the treatment and return `turns` as an array of inputTokens and outputTokens counts. Include every model call, including tool round trips, with the same accounting convention in both arms. Totals must match the per-turn counts. The runner records only the token counts in usage.json. It cannot verify the adapter's own instrumentation. The supplied chat adapter supports single-turn runs only.
+
+## Screenshot diffs
+
+Run on matching Playwright screenshots. Freeze dynamic content and use identical viewports. The PNG format and size restrictions above apply. A command compares decoded RGBA channels, including invisible color values in transparent pixels. It does not interpret text, layout intent or antialiasing.
+
+```sh
+node scripts/dm.mjs diff before.png after.png --map changes.png
+node scripts/dm.mjs diff before.png after.png --tolerance 2 --budget 20
+node scripts/dm.mjs diff baseline candidate --budget 10
+```
+
+- A pixel counts if its maximum absolute channel difference exceeds the integer tolerance (0–255). Budget is the allowed number of changed pixels per frame. Both default to zero. Set tolerances deliberately and report them.
+- `peak` includes all pixels, even below tolerance. `percent` is the changed share multiplied by 100. `bounds` uses zero-based coordinates and inclusive dimensions, or null if nothing changed. The bounding box alone cannot establish displacement.
+- A map requires a new PNG path and a single pair. Orange marks changes over a dim grayscale version of the candidate. Existing files are never replaced. Maps can contain readable project content.
+- Directories require matching review.json frame sets, matching recorded motion preferences and intact hashes. Widths, states and after-interaction frames are matched by identity. Unchanged frames are counted and omitted from the detail list. This comparison does not certify either run. Run strict review separately.
+- Exit 0 means every frame fits the budget, 1 means a difference exceeds it and 2 means invalid input. Inspect the affected area and confirm intended changes before replacing a baseline.

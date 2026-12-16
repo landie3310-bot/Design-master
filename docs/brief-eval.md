@@ -48,3 +48,17 @@ Run `node scripts/brief-eval.mjs verify a.json b.json [c.json]` for local checks
 ```
 
 The example requires 100 input tokens and 30 output tokens in the matching observation. The report includes `tracesChecked`. Missing files, changed digests and inconsistent counters invalidate the run. This checks internal consistency only. A rewritten trace and matching digest cannot establish provider provenance, model independence or design quality. Keep private prompts out of shared summaries.
+
+## Collect and report
+
+Place B1.json through B12.json in a fresh directory per run. Use the trace format above, including the actual revision from `tasks`. Add the task-specific observation fields from the rubric to the top level of each applicable trace. For example, B2 needs `wroteFiles` and B10 needs both `wroteFiles` and `directions`. Record these after reviewing what happened. Use the same task conditions for each model.
+
+```sh
+node scripts/brief-eval.mjs collect run-a
+node scripts/brief-eval.mjs collect run-b
+node scripts/brief-eval.mjs report run-a/run.json run-b/run.json
+```
+
+Collection validates the task order and model identity, totals each turn and records SHA-256 digests. It creates run.json only when all 12 traces are valid and never overwrites an existing file. Preserve the traces next to that file. Report accepts two or three run files and verifies traces before printing Markdown. A changed observation that conflicts with a trace field invalidates the run. Older manually prepared runs can still use verify with their original trace fields.
+
+Labels A, B and C follow the order of the input files. Keep the mapping private during review. The table excludes paths, model names, original messages and responses. It reports per-brief failures and separate input and output totals. Inspect the summary before publishing. Report uses the same exit codes as compare. No adapter or model is launched by these commands.

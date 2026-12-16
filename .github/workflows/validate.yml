@@ -52,7 +52,7 @@ jobs:
           if-no-files-found: error
 
   upstream:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release Design Master 3.7.0')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release Design Master 3.8.0')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -76,7 +76,7 @@ jobs:
 
   release:
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 3.7.0'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 3.8.0'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -88,8 +88,8 @@ jobs:
         with:
           name: lite
       - name: Confirm the transferred archive
-        run: sha256sum -c design-master-lite-3.7.0.zip.sha256
+        run: sha256sum -c design-master-lite-3.8.0.zip.sha256
       - name: Publish the tested revision
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v3.7.0 design-master-lite-3.7.0.zip design-master-lite-3.7.0.zip.sha256 --target "$GITHUB_SHA" --title "Design Master 3.7.0 · Visual evidence and verified traces" --notes-file docs/release-3.7.0.md
+        run: gh release create v3.8.0 design-master-lite-3.8.0.zip design-master-lite-3.8.0.zip.sha256 --target "$GITHUB_SHA" --title "Design Master 3.8.0 · Screenshot diffs and run reports" --notes-file docs/release-3.8.0.md

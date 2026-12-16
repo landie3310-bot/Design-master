@@ -8,7 +8,7 @@
 
 Turn a brief into a build plan, select the right references and test the interface in a browser.
 
-[![v3.7.0](https://img.shields.io/badge/release-v3.7.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.7.0)
+[![v3.8.0](https://img.shields.io/badge/release-v3.8.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.8.0)
 [![CI](https://img.shields.io/github/actions/workflow/status/landie3310-bot/Design-master/validate.yml?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 [![Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![320 skills](https://img.shields.io/badge/skills-320-ff502c?style=flat-square&labelColor=212121&color=ff502c)](INDEX.md)
@@ -34,7 +34,7 @@ Don't change the file public/logo.svg. Let me choose a color by keyboard.
 Check that the price and buy button stay visible on a narrow screen.
 ```
 
-**New in v3.7.0** · Detect duplicate screenshot pixels across states and check model usage totals against local traces. [Release notes](docs/release-3.7.0.md) · [Collection review](docs/sources-3.7.md)
+**New in v3.8.0** · Compare screenshots, highlight changed pixels and turn reviewed traces into a Markdown report. [Release notes](docs/release-3.8.0.md)
 
 <a id="start"></a>
 
@@ -72,8 +72,8 @@ If your client cannot access an external checkout, keep the full library in the 
 
 | Edition | Recommended for |
 |---|---|
-| [Lite ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v3.7.0/design-master-lite-3.7.0.zip) · [SHA-256](https://github.com/landie3310-bot/Design-master/releases/download/v3.7.0/design-master-lite-3.7.0.zip.sha256) | Planning, reference reads, MCP and projects with your own assets |
-| [Full archive](https://github.com/landie3310-bot/Design-master/archive/refs/tags/v3.7.0.zip) | Projects using the collections' bundled photos, fonts or media examples |
+| [Lite ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v3.8.0/design-master-lite-3.8.0.zip) · [SHA-256](https://github.com/landie3310-bot/Design-master/releases/download/v3.8.0/design-master-lite-3.8.0.zip.sha256) | Planning, reference reads, MCP and projects with your own assets |
+| [Full archive](https://github.com/landie3310-bot/Design-master/archive/refs/tags/v3.8.0.zip) | Projects using the collections' bundled photos, fonts or media examples |
 
 Lite retains all 35 routes, 320 collection SKILL.md files and licenses. Check `LITE.json` for omitted media. Use Full for examples that need those files. Download size and token usage are separate measures.
 
@@ -337,13 +337,24 @@ For repeated lookups try `node scripts/dm.mjs page protocol 2`. If you still hav
 
 The [blind benchmark](docs/verification.md#blind-comparison) compares paired outputs. Its sample tasks now test a price change, an empty sales period and a lamp control with Enter. The runner reports visual ratings and interaction outcomes separately. No model win is claimed.
 
+## Screenshot comparison
+
+A small CSS edit can move a button by a few pixels. Capture both versions with the same viewport, scale, fonts and data. A PNG pair can produce a map. Two directories created with `capture` produce a compact list of changed states.
+
+```sh
+node scripts/dm.mjs diff before.png after.png --map changes.png
+node scripts/dm.mjs diff baseline candidate
+```
+
+Orange marks changed pixels. The `bounds` field encloses them. By default one changed pixel gives exit code 1. Review intended changes before replacing the baseline. [Tolerance settings](docs/verification.md#screenshot-diffs)
+
 ## What counts as evidence?
 
 A report without `--verify` checks the supplied fields. Strict review opens each file, checks frame width and digest, and checks for reported console errors and horizontal overflow. Reusing identical pixels across states fails even when PNG compression changes. Inspect near-duplicates and the meaning of each state manually.
 
 The sample benchmark tests a tea price, an empty sales month and a lamp control. A design comparison requires independent ratings. Green tests alone cannot establish that the result looks better.
 
-[Compare model runs](docs/brief-eval.md) on 12 tasks using observations from two or three models. The report highlights disagreements and separate input and output token totals. The evaluator supplies the run data. Use `node scripts/brief-eval.mjs verify a.json b.json` to check trace files and per-turn totals.
+[Compare model runs](docs/brief-eval.md) on 12 tasks using observations from two or three models. The report highlights disagreements and separate input and output token totals. The evaluator supplies the run data. Use `node scripts/brief-eval.mjs verify a.json b.json` to check trace files and per-turn totals. [Collect and report](docs/brief-eval.md#collect-and-report) produces a comparison without prompts or model names.
 
 ## Inside the library
 
@@ -365,7 +376,7 @@ The sample benchmark tests a tea price, an empty sales month and a lamp control.
 
 **When will I see an update?** On first skill use per session the agent checks the latest stable GitHub release. If newer, it shows both versions, links to the release and asks before updating. Run `node scripts/dm.mjs check-update` manually or set `DM_NO_UPDATE_CHECK=1` to disable requests. Offline work continues. Standalone `focus` and MCP calls stay offline.
 
-**How do I upgrade from v3.6.0?** Update the checkout. If you generated an entry, run the installer again using the same destination and `--refresh`. Then run `doctor`.
+**How do I upgrade from v3.7.0?** Update the checkout. If you generated an entry, run the installer again using the same destination and `--refresh`. Then run `doctor`.
 
 **Why is doctor reporting missing files?** Check for the entire `sources` directory from the same release. A copy of the root instructions alone cannot resolve the library.
 
@@ -406,6 +417,6 @@ The next step is to collect independent runs on matching tasks and publish the r
 
 ## Project notes
 
-[Release notes](docs/release-3.7.0.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
+[Release notes](docs/release-3.8.0.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 
 The orchestrator uses the [MIT license](LICENSE). Each bundled collection retains its own terms. See [authors, licenses and pinned revisions](SOURCES.lock.md). The gallery uses existing project images. The cover is an AI-generated illustration.

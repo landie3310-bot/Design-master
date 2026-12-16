@@ -7,7 +7,7 @@ function paeth(a,b,c){
   return x<=y&&x<=z?a:y<=z?b:c;
 }
 
-export function pixels(bytes,width){
+export function pixels(bytes,width,consume){
   if(bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a') throw Error('invalid PNG');
   let pos=8,channels,height,ended=false,closed=false;
   const blocks=[];
@@ -54,7 +54,9 @@ export function pixels(bytes,width){
         rgba[j]=line[i];rgba[j+1]=line[i+1];rgba[j+2]=line[i+2];
       }
     }
-    hash.update(channels===3?rgba:line);
+    const decoded=channels===3?rgba:line;
+    hash.update(decoded);
+    if(consume) consume(decoded,y,height);
     prev=line;
   }
   return hash.digest('hex');

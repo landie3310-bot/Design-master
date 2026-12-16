@@ -81,3 +81,7 @@ For fast checks run `node --test tests/*.test.mjs`. These regression cases exerc
 From a clean full Git checkout, run `python3 scripts/build-lite.py` with Python 3.9+ and Node 22+. It packages tracked files, excluding selected binary media in collections, then checks the extracted archive before writing the ZIP and checksum. It refuses to overwrite an existing output. Verify the download with `sha256sum -c design-master-lite-3.6.0.zip.sha256`. Use a full checkout for tree verification and maintenance. Lite distribution is independent of task depth and never relaxes quality gates.
 
 Run `node scripts/source-report.mjs` for a read-only network comparison. It queries GitHub only for pinned repositories and branches. An optional DM_SOURCE_TOKEN authenticates those GitHub requests. A result of `same` means the branch tip equals the pin. A `review` result includes a comparison link and may indicate divergence in either direction. A result of `unknown` indicates an unavailable head and returns status 1. No lockfile changes occur. In Actions, run Validate Design Master manually and download the source-report artifact. Preserve the review procedure in [the source lock](../SOURCES.lock.md).
+
+## Visual regression and run reports
+
+Use [diff](verification.md#screenshot-diffs) for before and after PNGs or paired capture directories. Use [collect and report](brief-eval.md#collect-and-report) for reviewed logs. The standard planner only adds the diff command when R33 is selected.
