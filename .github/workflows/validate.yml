@@ -30,7 +30,7 @@ jobs:
 
   release:
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 3.2.0'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 3.3.0'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -41,4 +41,4 @@ jobs:
       - name: Publish the tested revision
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v3.2.0 --target "$GITHUB_SHA" --title "Design Master 3.2.0 · Routing and browser evidence" --notes-file docs/release-3.2.md
+        run: gh release create v3.3.0 --target "$GITHUB_SHA" --title "Design Master 3.3.0 · Smaller startup and smarter routing" --notes-file docs/release-3.3.md

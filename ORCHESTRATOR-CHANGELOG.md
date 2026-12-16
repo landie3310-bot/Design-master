@@ -8,6 +8,13 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.3.0 (from 3.2.0)
+
+- Plan-only briefs return `mode: plan` and no execution stages. Scoped restrictions appear in `preserve`. Review mode stays read-only. Recheck ambiguous clauses against the original request.
+- Handle coordinated exclusions, GSOP, model usage versus design tokens, and product pages. Static sites keep stage 6 with the state-machine owner instead of a motion pass.
+- A/B studies can assert expected routes before generation, exercise keyboard controls and record agent token totals per turn. See [verification](docs/verification.md).
+- Shorter startup instructions retain every route ID. Regenerate any local single-entry installation after upgrading.
+
 ## 3.2.0 (from 3.1.0)
 
 - Scope common negations before matching, allow more than two compatible companions and distinguish explicit build intent from a performance pass. Expose exclusions in both plans.

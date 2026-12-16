@@ -38,6 +38,7 @@ export function focus(brief, options={}) {
   }
   if(p.stages.length) lines.push(...p.stages.map(s=>s.id+' '+s.artifact+' → '+
     (s.id==='5'?ids[0]:s.owner.replace(/^sources\//,''))));
+  if(p.preserve) lines.push('Keep unchanged: '+p.preserve.join(', '));
   if(p.excluded) lines.push('Excluded: '+p.excluded);
   const picks=suggest(brief,ids);
   if(picks.length) lines.push('Optional, one at a time: '+picks.join(', '));
@@ -46,6 +47,7 @@ export function focus(brief, options={}) {
 }
 
 function resolveKey(key) {
+  if(key==='static-state-pass') return entry(graph.stages[6].static.owner);
   const stage=key.match(/^stage([1-7])$/);
   if (stage) {
     if(stage[1]==='5') throw Error('Use the selected build route ID for stage 5');

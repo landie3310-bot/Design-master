@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="320" viewBox="0 0 1160 320" role="img" aria-labelledby="heading desc">
+<title id="heading">Средний расход токенов на запуск</title>
+<desc id="desc">v3.2.0 1131, v3.3.0 756. 70 запросов · o200k_base</desc>
+<rect width="1160" height="320" rx="18" fill="#121211"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#fffaf2">
+<text x="46" y="61" font-size="29" font-weight="bold">Токены на запуск</text>
+<text x="1114" y="61" text-anchor="end" font-size="22" fill="#cecac4">70 запросов  ·  EN + RU</text>
+<path d="M46 86H1114" stroke="#413f3d"/>
+<g font-size="25" font-weight="bold">
+<text x="46" y="152">v3.2.0</text><text x="46" y="226">v3.3.0</text>
+<path d="M165 142h649.375" stroke="#c6c1b9" stroke-width="36"/>
+<path d="M165 216h415" stroke="#ff502c" stroke-width="36"/>
+<path d="M814.375 142h57.5M580 216h57.5" stroke="#fffaf2" stroke-width="36"/>
+<text x="890" y="151">1 131</text><text x="655" y="225">756</text>
+<text x="1114" y="226" fill="#ff6241" font-size="43" text-anchor="end">−33,2%</text>
+</g>
+<g fill="#ccc7c1" font-size="20">
+<rect x="165" y="270" width="15" height="15" fill="#ff502c"/><text x="192" y="284">SKILL.md</text>
+<rect x="320" y="270" width="15" height="15" fill="#fffaf2"/><text x="347" y="284">Ответ планировщика</text>
+<text x="1114" y="284" text-anchor="end">o200k_base</text>
+</g></g></svg>

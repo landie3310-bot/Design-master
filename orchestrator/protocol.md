@@ -4,6 +4,8 @@ Read one numbered section as needed. Paths are relative to the repository root. 
 
 ## 0. Decision Layer — Five-Step Gate
 
+Respect `/plan` and review-only boundaries before any execution step. Keep named protected objects unchanged during builds. When motion is excluded, substitute the static stage 6 owner and `static-state-pass` from the graph. Still verify state visibility and reduced motion.
+
 **Answer all five lines and emit the routing line BEFORE opening any file in `sources/`:**
 
 1. **Design surface?** No → do not use this library; work normally. Yes → 2.

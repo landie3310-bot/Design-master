@@ -97,6 +97,7 @@ for (const [id, st] of Object.entries(graph.stages || {})) {
   if (st.owner_source && st.owner_source !== 'see routes') {
     assertSourceRef(`${st.owner_source}/${st.owner}`, `graph.stages.${id}.owner`);
   }
+  if(st.static) assertSourceRef(st.static.owner, 'static stage '+id);
   for (const sec of st.secondary_pool || []) {
     assertSourceRef(sec, `graph.stages.${id}.secondary_pool`);
   }
@@ -254,7 +255,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs'],{cwd:ROOT,stdio:'inherit'});
+const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs','tests/constraints.test.mjs'],{cwd:ROOT,stdio:'inherit'});
 if (suite.error) throw suite.error;
 if (suite.status!==0) process.exit(1);
 console.log('ALL CHECKS PASSED.');

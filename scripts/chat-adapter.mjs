@@ -3,7 +3,8 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export async function generate({brief,seed,model,settings,skill,dir}) {
+export async function generate({brief,seed,model,settings,skill,dir,mode='single-turn'}) {
+  if(mode!=='single-turn') throw Error('Choose a multi-turn adapter for agent evaluation');
   const endpoint=new URL(process.env.DM_CHAT_URL);
   if(endpoint.protocol!=='https:' && !(endpoint.protocol==='http:' &&
     ['localhost','127.0.0.1','[::1]'].includes(endpoint.hostname))) throw Error('Use HTTPS or a local model server');

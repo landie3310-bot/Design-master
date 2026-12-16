@@ -56,6 +56,9 @@ test('Chromium captures, overflow and tamper detection',{skip:!process.env.DM_BR
   for(const k of ['keyboard','reducedMotion','primaryAction','visual','copy'])
     review[k]={pass:true,evidence:'Synthetic fixture'};
   assert.deepEqual(verify(review,out).errors,[]);
+  review.screens[0].interaction={...review.screens[0].captures.default,pass:true};
+  assert.ok(verify(review,out).errors.some(e=>e.includes('after')&&e.includes('reused path')));
+  delete review.screens[0].interaction;
   writeFileSync(join(out,'390-empty.png'),readFileSync(join(out,'390-error.png')));
   assert.ok(verify(review,out).errors.some(e=>e.includes('digest mismatch')));
   writeFileSync(join(dir,'default.html'),'<main id="default" style="width:800px">Overflow</main>');
@@ -83,14 +86,36 @@ test('paired browser harness isolates assignments and preserves identical settin
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const calls=[];
   const dest=join(dir,'experiment');
-  await collect({model:'fixture',settings:{temperature:0},briefs:['Landing'],repeats:2},async args=>{
+  await collect({model:'fixture',mode:'agent',settings:{temperature:0},briefs:['Landing'],repeats:2,
+    interactions:[{trigger:'#try',target:'output',contains:'Done'}]},async args=>{
     calls.push([args.seed,Boolean(args.skill)]);
     const file=join(args.dir,'fixture.html');
-    writeFileSync(file,'<main>Static test fixture</main>');
-    return {model:args.model,inputTokens:10,outputTokens:5,url:pathToFileURL(file).href,ready:'main'};
+    writeFileSync(file,`<main><button id="try" onclick="document.querySelector('output').textContent='Done'">Go</button><output>${args.seed?'Done':'Start'}</output></main>`);
+    return {model:args.model,turns:[{inputTokens:4,outputTokens:3},{inputTokens:6,outputTokens:2}],inputTokens:10,outputTokens:5,url:pathToFileURL(file).href,ready:'main'};
   },dest);
   assert.deepEqual(calls.sort(),[[0,false],[0,true],[1,false],[1,true]]);
   const scores=readFileSync(join(dest,'blind','scores.json'),'utf8');
   assert.doesNotMatch(scores,/skill|tokens|private/i);
   assert.equal(JSON.parse(scores).length,2);
+  for(const n of [1,2]){
+    const key=JSON.parse(readFileSync(join(dest,'private','pair-'+n+'.json')));
+    for(const label of ['A','B']){
+      assert.equal(key.runs[label].interaction,n===1);
+      assert.equal(key.runs[label].pass,n===1);
+      for(const width of [390,1440]) assert.ok(readFileSync(join(dest,'blind','pair-'+n+'-'+label+'-'+width+'-after.png')).length>64);
+    }
+  }
+});
+
+test('reject route drift before generation',async()=>{
+  await assert.rejects(collect({model:'fixture',settings:{},briefs:['Landing'],repeats:2,expectedRoutes:[['R14']]},
+    ()=>assert.fail('should not generate'),tmpdir()),/Unexpected routes/);
+});
+
+test('agent benchmark rejects missing turns before rendering',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'dm-usage-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  await assert.rejects(collect({model:'fixture',mode:'agent',settings:{},briefs:['Landing'],repeats:2},
+    async()=>({model:'fixture',inputTokens:20,outputTokens:10,turns:[{inputTokens:1,outputTokens:2}]}),
+    join(dir,'trial')),/per-turn usage/);
 });

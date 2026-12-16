@@ -2,7 +2,7 @@
 
 ## Routing
 
-Use `node scripts/dm.mjs focus "Лендинг с GSAP, Three.js и Lighthouse"`. The main task stays R1. Run R32, R14 and R34 checks sequentially as needed. A request to optimize an existing site's LCP starts with R34. Common exclusions such as “без 3D и анимаций” or “iOS, not Android” are removed before matching and printed separately. This is a rule-based parser. Confirm double negatives and complex clauses, then use an explicit route if needed. The stage budget still applies.
+Use `node scripts/dm.mjs focus "Лендинг с GSAP, Three.js и Lighthouse"`. The main task stays R1. Run R32, R14 and R34 checks sequentially as needed. The `/plan` prefix prevents execution stages. An explicit ban on editing also removes execution stages. A constraint such as “не меняй логотип” protects that element while allowing work elsewhere. Treat these signals as planning advice. The client must still enforce the original request. A request to optimize an existing site's LCP starts with R34. Common exclusions such as “без 3D и анимаций” or “iOS, not Android” are removed before matching and printed separately. This is a rule-based parser. Confirm double negatives and complex clauses, then use an explicit route if needed. The stage budget still applies.
 
 ## Stateful web screens
 
@@ -34,5 +34,13 @@ node scripts/benchmark.mjs score trial-01
 
 1. Collect uses the same brief, model, settings and seed within each pair. The treatment adds the root instructions and compact plan. The control receives the common HTML requirement. The adapter has no additional tools. This measures the entry prompt and planner only. To evaluate an agent's full workflow, supply a trusted generate function matching [the adapter](../scripts/chat-adapter.mjs) and account for all turns and tool calls in usage. Isolate each session and keep global skills disabled.
 2. Run order and A/B assignment are randomized independently. Output pages must be self-contained. Captures block external subresource requests. Compare identical viewports. Keep private/ with the experiment runner. Give the evaluator only blind/ and the task briefs.
-3. Before scoring, complete every value in blind/scores.json. Rate task fidelity, hierarchy, visual craft, responsive layout and apparent usability from 1 (broken) to 3 (usable with defects) to 5 (fully meets the brief). Rate both widths together. Screenshots cannot verify interactive behavior. Test interaction separately.
+3. Before scoring, complete every value in blind/scores.json. Rate task fidelity, hierarchy, visual craft, responsive layout and apparent usability from 1 (broken) to 3 (usable with defects) to 5 (fully meets the brief). Rate both widths together. Inspect both the baseline and the `-after.png` frames. A successful automated action covers one interaction. Check the rest separately.
 4. Score resolves the hidden key, reports paired wins, ties, losses, ratings, input plus output tokens and clean captures. It rejects missing or unscored pairs. Publish the exact protocol, raw paired differences, model settings and failures. Small samples are exploratory. Do not equate the historical startup benchmark with full-run savings.
+
+## Interaction protocol in 3.3
+
+The sample declares expected routes for all briefs. Collection stops before contacting a model if the routes drift. The two arms receive identical selector requirements. At 390 and 1440 px, Playwright checks that the target text is initially absent, presses Enter on the designated control and checks the visible response. The expected changes are £18, the April empty state and 75% brightness. A missing control or a pre-rendered answer fails the interaction. Evidence remains available in the private manifest. The blind folder contains before and after frames.
+
+Visual wins reflect human ratings only. Read `interactionsPassed`, `interactionsTested` and `cleanCaptures` alongside them. If a custom study omits `interactions`, zero interaction tests run. The ordinary strict four-state review remains a separate requirement for stateful products.
+
+For a full workflow use `"mode": "agent"` with a trusted agent adapter. Start each arm in a fresh workspace, enable the skill only in the treatment and return `turns` as an array of inputTokens and outputTokens counts. Include every model call, including tool round trips, with the same accounting convention in both arms. Totals must match the per-turn counts. The runner records only the token counts in usage.json. It cannot verify the adapter's own instrumentation. The supplied chat adapter supports single-turn runs only.

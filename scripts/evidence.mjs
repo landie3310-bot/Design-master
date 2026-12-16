@@ -13,8 +13,9 @@ export function verify(data,dir) {
   const root=realpathSync(dir);
   const seen=new Set();
   for(const s of data.screens) {
-    for(const state of states) {
-      const shot=s.captures?.[state];
+    if(s.interaction && s.interaction.pass!==true) errors.push(s.width+' interaction failed');
+    for(const state of s.interaction?[...states,'after']:states) {
+      const shot=state==='after'?s.interaction:s.captures?.[state];
       const id=s.width+' '+state;
       try {
         if(!shot?.file || isAbsolute(shot.file)) throw Error('missing relative capture');
@@ -36,6 +37,25 @@ export function verify(data,dir) {
   return {...result,pass:!errors.length,filesChecked:seen.size,evidence:'capture checks and supplied review'};
 }
 
+// Exercise a keyboard action after the baseline on the same page. Keep a
+// second frame even when the expected change is missing, for blind review.
+async function exercise(page,step,file) {
+  let failure=null;
+  try {
+    const trigger=page.locator(step.trigger);
+    const target=page.locator(step.target);
+    if(await target.isVisible() && (await target.innerText()).includes(step.contains))
+      throw Error('Expected result already visible before action');
+    await trigger.waitFor({state:'visible',timeout:2000});
+    await trigger.press('Enter',{timeout:2000});
+    await target.filter({hasText:step.contains})
+      .first().waitFor({state:'visible',timeout:2000});
+    if(!(await target.innerText()).includes(step.contains)) throw Error('Missing expected text');
+  } catch(e) { failure=e.message.split('\n')[0]; }
+  const bytes=await page.screenshot({path:file,animations:'disabled',caret:'hide'});
+  return {pass:failure===null,failure,sha256:digest(bytes)};
+}
+
 export async function capture(config,destination) {
   const widths=config.widths??[390,1440];
   if(!Array.isArray(widths)||new Set(widths).size<2||new Set(widths).size!==widths.length||
@@ -44,6 +64,9 @@ export async function capture(config,destination) {
   if(!config.states?.default||entries.some(([name,v])=>!states.includes(name)||
     !['http:','https:','file:'].includes(new URL(v.url).protocol) || !v.ready?.trim()))
     throw Error('Provide default and optional state URLs with visible ready selectors');
+  if(entries.some(([name,state])=>state.interaction&&(name!=='default' ||
+    ['trigger','target','contains'].some(k=>typeof state.interaction[k]!=='string'||!state.interaction[k].trim()))))
+    throw Error('Use a default interaction with trigger, target and contains');
   const {chromium}=createRequire(import.meta.url)('playwright');
   const probe=readFileSync(new URL('./probe.js',import.meta.url),'utf8');
   const browser=await chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
@@ -73,6 +96,13 @@ export async function capture(config,destination) {
           const file=width+'-'+name+'.png';
           const bytes=await page.screenshot({path:join(destination,file),animations:'disabled',caret:'hide'});
           const observation=await page.evaluate(probe);
+          if(state.interaction){
+            const after=width+'-'+name+'-after.png';
+            const check=await exercise(page,state.interaction,join(destination,after));
+            const post=await page.evaluate(probe);
+            screen.interaction={...check,file:after,consoleErrors:messages.length,overflow:post.overflow,issues:post.issues};
+            screen.overflow ||= post.overflow;
+          }
           if(!await page.locator(state.ready).isVisible()) throw Error(name+' disappeared during capture');
           screen.states[name]='Visible: '+state.ready;
           screen.captures[name]={file,sha256:digest(bytes),overflow:observation.overflow,
@@ -84,7 +114,7 @@ export async function capture(config,destination) {
     }
     const manifest=join(destination,'review.json');
     writeFileSync(manifest,JSON.stringify(data,null,2)+'\n');
-    return {manifest,captures:widths.length*entries.length,review:'pending',
-      pass:data.screens.every(s=>!s.overflow && !s.consoleErrors)};
+    return {manifest,captures:data.screens.reduce((n,s)=>n+entries.length+Number(!!s.interaction),0),review:'pending',
+      pass:data.screens.every(s=>!s.overflow && !s.consoleErrors && s.interaction?.pass!==false)};
   } finally {await browser.close();}
 }

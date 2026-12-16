@@ -34,6 +34,22 @@ Each row names optional reference skills, used sequentially within the existing 
 
 ## Measured startup cost
 
+### v3.3.0 compared with v3.2.0
+
+Using o200k_base, count the root SKILL.md once plus one compact focus response per brief. The 35 routes have English and Russian fixtures in [tests/routes.json](../tests/routes.json). The 70 compact responses are identical across these revisions.
+
+| Mean tokens | v3.2.0 | v3.3.0 |
+|---|---:|---:|
+| Root instructions | 1,039 | 664 |
+| Planner output | 92 | 92 |
+| Total startup | 1,131 | 756 |
+
+The difference is 375 tokens, or 33.2% of the original startup mean. This measures text only. It excludes the installation pointer, tool schemas, model reasoning, subsequent calls, screenshots and reference reads. It cannot establish visual quality.
+
+From a trusted v3.3.0 checkout with Node, Python and tiktoken, run `python scripts/measure-context.py /path/to/v3.2.0`. The script selects focus when the checkout has it, otherwise the older JSON plan. It reports differences in structured plans apart from the version.
+
+### Historical v3.1.0 comparison
+
 Using ordinary text with the o200k_base vocabulary, the 68 English and Russian prompts from v3.0.0 gave these rounded mean counts. Each row counts the text once. No model calls, caching assumptions, file tree or full graph dumps are included.
 
 | Input | v3.0.0 | v3.1.0 |
@@ -44,7 +60,7 @@ Using ordinary text with the o200k_base vocabulary, the 68 English and Russian p
 
 That is about 77% less startup text. The 68 underlying JSON plans matched except for the version. This benchmark excludes downstream source reading, screenshots, code, tool wrappers and model output. It does not measure subjective design quality or predict a client's usage limit.
 
-To reproduce, use a checkout of v3.0.0 and one of this release. Run `python scripts/measure-context.py /path/to/v3.0.0` from the newer checkout with Python, tiktoken and Node installed. This optional benchmark executes each checkout's planner. Use trusted checkouts only. No tokenizer dependency is needed to run Design Master.
+To reproduce the historical figures, use checkouts of v3.0.0 and v3.1.0. Run `python scripts/measure-context.py /path/to/v3.0.0` from the newer checkout with Python, tiktoken and Node installed. This optional benchmark executes each checkout's planner. Use trusted checkouts only. No tokenizer dependency is needed to run Design Master.
 
 ## Read existing audit artifacts
 

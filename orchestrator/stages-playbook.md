@@ -52,6 +52,9 @@ when executing a full-cycle route (R1, R2, R18, R21). Respect Iron Rule 8:
 - **Gate:** browser verification (≥2 viewports, clean console, edge + empty states rendered) or explicit `assumed: no browser verification`.
 
 ## Stage 6 — Polish (`motion-pass`)
+
+When motion is excluded, use `static-state-pass` instead. Read the state-machine owner from graph.json. Verify focus, pressed, disabled, busy and error states without transitions. Check reduced motion and skip the animation work below.
+
 - **Owner:** `sources/emil-skills/skills/emil-design-eng/SKILL.md` ("should it animate" + exact values).
 - **Secondary (pick ≤1):**
   - Implementation: `sources/emil-skills/skills/animate` or `choreograph`.

@@ -25,7 +25,11 @@ The [planner and quality toolkit](docs/toolkit.md) add local routing evaluation 
 
 Negation-aware routing, state captures, evidence verification, a paired benchmark harness and full source pins. Independent model runs and human ratings remain outstanding.
 
-## Live priority backlog for v3.3 (short list; everything else waits below)
+## Shipped in v3.3
+
+Plan and review boundaries, static polish, product-page routing, startup measurements and paired interaction checks. Real independent agent runs with human raters remain open.
+
+## Live priority backlog for v3.4 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-"""Optional independent comparison against a trusted v3.0.0 checkout."""
+"""Optional independent comparison against a trusted older checkout."""
 import json
 from pathlib import Path
 import statistics
@@ -25,12 +25,13 @@ const briefs = JSON.parse(fs.readFileSync(0,'utf8'));
 console.log(JSON.stringify(briefs.map(b=>[plan(b), focus ? focus(b) : JSON.stringify(plan(b),null,2)])));
 """
     return json.loads(subprocess.check_output(
-        ["node", "--input-type=module", "-e", script, "new" if folder == root else "old"],
+        ["node", "--input-type=module", "-e", script, "new" if (folder / "scripts/context.mjs").is_file() else "old"],
         input=json.dumps(briefs).encode(), cwd=folder))
 
 
 cases = json.loads((old / "tests/routes.json").read_text(encoding="utf-8"))
 briefs = [text for _, en, ru in cases for text in (en, ru)]
+print("Briefs:", len(briefs))
 plans = []
 for folder in (old, root):
     head = count((folder / "SKILL.md").read_text(encoding="utf-8"))
