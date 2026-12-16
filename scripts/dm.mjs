@@ -10,6 +10,8 @@ function count(lo,hi=lo) {
 async function run() {
   if(command==='doctor'){count(0);return doctor();}
   if(command==='inspect'){count(0,1);return inspect(args[0]);}
+  if(command==='probe'){count(1);return (await import('./capabilities.mjs')).probe(args[0]);}
+  if(command==='mcp-config'){count(0);return (await import('./capabilities.mjs')).config();}
   const {graph,plan,find}=await import('./planner.mjs');
   const {focus,read}=await import('./context.mjs');
   const help = [
@@ -18,6 +20,8 @@ async function run() {
     'report file.json [rule-or-audit-id] (axe or Lighthouse)',
     'plan "brief" [--route R2+R8] [--domain tweak] [--maturity greenfield|existing|ds-present]',
     'doctor | inspect [directory] | why "brief" | tools "brief" [--project directory]',
+    'page key [index|section] [page] [--known hash]',
+    'mcp-config | probe browser|mcp|playwright-mcp|chrome-devtools',
     'find "terms" | routes | show R22',
     'contrast "#111" "#fff" | scale minPx maxPx fromPx toPx [rootPx]',
     'capture config.json new-directory | review review.json --verify',
@@ -35,6 +39,19 @@ async function run() {
       return graph.routes[id];
     }
     case 'find': return find(args.join(' '));
+    case 'page': {
+      count(1,5);
+      const flag=args.indexOf('--known');
+      if(flag!==-1&&(flag!==args.length-2||!/^[a-f0-9]{24}$/.test(args[flag+1])))
+        throw Error('Expected --known followed by a page hash');
+      const fields=flag===-1?args:args.slice(0,flag);
+      const [key,section='index',page='1']=fields;
+      if(!key||fields.length>3||![page,...(section==='index'?[]:[section])].every(x=>/^[1-9]\d{0,4}$/.test(x)))
+        throw Error('Expected page key [index|section] [page] [--known hash]');
+      const {readPage}=await import('./mcp.mjs');
+      return readPage({key,section:section==='index'?undefined:Number(section),page:Number(page),
+        known:flag===-1?undefined:args[flag+1]});
+    }
     case 'read': count(1,3); return read(...args);
     case 'report': {
       const {report}=await import('./reports.mjs');

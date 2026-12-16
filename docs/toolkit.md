@@ -6,6 +6,12 @@ Run in the repository root with Node 22 or newer. Core commands run offline. The
 
 Use `node scripts/dm.mjs focus "Лендинг с 3D и GSAP"` for normal work. Read the [context guide](context.md) for section selection, single-entry setup, benchmarks and axe/Lighthouse JSON. Keep the commands below for structured output and maintenance.
 
+## MCP and live checks
+
+Use [local MCP setup](mcp.md) for `mcp-config`, `probe mcp`, `probe browser`, `probe playwright-mcp` and `probe chrome-devtools`. The core server exposes three read-only tools. Suggestions from `tools` may include applicable probe names. Run probes explicitly when authorized. For repeated instructions use `page KEY [index|SECTION] [PAGE] [--known HASH]` with a retained page. Leave out the hash to restore the text.
+
+[Compare two or three observed model runs](brief-eval.md) using `node scripts/brief-eval.mjs tasks` and `node scripts/brief-eval.mjs compare a.json b.json`. The comparison imports local JSON and makes no provider calls.
+
 ## Installation and project diagnostics
 
 ```sh

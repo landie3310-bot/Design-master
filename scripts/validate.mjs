@@ -172,6 +172,9 @@ const docFiles = [
   'orchestrator/field-guide.md',
   'orchestrator/protocol.md',
   'docs/toolkit.md',
+  'docs/mcp.md',
+  'docs/brief-eval.md',
+  'docs/release-3.5.md',
   'docs/verification.md',
   'INDEX.md',
   'ORCHESTRATOR-CHANGELOG.md',
@@ -255,7 +258,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs','tests/constraints.test.mjs','tests/scope.test.mjs'],{cwd:ROOT,stdio:'inherit'});
+const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs','tests/constraints.test.mjs','tests/scope.test.mjs','tests/mcp.test.mjs','tests/brief-eval.test.mjs'],{cwd:ROOT,stdio:'inherit'});
 if (suite.error) throw suite.error;
 if (suite.status!==0) process.exit(1);
 console.log('ALL CHECKS PASSED.');

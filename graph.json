@@ -1,7 +1,7 @@
 {
   "$comment": "Design Master skill graph v1.3 — machine-readable routing. Read only the nodes this graph names for your Route/Stage; everything else is a violation (SKILL.md Iron Rule 1). Paths are relative to sources/ unless prefixed with orchestrator/ or SKILL.md.",
   "graph_version": "1.3.0",
-  "orchestrator_version": "3.4.0",
+  "orchestrator_version": "3.5.0",
   "orchestrator_docs": [
     "SKILL.md",
     "orchestrator/decision-and-modes.md",

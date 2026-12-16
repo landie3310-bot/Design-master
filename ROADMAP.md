@@ -33,12 +33,15 @@ Plan and review boundaries, static polish, product-page routing, startup measure
 
 [Scoped briefs and local diagnostics](docs/release-3.4.md) cover protected files, device and section rules, conflict reporting, project inspection and advisory tool selection. CI validates both guides. Live MCP connections remain separate work.
 
-## Live priority backlog for v3.5 (short list; everything else waits below)
+## Shipped in v3.5
+
+[Local MCP, conditional reads and browser checks](docs/mcp.md) are available on demand. The [brief comparison tool](docs/brief-eval.md) scores supplied observations across two or three models. Collecting independent runs and verifying evidence remain open.
+
+## Live priority backlog for v3.6 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|
-| P0 | Automated eval harness for `tests/briefs.md` across 2–3 models | 10 | turns manual regression into empirical proof |
-| P1 | Optional browser and MCP capability checks | 10 | distinguish a resolvable module from a live client tool |
+| P0 | Collect independent model runs for the 12 briefs and publish reviewed outcomes | 10 | measure actual routing, behavior and token use |
 | P1 | design-master-lite repository — auto-generated from graph.json | 10 | graph now exists; lite = graph owners + their sources |
 | P1 | SOURCES.lock auto-refresh suggestions via CI | 11 | depends on the same CI |
 | P2 | Community routes via PR + graph.json validation | 10 | extend bilingual coverage and review route conflicts |

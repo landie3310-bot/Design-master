@@ -8,7 +8,7 @@
 
 Turn a brief into a build plan, select the right references and test the interface in a browser.
 
-[![v3.4.0](https://img.shields.io/badge/release-v3.4.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.4.0)
+[![v3.5.0](https://img.shields.io/badge/release-v3.5.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.5.0)
 [![CI](https://img.shields.io/github/actions/workflow/status/landie3310-bot/Design-master/validate.yml?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 [![Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![320 skills](https://img.shields.io/badge/skills-320-ff502c?style=flat-square&labelColor=212121&color=ff502c)](INDEX.md)
@@ -18,7 +18,7 @@ Turn a brief into a build plan, select the right references and test the interfa
 
 **English** · [Русский](README.ru.md)
 
-<a href="#start">Quick start</a>　·　<a href="#gallery">Gallery</a>　·　<a href="#workflow">Architecture</a>　·　<a href="#routes">Routes</a>　·　<a href="#tools">Tools</a>　·　<a href="#budget">Tokens</a>　·　<a href="#faq">FAQ</a>
+<a href="#start">Quick start</a>　·　<a href="#gallery">Gallery</a>　·　<a href="#workflow">Architecture</a>　·　<a href="#routes">Routes</a>　·　<a href="#tools">Tools</a>　·　<a href="#mcp">MCP</a>　·　<a href="#budget">Tokens</a>　·　<a href="#faq">FAQ</a>
 
 </div>
 
@@ -34,7 +34,7 @@ Don't change the file public/logo.svg. Let me choose a color by keyboard.
 Check that the price and buy button stay visible on a narrow screen.
 ```
 
-**New in v3.4.0** · Keep filenames intact, scope constraints to specific devices and sections, explain a route with `why` and discover suitable tools with `tools`. [Read the release notes](docs/release-3.4.md)
+**New in v3.5.0** · Connect a local MCP server, check your browser and reuse reference pages you already have. [Release notes](docs/release-3.5.md)
 
 <a id="start"></a>
 
@@ -240,6 +240,42 @@ Replace `../my-app` with your project path. The `inspect` command reports known 
 
 This registry provides suggestions. The `tools` command never installs packages, connects to MCP servers or starts processes. The `project only` status means the module resolves from the application but the Design Master checkout cannot resolve it. Planning, review and unresolved requests produce an empty tool list.
 
+<a id="mcp"></a>
+
+## Connect MCP and check the browser
+
+The local Design Master server uses stdio and needs only Node.js 22+. Browser and third-party server checks have separate optional dependencies.
+
+```sh
+node scripts/dm.mjs probe mcp
+node scripts/dm.mjs mcp-config
+```
+
+The first command starts the server, discovers its tools and checks black against white. The second prints configuration with paths for this machine. Merge the `design-master` entry into your MCP client, preserving existing connections. [Configuration examples and diagnostics](docs/mcp.md)
+
+| Tool | Example arguments | What the agent receives |
+|---|---|---|
+| `dm_focus` | `{"brief":"3D landing without 3D on mobile"}` | A plan with a mobile restriction |
+| `dm_read` | `{"key":"protocol","section":2}` | One page of reference material |
+| `dm_contrast` | `{"foreground":"#141414","background":"#fff"}` | Contrast ratio and threshold checks |
+
+<details>
+<summary><strong>Check the browser, Playwright MCP and Chrome DevTools MCP</strong></summary>
+
+After [installing the relevant packages](docs/mcp.md#browser-and-external-mcp), run the check you need.
+
+```sh
+node scripts/dm.mjs probe browser
+node scripts/dm.mjs probe playwright-mcp
+node scripts/dm.mjs probe chrome-devtools
+```
+
+The browser check renders a local test page, takes PNGs at 390 and 1440 pixels, presses Tab and Enter and checks reduced motion. For a project, [capture the actual states](#verify).
+
+External server checks start local processes and inspect tool listings. They make no browser tool calls. A successful response confirms discovery in that process. Check the connection in your editor separately.
+
+</details>
+
 ## Art direction and visual critique
 
 Ask the agent to name a visual choice that belongs to this particular product. For a pizzeria it might be the way ingredients move when you change a topping. For an analytics screen it might be the way a one-off spike stands out from a long-term trend.
@@ -278,6 +314,8 @@ node scripts/dm.mjs read gsap-scrolltrigger
 node scripts/dm.mjs read gsap-scrolltrigger 14
 ```
 
+For repeated lookups try `node scripts/dm.mjs page protocol 2`. If you still have the page, pass its digest with `--known`. A match returns a 34-character confirmation. A change returns fresh content. Omit the digest after losing the page from context. [How conditional reading works](docs/mcp.md#conditional-reading)
+
 <a id="verify"></a>
 
 ## Check the finished interface
@@ -293,6 +331,8 @@ The [blind benchmark](docs/verification.md#blind-comparison) compares paired out
 A report without `--verify` checks the supplied fields. Strict review opens each file, checks frame width and digest, and checks for reported console errors and horizontal overflow. Two screenshots under different filenames can still show the same state. Inspect the actual frames.
 
 The sample benchmark tests a tea price, an empty sales month and a lamp control. A design comparison requires independent ratings. Green tests alone cannot establish that the result looks better.
+
+[Compare model runs](docs/brief-eval.md) on 12 tasks using observations from two or three models. The report highlights disagreements and separate input and output token totals. The evaluator supplies the run data.
 
 ## Inside the library
 
@@ -312,7 +352,7 @@ The sample benchmark tests a tea price, an empty sales month and a lamp control.
 
 **Why did hundreds of skills appear?** Your client probably scans nested folders. Move the checkout outside its skills folder and generate a single entry with `entry.mjs`.
 
-**How do I upgrade from v3.3.0?** Update the checkout. If you generated an entry, run the installer again using the same destination and `--refresh`. Then run `doctor`.
+**How do I upgrade from v3.4.0?** Update the checkout. If you generated an entry, run the installer again using the same destination and `--refresh`. Then run `doctor`.
 
 **Why is doctor reporting missing files?** Check for the entire `sources` directory from the same release. A copy of the root instructions alone cannot resolve the library.
 
@@ -347,12 +387,12 @@ Use [the contribution guide](CONTRIBUTING.md) to pin an upstream source, preserv
 
 ## Roadmap
 
-The next integration work concerns browser tooling and optional MCP clients. The [roadmap](ROADMAP.md) tracks experiments separately from shipped commands. Suggest a new route with one English and one Russian example, the expected owner and a clear way to check the output.
+The next step is to collect independent runs on matching tasks and publish the results. The [roadmap](ROADMAP.md) tracks experiments separately from shipped commands. Suggest a new route with one English and one Russian example, the expected owner and a clear way to check the output.
 
 <a id="project"></a>
 
 ## Project notes
 
-[Release notes](docs/release-3.4.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
+[Release notes](docs/release-3.5.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 
 The orchestrator uses the [MIT license](LICENSE). Each bundled collection retains its own terms. See [authors, licenses and pinned revisions](SOURCES.lock.md). The gallery uses existing project images. The cover is an AI-generated illustration.

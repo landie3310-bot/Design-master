@@ -37,7 +37,7 @@ export function doctor(base=root){
   try { graph=JSON.parse(get('graph.json')); }
   catch { issues.push('Invalid graph.json'); }
   if(!version||version!==graph?.orchestrator_version) issues.push('Update the entry and graph together');
-  for(const name of ['planner','scope','context','reports','quality','evidence','dm'])
+  for(const name of ['planner','scope','context','reports','quality','evidence','dm','mcp','capabilities'])
     if(!file(join(base,'scripts',name+'.mjs'))) issues.push('Missing '+name+'.mjs');
   const routes=Object.entries(graph?.routes??{});
   if(!routes.length||!Array.isArray(graph?.priority)||graph.priority.length!==routes.length||
@@ -92,7 +92,9 @@ export function toolsFor(p,dir=process.cwd()){
     !(tool.id==='gltf-transform'&&excluded.has('gltf'))).map(({id,pkg,purpose,fallback})=>{
       const availability=!pkg?'client check required':moduleAt(root,pkg)?'checkout':
         moduleAt(resolve(dir),pkg)?'project only':'not resolved';
-      return {id,purpose,availability,fallback};
+      const probes=id==='playwright'?['browser',...(excluded.has('mcp')?[]:['playwright-mcp'])]:
+        id==='chrome-devtools'?['chrome-devtools']:[];
+      return {id,purpose,availability,fallback,...(probes.length?{probes}:{})};
     });
   return {mode:p.mode,routes,advisory:true,tools};
 }

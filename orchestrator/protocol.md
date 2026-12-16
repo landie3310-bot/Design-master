@@ -1,4 +1,4 @@
-# Reference protocol · Design Master 3.4
+# Reference protocol · Design Master 3.5
 
 Read one numbered section as needed. Paths are relative to the repository root. Start in `SKILL.md`. Budgeted reading is independent of Lite mode.
 
@@ -6,7 +6,7 @@ Read one numbered section as needed. Paths are relative to the repository root. 
 
 Respect `/plan` and review-only boundaries before any execution step. Keep named protected objects unchanged during builds. When motion is excluded, substitute the static stage 6 owner and `static-state-pass` from the graph. Still verify state visibility and reduced motion.
 
-Keep the original brief available. Apply each scope to its named section or device, and verify both affected and unaffected states. For a migration, remove the old dependency only where requested. If the result is `triage`, resolve the conflict or missing intent before starting work. Use `why` for ambiguous choices and `tools --project` with the brief for optional suggestions. Confirm actual tool access in the client.
+Keep the original brief available. Apply each scope to its named section or device, and verify both affected and unaffected states. For a migration, remove the old dependency only where requested. If the result is `triage`, resolve the conflict or missing intent before starting work. Use `why` for ambiguous choices and `tools --project` with the brief for optional suggestions. Confirm actual tool access in the client. Use an explicit probe only when needed during authorized execution. Discovery alone cannot verify a project. With MCP, use dm_focus and dm_read. Send a known digest only for a page you still have.
 
 **Answer all five lines and emit the routing line BEFORE opening any file in `sources/`:**
 

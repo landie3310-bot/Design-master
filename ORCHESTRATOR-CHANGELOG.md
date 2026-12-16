@@ -8,6 +8,13 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.5.0 (from 3.4.0)
+
+- Use `dm_focus`, `dm_read` and `dm_contrast` over [local MCP](docs/mcp.md). The existing CLI and compact startup remain available.
+- Send `known` only for reference pages still available to the agent. A matching digest suppresses the body. Restore it without a digest after context loss.
+- Suggestions may name optional probes. Tool discovery checks the server's advertised operations. Only the separate browser probe renders a local fixture. Project evidence still requires capture and review.
+- [Brief evaluation](docs/brief-eval.md) compares supplied observations and usage totals. Collect independent runs before claiming quality changes.
+
 ## 3.4.0 (from 3.3.0)
 
 - Plans can carry device and section rules in `scopes`, requested technology changes in `migrations` and website subject mentions in `topics`. Preserve the original case and extension of protected paths.
