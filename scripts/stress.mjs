@@ -57,8 +57,24 @@ function examine(){
     if(Math.min(r.width,r.height)<24)add('target',el);
     if(r.top>=0&&r.bottom<innerHeight&&!el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))add('occluded',el);
   }
+  for(const parent of all('main,section,nav,form')){
+    const children=[...parent.children].filter(e=>e.getClientRects().length&&getComputedStyle(e).position==='static');
+    const gaps=[];
+    for(let i=1;i<children.length;i++){
+      const prev=children[i-1].getBoundingClientRect(),next=children[i].getBoundingClientRect();
+      if(Math.min(prev.right,next.right)<=Math.max(prev.left,next.left))continue;
+      const gap=Math.round(next.top-prev.bottom);
+      if(gap>=0)gaps.push(gap);
+      if(gap<0&&prev.top<next.bottom)add('vertical-overlap',children[i],-gap);
+    }
+    if(gaps.length>=3&&new Set(gaps).size>=3&&Math.max(...gaps)-Math.min(...gaps)>8)add('spacing-rhythm',parent,gaps);
+  }
   const hero=all('header,main>section,main')[0];
   return {overflow:document.documentElement.scrollWidth>innerWidth+1,hints,colors,controls:interactive.length,
+    headline:all('h1').map(el=>{
+      const c=getComputedStyle(el);
+      return {family:c.fontFamily,size:parseFloat(c.fontSize),weight:c.fontWeight,color:c.color};
+    })[0],
     typography:Object.fromEntries(styles),hero:hero?[...hero.children].map(e=>e.localName).join('/'):null,
     landmark:all('h1')[0]?.getBoundingClientRect().x??null,
     forms:all('input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]').filter(e=>!e.getAttribute('aria-describedby')&&!e.getAttribute('aria-errormessage')).map(e=>e.id)};
@@ -153,6 +169,11 @@ export async function trace(config){
   if(!Number.isInteger(cpu)||cpu<1||cpu>10||!Number.isFinite(seconds)||seconds<.5||seconds>10)throw Error('Invalid sampling conditions');
   return local(config,async(page,open)=>{
     const cdp=await page.context().newCDPSession(page);
+    const paint={events:0,area:0};
+    await cdp.send('LayerTree.enable');
+    cdp.on('LayerTree.layerPainted',({clip})=>{
+      paint.events++;paint.area+=clip.width*clip.height;
+    });
     await cdp.send('Emulation.setCPUThrottlingRate',{rate:cpu});
     await page.addInitScript(()=>{
       window.dmLong=[];
@@ -174,10 +195,10 @@ export async function trace(config){
       return {conflicts,samples,longTasks:window.dmLong,scene:window.dmSceneMetrics??null};
     },seconds*1000);
     const {samples,...rest}=data,timing=frameStats(samples);
-    const values={...timing,maxTask:Math.max(0,...rest.longTasks),conflicts:rest.conflicts.length,
+    const values={...timing,paints:paint.events,paintArea:paint.area,maxTask:Math.max(0,...rest.longTasks),conflicts:rest.conflicts.length,
       calls:rest.scene?.calls,triangles:rest.scene?.triangles,textureBytes:rest.scene?.textureBytes};
     const failures=Object.entries(budget).filter(([key,max])=>!Number.isFinite(max)||!Number.isFinite(values[key])||(key==='fps'?values[key]<max:values[key]>max)).map(([key])=>key);
-    return {pass:!failures.length,failures,timing,cpu,...rest};
+    return {pass:!failures.length,failures,timing,cpu,paint,...rest};
   });
 }
 export function report({matrix,stress,out}){
@@ -193,4 +214,38 @@ export function report({matrix,stress,out}){
   const summary={checks,violations,scope:'Partial automated WCAG 2.2 coverage. Manual checks required.'};
   if(out)write(out,summary);
   return summary;
+}
+
+export function consistency({baseline,pages,tolerance=4}){
+  if(!Array.isArray(pages)||!pages.length||pages.length>30||!Number.isFinite(tolerance)||tolerance<0)throw Error('Use 1–30 reports and nonnegative tolerance');
+  const read=file=>{
+    const rows=JSON.parse(readFileSync(file,'utf8')).rows;
+    const map=new Map();
+    for(const row of rows){
+      if(row.mode==='sweep')continue;
+      if(!row.mode||!Number.isInteger(row.width)||map.has(row.mode))throw Error('Invalid stress rows');
+      map.set(row.mode,row);
+    }
+    if(!map.size)throw Error('No modes');
+    return map;
+  };
+  const expected=read(baseline),findings=[];
+  for(const file of pages){
+    const actual=read(file);
+    for(const [mode,ref] of expected){
+      const row=actual.get(mode);
+      const add=(field,from,to)=>findings.push({file,mode,field,from,to});
+      if(!row||row.width!==ref.width||row.height!==ref.height){
+        add('viewport',[ref.width,ref.height],row?[row.width,row.height]:null);continue;
+      }
+      if(!ref.headline||!row.headline){add('missing h1',!!ref.headline,!!row.headline);continue;}
+      for(const field of ['family','size','weight','color']){
+        if(ref.headline[field]!==row.headline[field])add(field,ref.headline[field],row.headline[field]);
+      }
+      if(Math.abs(row.landmark-ref.landmark)>tolerance)add('left',ref.landmark,row.landmark);
+      const extra=Object.keys(row.typography).filter(k=>!Object.hasOwn(ref.typography,k));
+      if(extra.length)add('new styles',[],extra);
+    }
+  }
+  return {pages:pages.length,findings,reviewRequired:true};
 }

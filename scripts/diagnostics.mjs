@@ -37,7 +37,7 @@ export function doctor(base=root){
   try { graph=JSON.parse(get('graph.json')); }
   catch { issues.push('Invalid graph.json'); }
   if(!version||version!==graph?.orchestrator_version) issues.push('Update the entry and graph together');
-  for(const name of ['planner','scope','context','reports','quality','evidence','dm','mcp','capabilities','updates','diagnostics','png','traces','diff','run-report','flow','studio','design','matrix','direction','study','optimize'])
+  for(const name of ['planner','scope','context','reports','quality','evidence','dm','mcp','capabilities','updates','diagnostics','png','traces','diff','run-report','flow','studio','design','matrix','direction','study','optimize','lab','systems','pixels','stress','adapters','wizard'])
     if(!file(join(base,'scripts',name+'.mjs'))) issues.push('Missing '+name+'.mjs');
   for(const path of ['scripts/start.mjs','examples/motion.mjs','examples/study-50.json','orchestrator/directions.json','package.json'])
     if(!file(join(base,path))) issues.push('Missing '+path);

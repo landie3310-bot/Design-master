@@ -67,6 +67,8 @@ test('Typed components, stories and change detection',optional,async t=>{
   const source=join(root,'Product.tsx');
   writeFileSync(source,'interface Props { size: "xs"|"lg"; disabled?: boolean } export function Buy(p:Props){return <button/>}');
   const r=await lab('components',{root,out:before,query:'button'});assert.deepEqual(r.all[0].props[0].variants,['xs','lg']);
+  const states=await lab('components',{root,requiredStates:{Buy:['disabled','lg','loading']}});
+  assert.deepEqual(states.missingStates[0].missing,['loading']);
   const stories=await lab('stories',{root,out:join(root,'stories')});assert.ok(stories.stories[0].states>=3);
   writeFileSync(source,'export function Buy(p:{label:string}){return <button/>}');
   await lab('components',{root,out:after});assert.equal((await lab('breaking',{before,after})).pass,false);
@@ -121,4 +123,69 @@ test('Stress detects an intermediate width and checks focus return',optional,asy
   assert.ok(r.breaks.includes(512));assert.ok(r.dialog.returned);
   const trace=await lab('trace',{...data,budget:{calls:2}});
   assert.ok(trace.failures.includes('calls'));
+  assert.ok(Number.isInteger(trace.paint.events));
+  const baseline=join(data.out,'stress.json'),next=join(root,'next.json');
+  const doc=JSON.parse(readFileSync(baseline));
+  doc.rows.find(x=>x.mode==='phone').headline.family='Other';
+  writeFileSync(next,JSON.stringify(doc));
+  const diff=await lab('consistency',{baseline,pages:[next]});
+  assert.deepEqual(diff.findings.map(x=>x.field),['family']);
+});
+
+test('Specialist guides are addressable in individual pages',async()=>{
+  const {read}=await import('../scripts/context.mjs');
+  for(const name of 'automotive luxury cinematic portfolio spatial story webgl kinetic brand creative'.split(' ')){
+    const key='dm-'+name;
+    assert.ok(read(key).includes('/'+name+'/SKILL.md'));
+    assert.ok(read(key,'3').length>90);
+  }
+  assert.throws(()=>read('dm-../outside'));
+});
+test('Gallery and local evidence desk work offline on mobile',optional,async t=>{
+  const browser=await req('playwright').chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({offline:true,viewport:{width:320,height:700}});
+  page.setDefaultTimeout(4000);
+  await page.goto(new URL('../examples/gallery.html',import.meta.url).href);
+  await page.getByText('Pine',{exact:true}).click();
+  assert.match(await page.locator('#choice').textContent(),/195/);
+  await page.locator('[data-days="14"]').click();
+  assert.equal(await page.locator('#bars rect').count(),14);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.getByText('Review desk',{exact:true}).click();
+  const data={rows:[{width:390,hints:[{rule:'<img src=x>'}]},{width:768}]};
+  await page.locator('#files').setInputFiles({name:'stress.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+  await page.locator('article').first().waitFor();
+  assert.equal(await page.locator('article').count(),2);
+  await page.locator('[data-view=flagged]').click();
+  assert.equal(await page.locator('article').count(),1);
+  assert.equal(await page.locator('img').count(),0);
+});
+
+test('The roadmap has stable IDs, valid totals and local sources',()=>{
+  const base=new URL('../docs/plan-200.md',import.meta.url);
+  const md=readFileSync(base,'utf8');
+  const rows=[...md.matchAll(/^\| (\d+) \| (код|частично|ожидает) \| (.+) \|$/gm)];
+  assert.deepEqual(rows.map(r=>+r[1]),Array.from({length:200},(_,i)=>i+1));
+  assert.deepEqual([...md.matchAll(/ — (\d+)\b/g)].map(r=>+r[1]),['код','частично','ожидает'].map(s=>rows.filter(r=>r[2]===s).length));
+  for(const [,path] of md.matchAll(/\]\(([^)]+)\)/g))assert.ok(existsSync(new URL(path,base)),path);
+});
+test('Motion handles reduced preference, focus plus hover and disposal',async()=>{
+  const {transition,feedback}=await import('../examples/choreography.mjs');
+  let renders=0;
+  const doc={defaultView:{matchMedia:()=>({matches:true})},startViewTransition(){throw Error('Unexpected animation')}};
+  await transition(doc,()=>renders++);
+  doc.defaultView.matchMedia=()=>({matches:false});
+  doc.startViewTransition=fn=>({finished:Promise.resolve().then(fn)});
+  await transition(doc,()=>renders++);
+  assert.equal(renders,2);
+  const trigger=new EventTarget();
+  let cleanup,playing=false;
+  const timeline={to(){return this},play(){playing=true},reverse(){playing=false}};
+  const dispose=feedback({matchMedia:()=>({add(q,fn){cleanup=fn()},revert(){cleanup()}}),timeline:()=>timeline},trigger,[]);
+  for(const event of ['pointerenter','focusin','pointerleave'])trigger.dispatchEvent(new Event(event));
+  assert.ok(playing);
+  trigger.dispatchEvent(new Event('pointercancel'));
+  assert.ok(playing);
+  dispose();
 });

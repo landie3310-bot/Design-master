@@ -20,7 +20,7 @@ export function direction(brief,root){
   return {mode:route.mode,policy:route.policy,status:route.status,
     conflicts:route.conflicts,reason:route.reason,excluded:route.excluded,preserve:route.preserve,scopes:route.scopes,
     stack:project&&Object.keys(project.declared),reuse:project?.markers,
-    selected:options.map(d=>d.key),approved:saved.direction,
+    selected:options.map(d=>d.key),guides:options.map(d=>'dm-'+d.key),approved:saved.direction,
     constraints:{staticOnly:still,protect:saved.protect,palette:saved.palette,type:saved.type,signature:saved.signature},
     alternatives:saved.direction||route.status!=='planned'?[]:alternatives,
     checks:options.map(d=>d.check),guards:options.map(d=>d.guard)};

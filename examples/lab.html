@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:">
+<title>Design Master · Review desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#21201d;font:16px/1.5 system-ui}
+header{border-bottom:1px solid #aaa;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+main{width:min(90%,1220px);margin:4vw auto}b{letter-spacing:-.04em}b:before{content:'◩';color:#ae3a13;margin-right:10px}
+h1{font:normal clamp(38px,6vw,88px)/1.04 Georgia;letter-spacing:-.055em;margin:24px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,select,.open{background:transparent;color:inherit;padding:10px 14px;font:inherit;border:1px solid #777;cursor:pointer}
+[aria-pressed=true],.open{background:#24221f;color:white}.open:focus-within,button:focus-visible,select:focus-visible{outline:3px solid #c84912;outline-offset:3px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+section{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+article{min-width:0;border-top:2px solid #24221f;padding-top:12px;overflow-wrap:anywhere}
+h2{font-size:21px;font-weight:600;letter-spacing:-.03em;margin:0 0 10px}
+img{display:block;width:100%;height:280px;object-fit:contain;background:#e6e3db;margin-bottom:16px}
+img.expanded{height:auto}article:has(.expanded){grid-column:1/-1}
+small{font:13px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}p{max-width:65ch}
+summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.bad{border-color:#b63614}.bad h2{color:#aa3516}a{color:inherit}output{display:block;margin:20px 0}
+</style>
+<header><b>Design Master / Review</b><label class="open">Open local reports + frames<input id="files" type="file" multiple accept=".json,.png"></label></header>
+<main><small>Lab • Offline</small><h1>Review desk</h1>
+<p>Choose matrix.json, stress.json, a study score or review.json with the matching PNGs. Open one run per folder to avoid ambiguous filenames. Nothing leaves this tab.</p>
+<nav><button aria-pressed="true" data-view="all">All frames</button><button aria-pressed="false" data-view="flagged">Needs review</button>
+<select aria-label="Sort order"><option value="width">Width</option><option value="count">Most findings</option></select>
+<a href="gallery.html">Project gallery</a></nav>
+<output aria-live="polite"></output><section></section></main>
+<script>
+const grid=document.querySelector('section'),out=document.querySelector('output'),picker=document.querySelector('#files');
+const rows=[],urls=new Map();
+let filter='all';
+function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+function render(){
+ grid.replaceChildren();
+ const selected=rows.filter(r=>filter==='all'||r.flags.length);
+ selected.sort((a,b)=>document.querySelector('select').value==='width'?a.width-b.width:b.flags.length-a.flags.length);
+ for(const r of selected){
+   const card=el('article','');
+   if(r.flags.length)card.className='bad';
+   card.append(el('h2',r.title),el('small',r.flags.length+' findings'));
+   if(urls.has(r.file)){
+     const img=el('img','');img.alt=r.title;img.src=urls.get(r.file);
+     const zoom=el('button','Expand frame');zoom.onclick=()=>{zoom.textContent=img.classList.toggle('expanded')?'Fit frame':'Expand frame'};
+     card.append(img,zoom);
+   }
+   const details=el('details','');details.append(el('summary','Inspect data'),el('pre',JSON.stringify(r.data,null,2)));
+   card.append(el('p',r.flags.slice(0,8).join(' · ')),details);grid.append(card);
+ }
+ out.textContent=selected.length+' of '+rows.length+' entries · '+rows.filter(r=>r.flags.length).length+' flagged';
+}
+function parse(d){
+ if(d.means){for(const [name,v] of Object.entries(d.means))rows.push({title:name,width:0,data:v,flags:[]});return}
+ if(!Array.isArray(d.rows??d.screens))throw Error('Unsupported report');
+ for(const r of d.rows??d.screens){
+   const flags=[...(r.blockers??[]),...(r.hints??[]).map(h=>h.rule||h.kind)];
+   if(r.overflow)flags.push('overflow');
+   if(r.consoleErrors)flags.push('console');
+   if(r.captures){
+     const entries=[...Object.entries(r.captures),...(r.flow||[]).map(x=>[x.id,x])];
+     for(const [name,s] of entries)rows.push({width:r.width,title:r.width+' / '+name,file:s.file,data:s,flags:[...flags,...(s.pass===false?['failed']:[]),...(s.issues||[]).map(x=>x.kind)]});
+   }else rows.push({width:r.width,title:r.width+' px / '+(r.mode||'matrix'),file:r.file||(!r.mode?r.width+'.png':null),data:r,flags});
+ }
+}
+picker.onchange=async()=>{
+ for(const url of urls.values())URL.revokeObjectURL(url);
+ urls.clear();rows.length=0;
+ try{
+   for(const f of picker.files){
+     if(f.size>32000000)throw Error('File exceeds 32 MB');
+     if(f.name.endsWith('.png')){if(urls.has(f.name))throw Error('Duplicate image name');urls.set(f.name,URL.createObjectURL(f))}
+     else parse(JSON.parse(await f.text()));
+   }
+   render();
+ }catch(e){grid.replaceChildren();rows.length=0;out.textContent='Cannot read this selection. '+e.message}
+};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+ filter=b.dataset.view;document.querySelectorAll('[data-view]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));render();
+});
+document.querySelector('select').onchange=render;
+</script></html>

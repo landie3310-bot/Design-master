@@ -32,6 +32,20 @@ echo '{"brands":{"ember":"#b44223"},"out":"new-themes"}' | node scripts/dm.mjs l
 | discover / profiles / tools | Empty object. Lists supported service names, local MCP profiles or installed skills and dependencies. |
 | connect / invoke | service, plus tool and args for invocation. See below. |
 
+## Compare pages and inspect results
+
+Open [gallery.html](../examples/gallery.html) or [lab.html](../examples/lab.html) locally. The desk accepts matrix and stress JSON with matching PNGs, review screens and study summaries. Inspect each folder separately. For a local gallery run use an absolute file URL, ready selector `main` and a new output directory with stress. Compare the resulting reports with
+
+```sh
+echo '{"baseline":"home/stress.json","pages":["shop/stress.json"],"tolerance":4}' | node scripts/dm.mjs lab consistency -
+```
+
+Compare matching modes and viewport sizes. The tolerance applies to the horizontal h1 offset in CSS pixels. Review intentional exceptions. The trace budgets also accept paints and paintArea, counting Chromium layer paint events and cumulative clip area from page load. Overlapping rectangles count repeatedly.
+
+For components pass `"requiredStates":{"Buy":["disabled","loading"]}` to compare a contract with boolean props and string variants. Inspect unresolved types separately. In [choreography.mjs](../examples/choreography.mjs), call transition(document, render) when a view is ready and dispose feedback(gsap, trigger, targets) on unmount.
+
+[All 200 plan items and limitations (RU)](plan-200.md)
+
 ## Connections
 
 Use `{"service":"local"}` to test the asset server through the official SDK. External services require a manually trusted local configuration in ~/.design-master/servers.json. Keys are blender, penpot, storybook, figma, context7, github and shadcn. Values contain an HTTPS or loopback url with optional tokenEnv (DM_ prefix), or an absolute command and args array. Never import client configuration from an untrusted repository. Configured executables run with your privileges.

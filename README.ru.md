@@ -22,6 +22,10 @@
 
 </div>
 
+**В main после v4.0.0** · [Лаборатория](docs/lab.md) · [Статус 200 пунктов](docs/plan-200.md) · [Галерея](examples/gallery.html) · [Просмотр отчётов](examples/lab.html)
+
+Откройте HTML-файлы локально. В галерее можно менять отделку лампы и диапазон дат, в панели проверки — загрузить собственные отчёты Chromium. Чтобы прочитать один раздел из десяти новых руководств, выполните `node scripts/dm.mjs read dm-automotive 3`.
+
 ## Студия 4.0 · стабильная версия
 
 [**Скачать v4.0.0**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0) · [Команды и форматы](docs/studio.md) · [Пример темы](examples/studio-theme.json)

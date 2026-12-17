@@ -15,3 +15,33 @@ export function sequence(gsap,ScrollTrigger,root,beats){
   });
   return ()=>media.revert();
 }
+
+// Supply a synchronous render callback, e.g. after the next route is ready.
+export async function transition(doc,render){
+  if(!doc.startViewTransition||doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    return render();
+  const view=doc.startViewTransition(render);
+  await view.finished;
+}
+
+// Animate one feedback group across pointer and keyboard input.
+export function feedback(gsap,trigger,targets){
+  const media=gsap.matchMedia();
+  media.add('(prefers-reduced-motion: no-preference)',()=>{
+    const timeline=gsap.timeline({paused:true}).to(targets,{y:-3,stagger:.035,ease:easing.enter,duration:.22});
+    const states=new Set();
+    const clean=[];
+    for(const [event,key,active] of [['focusin','focus',true],['focusout','focus',false],
+      ['pointerenter','hover',true],['pointerleave','hover',false],['pointercancel','hover',false]]){
+      const listener=e=>{
+        if(event==='focusout'&&trigger.contains(e.relatedTarget))return;
+        if(active)states.add(key);else states.delete(key);
+        if(states.size)timeline.play();else timeline.reverse();
+      };
+      trigger.addEventListener(event,listener);
+      clean.push(()=>trigger.removeEventListener(event,listener));
+    }
+    return ()=>clean.forEach(f=>f());
+  });
+  return ()=>media.revert();
+}

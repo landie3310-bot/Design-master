@@ -1,5 +1,7 @@
 # ROADMAP — living priority document
 
+[200-item implementation tracker (RU)](docs/plan-200.md) · [Studio lab on main](docs/lab.md)
+
 This file is the working backlog, not an archive: **it is re-prioritized at every
 release**, and each released item is moved into its area table with the version that
 shipped it. Statuses:

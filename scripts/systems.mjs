@@ -63,7 +63,10 @@ export function audit({file,themeFile,out}){
   if(out)put(out,candidate);
   return {findings,changed:source!==candidate,preview:out};
 }
-export function components({root,query='',out}){
+export function components({root,query='',out,requiredStates={}}){
+  if(!requiredStates||typeof requiredStates!=='object'||Array.isArray(requiredStates)||
+    Object.values(requiredStates).some(v=>!Array.isArray(v)||v.some(x=>typeof x!=='string'||!x.trim())))
+    throw Error('Provide requiredStates by component name');
   const ts=req('typescript'),all=[],unsupported=[];
   for(const path of scan(root,/\.[jt]sx$/)){
     if(/\.(stories|test|spec)\.[jt]sx$/.test(path))continue;
@@ -93,7 +96,17 @@ export function components({root,query='',out}){
   }
   const similar=all.flatMap((c,i)=>all.slice(i+1).filter(d=>d.signature===c.signature).map(d=>[c.name,d.name]));
   if(out)put(out,JSON.stringify({all,unsupported},null,2));
-  return {all,similar,unsupported};
+  const missingStates=[];
+  for(const [name,states] of Object.entries(requiredStates)){
+    const matches=all.filter(c=>c.name===name);
+    if(!matches.length)missingStates.push({name,reason:'not indexed'});
+    for(const c of matches){
+      const available=new Set(c.props.flatMap(p=>p.type==='boolean'?[p.name]:p.variants));
+      const missing=states.filter(x=>!available.has(x));
+      if(missing.length)missingStates.push({name,path:c.path,missing,unresolved:c.unresolved});
+    }
+  }
+  return {all,similar,unsupported,missingStates};
 }
 export function breaking({before,after}){
   const old=JSON.parse(read(before)),next=JSON.parse(read(after)),issues=[];

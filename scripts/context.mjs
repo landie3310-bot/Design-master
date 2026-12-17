@@ -51,6 +51,8 @@ export function focus(brief, options={}) {
 }
 
 function resolveKey(key) {
+  if(/^dm-(?:automotive|luxury|cinematic|portfolio|spatial|story|webgl|kinetic|brand|creative)$/.test(key))
+    return 'orchestrator/specialists/'+key.slice(3)+'/SKILL.md';
   if(key==='static-state-pass') return entry(graph.stages[6].static.owner);
   const stage=key.match(/^stage([1-7])$/);
   if (stage) {

@@ -14,7 +14,7 @@ Once per online session run `node scripts/dm.mjs check-update`. Only on update_a
 
 Run `node scripts/dm.mjs focus "short non-sensitive brief"` (Node 22+). Verify intent, scope, conflicts. Split platforms. Offline fallback: graph.json and orchestrator/protocol.md. Use `read R32` then section number. Keep warnings and prerequisites. One owner plus one optional specialist per stage, ≤5 files. R0 one check. R7/R19 concepts only. Announce escalation.
 
-Seven-stage builds: use `direction "brief" [project]`. Approve signature, palette, type and exclusions before coding (user or logged Execute rationale). Freeze verified work. Challenge generic grids, stock copy, nested cards and unearned claims. Use static-state-pass when motion excluded. Check browser states, keyboard, contrast, overflow, copy, motion preferences and relevant data. Inspect frames at two widths, challenge three weaknesses, verify repairs (≤2 rounds/stage). Follow docs/verification.md for capture, flows and review --verify. Studio tools: docs/studio.md. Preserve checks.
+Seven-stage builds: use `direction "brief" [project]`. Approve signature, palette, type and exclusions before coding (user or logged Execute rationale). Freeze verified work. Challenge generic grids, stock copy, nested cards and unearned claims. Use static-state-pass when motion excluded. Check browser states, keyboard, contrast, overflow, copy, motion preferences and relevant data. Inspect frames at two widths, challenge three weaknesses, verify repairs (≤2 rounds/stage). Follow docs/verification.md for capture, flows and review --verify. Read one matching guide. Use docs/lab.md for advanced checks.
 
 Report owners, decisions, constraints, evidence, fixes and gaps per orchestrator/protocol.md. Never invent proof.
 

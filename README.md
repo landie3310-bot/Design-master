@@ -22,6 +22,10 @@ Turn a brief into a build plan, select the right references and test the interfa
 
 </div>
 
+**On main, after v4.0.0** · [Studio lab](docs/lab.md) · [200-item tracker (RU)](docs/plan-200.md) · [Gallery](examples/gallery.html) · [Review desk](examples/lab.html)
+
+Open the HTML files locally. Try switching finishes and date ranges, then load your own Chromium reports in the review desk. Read one of ten art direction guides on demand with `node scripts/dm.mjs read dm-automotive 3`.
+
 ## Studio 4.0 · stable release
 
 [**Get v4.0.0**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0) · [Commands and formats](docs/studio.md) · [Example theme](examples/studio-theme.json)
