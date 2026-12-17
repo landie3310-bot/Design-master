@@ -24,7 +24,9 @@ Turn a brief into a build plan, select the right references and test the interfa
 
 ## Studio 4.0 · preview
 
-[**Get v4.0.0-alpha.1**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.1) · [Commands and formats](docs/studio.md) · [Example theme](examples/studio-theme.json)
+[**Get v4.0.0-alpha.2**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.2) · [Commands and formats](docs/studio.md) · [Example theme](examples/studio-theme.json)
+
+Explore [30 GSAP studies](examples/motion.html), choose from ten art direction guides with `direction "Automotive landing with Three.js"`, or [preview a CSS fix](docs/studio.md#repair-preview) across seven widths. The original HTML stays untouched.
 
 Test local HTML at seven widths, compare accessibility trees and identify regressions. Keep approved design decisions in the project. Request only reference pages missing from the current session.
 

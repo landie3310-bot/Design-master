@@ -1,5 +1,9 @@
 # ORCHESTRATOR-CHANGELOG — behavior diffs
 
+## 4.0.0-alpha.2
+
+Add ten art direction guides, a 30-study motion gallery and CSS repair previews against a seven-width baseline.
+
 ## 4.0.0-alpha.1
 
 Studio preview adds command-aware negation, bounded reference packets, local decision history, theme and asset tools, seven-width Chromium checks, axe findings and ARIA deltas. See [Studio](docs/studio.md).

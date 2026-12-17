@@ -1,0 +1,112 @@
+[
+  {
+    "key": "automotive",
+    "cues": "Porsche|automotive|автомоб|автосал",
+    "principle": "Model recognition",
+    "concepts": [
+      "Crop a static three-quarter view against a low horizon. Reserve clear space above the roofline for the model name.",
+      "Anchor the screen to a detail of the wheel or headlight. Pair the detail with a matching full silhouette and one configuration action."
+    ],
+    "check": "Cover the badge and headline. Check that the vehicle family is still identifiable. Test a long trim name at 320px.",
+    "guard": "Keep the primary action outside the canvas. Provide a poster with the same crop."
+  },
+  {
+    "key": "luxury",
+    "cues": "luxury|премиаль|ювелир",
+    "principle": "Material fidelity",
+    "concepts": [
+      "Pair a macro surface with a compact caption and calm outer margin. Draw the price and action onto a shared baseline.",
+      "Use a catalogue spread with a full object opposite a narrow column of material and provenance details."
+    ],
+    "check": "Read the smallest label over both extremes of the photo. Verify product claims against supplied copy.",
+    "guard": "Avoid invented scarcity, gold tints on neutral materials and decorative seals."
+  },
+  {
+    "key": "cinematic",
+    "cues": "cinematic|кинематограф|синемат",
+    "principle": "Continuity",
+    "concepts": [
+      "Hold one subject in a stable frame. Change the surrounding light at each narrative beat.",
+      "Cut from a wide establishing frame to a matched close-up using a repeated edge as the transition axis."
+    ],
+    "check": "Scrub across each cut in both directions. Check for blank frames and duplicate titles.",
+    "guard": "Keep a linear reading order when transitions are disabled."
+  },
+  {
+    "key": "portfolio",
+    "cues": "portfolio|портфолио",
+    "principle": "Work discovery",
+    "concepts": [
+      "Lead with one complete project and a measurable role, then expose the remaining index.",
+      "Use a typographic project list alongside a fixed preview. On touch, place thumbnails inside rows."
+    ],
+    "check": "Reach a case study and return with the same list position and focus.",
+    "guard": "No hover-only project links or fabricated clients."
+  },
+  {
+    "key": "spatial",
+    "cues": "spatial|пространствен|xr interface",
+    "principle": "Depth and legibility",
+    "concepts": [
+      "Arrange a near control plane and a distant context plane. Keep labels screen-aligned.",
+      "Use a flat overview with one selectable depth slice and a persistent orientation marker."
+    ],
+    "check": "Verify that labels stay readable during rotation and that the camera can be reset.",
+    "guard": "Offer a keyboard-accessible 2D list for every selectable object."
+  },
+  {
+    "key": "story",
+    "cues": "storytelling|сторител|истори[яю] продукт",
+    "principle": "Product narrative",
+    "concepts": [
+      "Connect a specific problem to one product detail and finish with proof and an action.",
+      "Open with an outcome. Let each following section unpack one contributing design decision."
+    ],
+    "check": "Read only the section headings. Verify a coherent chain from need to outcome.",
+    "guard": "Use supplied evidence only. Keep the final action reachable without scrolling effects."
+  },
+  {
+    "key": "webgl",
+    "cues": "webgl|three ?js|3[dд]",
+    "principle": "Surface and lighting",
+    "concepts": [
+      "Start with a neutral rough surface under a broad key. Add one rim light to separate the silhouette.",
+      "Use an orthographic exploded view with material-coded parts and explicit labels."
+    ],
+    "check": "Check the darkest contour, texture seams and framing at both aspect extremes. Lose context and verify recovery.",
+    "guard": "Serve a static fallback and keep commerce controls in HTML."
+  },
+  {
+    "key": "kinetic",
+    "cues": "kinetic|кинетическ|motion typography",
+    "principle": "Reading rhythm",
+    "concepts": [
+      "Group words by meaning and reveal each group from a shared baseline.",
+      "Hold the body still and vary the weight of a single emphasis word at the transition."
+    ],
+    "check": "Interrupt a reveal and resize mid-line. Confirm complete copy remains available to assistive technology.",
+    "guard": "Preserve one semantic text source and show the final phrase immediately in reduced motion."
+  },
+  {
+    "key": "brand",
+    "cues": "brand identity|айдентик|фирменн",
+    "principle": "Identity at scale",
+    "concepts": [
+      "Derive spacing and graphic proportions from an approved mark. Test a monochrome lockup.",
+      "Lead with a distinct type hierarchy and repeat a single motif in navigation and print."
+    ],
+    "check": "Verify one-color, inverse and tiny-icon use. Document clear space relative to the mark.",
+    "guard": "Preserve supplied artwork and license constraints."
+  },
+  {
+    "key": "creative",
+    "cues": "creative developer|эксперименталь|креативн",
+    "principle": "Interaction as explanation",
+    "concepts": [
+      "Use one gesture to reveal a hidden relationship between two elements.",
+      "Make one property of the product directly adjustable and reflect it in a live example."
+    ],
+    "check": "Test first use without instructions and complete the same task using a keyboard.",
+    "guard": "Keep native navigation, scrolling and an obvious reset."
+  }
+]

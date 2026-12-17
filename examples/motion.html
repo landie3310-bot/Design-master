@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion studies · Design Master</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191918;color:#eee9df;font:16px system-ui}
+header,main{max-width:1120px;margin:auto;padding:20px}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+button,select{font:inherit;background:#262725;color:white;border:1px solid #aaa;padding:10px 14px}
+main{overflow:hidden}article{position:relative;isolation:isolate;min-height:65vh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:5%;background:#eee9df;color:#22231f}
+h1{font:normal clamp(40px,8vw,112px)/.93 Georgia;letter-spacing:-.06em;margin:0}span{display:inline-block}
+svg{position:absolute;width:58%;right:2%;bottom:6%;z-index:-1;max-height:80%}
+article button{align-self:flex-start}p{letter-spacing:.12em;font-size:12px}
+body.scroll{padding-bottom:90vh}body.scroll main{margin-top:42vh}
+@media(max-width:600px){svg{width:85%;bottom:19%}article{min-height:66vh}}
+</style>
+<header><strong>DM / Motion studies</strong><select aria-label="Study"></select><button id="restart">Replay</button></header>
+<main><article data-part="panel"><div><p data-part="caption">OBJECTS &nbsp; / &nbsp; 01</p>
+<h1 data-part="title"><span data-part="words">Form</span><br><span data-part="words">in</span> <span data-part="words">motion.</span></h1></div>
+<svg data-part="object" viewBox="0 0 480 430" aria-label="Vermilion folded ribbon" role="img">
+<path fill="#8f301b" d="M75 328 165 56 422 137 334 392Z"/>
+<path fill="#d84c21" fill-rule="evenodd" d="M74 326 171 38 460 142 359 417ZM164 286 218 129 370 184 317 338Z"/>
+<path fill="#ff7540" d="M74 326 164 286 317 338 359 417Z"/>
+<path fill="#a53210" d="M370 184 460 142 359 417 317 338Z"/></svg>
+<button data-part="button">Replay <span data-part="arrow">↗</span></button></article></main>
+<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+<script type="module">
+import {scenes,mount} from './motion.mjs';
+const select=document.querySelector('select');
+for(const key of Object.keys(scenes))select.add(new Option(key,key));
+function show(){
+  window.study?.destroy();
+  document.body.classList.toggle('scroll',select.value.startsWith('scroll-'));
+  window.study=mount(window.gsap,document.querySelector('main'),select.value);
+}
+select.onchange=show;
+document.querySelectorAll('button').forEach(b=>b.onclick=show);
+show();
+</script></html>

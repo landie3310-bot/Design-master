@@ -29,7 +29,7 @@ jobs:
       - name: Install optional browser and MCP test dependencies
         run: >-
           npm install --no-save --ignore-scripts --no-package-lock
-          axe-core@4.10.3 playwright@1.62.1 @modelcontextprotocol/sdk@1.32.2
+          gsap@3.13.0 axe-core@4.10.3 playwright@1.62.1 @modelcontextprotocol/sdk@1.32.2
           @playwright/mcp@0.0.81 chrome-devtools-mcp@1.16.0
       - name: Check official SDK and external tool discovery
         timeout-minutes: 3
@@ -58,9 +58,9 @@ jobs:
           node scripts/dm.mjs summary demo-390/captures/review.json > demo-390/captures/summary.json
           node -e "require('fs').writeFileSync('screen.json',JSON.stringify(require('./demo-390/capture.json').states.default))"
           node scripts/dm.mjs matrix screen.json matrix
-          zip -q -r design-master-demo-4.0.0-alpha.1.zip matrix
+          zip -q -r design-master-demo-4.0.0-alpha.2.zip matrix
           cd demo-390/captures
-          zip -q ../../design-master-demo-4.0.0-alpha.1.zip *.png review.json summary.json
+          zip -q ../../design-master-demo-4.0.0-alpha.2.zip *.png review.json summary.json
       - name: Build and verify Lite
         run: python3 scripts/build-lite.py
       - uses: actions/upload-artifact@v4
@@ -68,11 +68,11 @@ jobs:
           name: lite
           path: |
             design-master-lite-*.zip*
-            design-master-demo-4.0.0-alpha.1.zip
+            design-master-demo-4.0.0-alpha.2.zip
           if-no-files-found: error
 
   upstream:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release Design Master 4.0.0-alpha.1')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release Design Master 4.0.0-alpha.2')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -96,7 +96,7 @@ jobs:
 
   release:
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 4.0.0-alpha.1'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 4.0.0-alpha.2'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -108,8 +108,8 @@ jobs:
         with:
           name: lite
       - name: Confirm the transferred archive
-        run: sha256sum -c design-master-lite-4.0.0-alpha.1.zip.sha256
+        run: sha256sum -c design-master-lite-4.0.0-alpha.2.zip.sha256
       - name: Publish the tested revision
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create --prerelease v4.0.0-alpha.1 design-master-demo-4.0.0-alpha.1.zip design-master-lite-4.0.0-alpha.1.zip design-master-lite-4.0.0-alpha.1.zip.sha256 --target "$GITHUB_SHA" --title "Design Master 4.0.0-alpha.1 · Studio preview" --notes-file docs/studio.md
+        run: gh release create --prerelease v4.0.0-alpha.2 design-master-demo-4.0.0-alpha.2.zip design-master-lite-4.0.0-alpha.2.zip design-master-lite-4.0.0-alpha.2.zip.sha256 --target "$GITHUB_SHA" --title "Design Master 4.0.0-alpha.2 · Studio preview" --notes-file docs/studio.md

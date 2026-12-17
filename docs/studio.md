@@ -1,6 +1,22 @@
-# Design Master 4.0.0-alpha.1 · Studio
+# Design Master 4.0.0-alpha.2 · Studio
 
 This preview adds a local design workflow. Stable 3.9 remains available. Use a fresh checkout with Node 22+. Run all examples from the library directory. Replace example paths with your own trusted project paths. Generated evidence can contain page text and images. Keep private captures local.
+
+## Art direction and motion
+
+Run `node scripts/dm.mjs direction "Automotive landing with Three.js" ../project`. The project path is optional. The command consults ten local guides and returns matching checks, two layout alternatives when available, approved decisions and project conventions. Review all proposals against exclusions. Brief classification uses word patterns. Adapt the copy to the user's language.
+
+Install gsap@3.13.0 locally and serve the trusted checkout on loopback with `python3 -m http.server 8080 --bind 127.0.0.1`. Open http://127.0.0.1:8080/examples/motion.html. Switch studies, replay or scroll. All 30 use one shared specimen. The three depth demonstrations use CSS transforms. For similar work, import mount from examples/motion.mjs, supply the data-part elements in the specimen, and call destroy on teardown. Reduced motion keeps the final layout. Remount after changing breakpoints for the mobile tuning.
+
+## Repair preview
+
+Run `node scripts/dm.mjs preview repairs.json NEW_DIR` with the same local url and ready fields as matrix plus these keys
+
+```json
+{"protectedIds":["logo"],"rules":[{"id":"product","fix":"fit"}]}
+```
+
+Choose fit, wrap, target, media or expand. Preview runs the same seven widths before and after injecting CSS in the browser. It saves candidate.css only if at least one finding improves, with no new blocker, increased hint count per width or ARIA change. Inspect both sets of images, including protected content. The ID guard blocks direct targeting only. No project file is edited. Findings are heuristic and a successful preview still needs visual review.
 
 ## From brief to references
 
@@ -63,4 +79,4 @@ Assets groups exact duplicates up to 32 MiB each and counts larger files separat
 
 ## Preview limits
 
-There is no automatic project rewrite, remote model invocation, full-task token claim or independent visual score. The preview keeps the existing 35 route owners. Remaining work includes independent evaluation, broader language support, profile installers, motion examples, external MCP integrations and validated visual repair.
+There is no automatic project rewrite, remote model invocation, full-task token claim or independent visual score. The preview keeps the existing 35 route owners. Remaining work includes independent evaluation, broader language support, profile installers, WebGL motion examples, external MCP integrations and validated visual repair.

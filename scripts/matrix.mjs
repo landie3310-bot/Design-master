@@ -59,7 +59,7 @@ function layout(){
   return hints;
 }
 
-export async function matrix(config,dir){
+export async function matrix(config,dir,patch=''){
   const {url,ready}=config;
   if(new URL(url).protocol!=='file:'||!ready?.trim()) throw Error('Use a trusted local file URL and ready selector');
   const require=createRequire(import.meta.url);
@@ -80,6 +80,7 @@ export async function matrix(config,dir){
       await page.route('**/*',r=>/^(file|data|blob):/.test(r.request().url())?r.continue():r.abort());
       await page.goto(url,{timeout:10000});
       await page.locator(ready).waitFor({state:'visible',timeout:5000});
+      if(patch) await page.addStyleTag({content:patch});
       await page.evaluate(()=>document.fonts.ready);
       const screen=await page.evaluate(probe);
       const hints=await page.evaluate(layout);
@@ -110,4 +111,33 @@ export async function matrix(config,dir){
     writeFileSync(join(dir,'matrix.json'),JSON.stringify(report,null,2));
     return {pass:rows.every(r=>!r.blockers.length),rows:rows.map(r=>({width:r.width,blockers:r.blockers.length,hints:r.hints.length}))};
   }finally{await browser.close();}
+}
+
+// Render a temporary CSS candidate in the browser. Never write into the application.
+export async function preview(config,dir){
+  const {rules,protectedIds=[]}=config;
+  const valid=id=>typeof id==='string'&&/^[a-zA-Z][\w-]{0,80}$/.test(id);
+  const patches={
+    wrap:'min-inline-size:0;overflow-wrap:anywhere;',
+    fit:'box-sizing:border-box;max-inline-size:100%;',
+    media:'max-inline-size:100%;block-size:auto;',
+    target:'min-inline-size:24px;min-block-size:24px;',
+    expand:'block-size:auto;max-block-size:none;'
+  };
+  if(!Array.isArray(protectedIds)||!protectedIds.every(valid)||!Array.isArray(rules)||!rules.length||rules.length>10)
+    throw Error('Expected 1–10 candidate rules and a list of protected IDs');
+  const css=rules.map(({id,fix})=>{
+    if(!valid(id)||protectedIds.includes(id)||!Object.hasOwn(patches,fix)) throw Error('Invalid or protected target');
+    return '#'+id+'{'+patches[fix]+'}';
+  }).join('\n');
+  mkdirSync(dir);
+  const before=join(dir,'before'),after=join(dir,'after');
+  await matrix(config,before);
+  await matrix(config,after,css);
+  const report=path=>JSON.parse(read(join(path,'matrix.json')));
+  const delta=compareMatrix(report(before),report(after));
+  const improved=delta.pass&&delta.rows.every(r=>!r.ariaChanged&&r.hintsDelta<=0)&&
+    delta.rows.some(r=>r.resolved.length>0||r.hintsDelta<0);
+  if(improved) writeFileSync(join(dir,'candidate.css'),css+'\n',{flag:'wx'});
+  return {pass:improved,decision:improved?'inspect candidate before applying':'discard',delta};
 }

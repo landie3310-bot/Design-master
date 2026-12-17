@@ -8,11 +8,13 @@ function count(lo,hi=lo) {
   if (args.length<lo || args.length>hi) throw Error('Wrong argument count. See --help');
 }
 async function run() {
-  if(['theme','assets','model','matrix','delta'].includes(command)){
+  if(command==='direction'){count(1,2);return (await import('./direction.mjs')).direction(...args);}
+  if(['theme','assets','model','matrix','preview','delta'].includes(command)){
     const json=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''));
-    if(command==='matrix'||command==='delta'){
+    if(command==='matrix'||command==='preview'||command==='delta'){
       count(2);
-      const {matrix,compareMatrix}=await import('./matrix.mjs');
+      const {matrix,compareMatrix,preview}=await import('./matrix.mjs');
+      if(command==='preview') return preview(json(args[0]),args[1]);
       return command==='matrix'?matrix(json(args[0]),args[1]):compareMatrix(...args.map(json));
     }
     const {theme,inventory,model}=await import('./design.mjs');
@@ -45,6 +47,8 @@ async function run() {
   const {focus,read}=await import('./context.mjs');
   const help = [
     'Design Master '+graph.orchestrator_version,
+    'direction "brief" [project]',
+    'preview repairs.json NEW_DIR',
     'matrix config.json NEW_DIR | delta old/matrix.json new/matrix.json',
     'theme theme.json [--css] | assets PROJECT | model file.glb',
     'dispatch "brief" | packet pages.json | baseline',

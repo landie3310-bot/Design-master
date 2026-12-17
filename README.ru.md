@@ -24,7 +24,9 @@
 
 ## Студия 4.0 · предварительная сборка
 
-[**Скачать v4.0.0-alpha.1**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.1) · [Команды и форматы](docs/studio.md) · [Пример темы](examples/studio-theme.json)
+[**Скачать v4.0.0-alpha.2**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.2) · [Команды и форматы](docs/studio.md) · [Пример темы](examples/studio-theme.json)
+
+Откройте [30 примеров GSAP](examples/motion.html), подберите одно из десяти направлений через `direction "Сайт Porsche с Three.js"` или [проверьте CSS-правку](docs/studio.md#repair-preview) на семи ширинах. Исходный HTML останется без изменений.
 
 Проверьте локальный HTML на семи ширинах, сравните дерево доступности до и после правки и найдите регрессии. Сохраните утверждённые решения в папке проекта. Загружайте только страницы справочника, которых ещё нет в контексте.
 
