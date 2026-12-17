@@ -24,7 +24,7 @@
 
 ## Студия 4.0 · предварительная сборка
 
-[**Скачать v4.0.0-alpha.2**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.2) · [Команды и форматы](docs/studio.md) · [Пример темы](examples/studio-theme.json)
+[**Скачать v4.0.0-alpha.3**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.3) · [Команды и форматы](docs/studio.md) · [Пример темы](examples/studio-theme.json)
 
 Откройте [30 примеров GSAP](examples/motion.html), подберите одно из десяти направлений через `direction "Сайт Porsche с Three.js"` или [проверьте CSS-правку](docs/studio.md#repair-preview) на семи ширинах. Исходный HTML останется без изменений.
 
@@ -37,6 +37,10 @@
 | Найти тяжёлые файлы и копии | `assets ./public` |
 | Посчитать треугольники | `model ./public/lamp.glb` |
 | Сравнить два прогона | `delta before/matrix.json after/matrix.json` |
+
+**Лаборатория** · [50 заданий](examples/study-50.json) · [Слепое сравнение](docs/studio.md#independent-evaluation) · [Изображения и GLB](docs/studio.md#asset-processing)
+
+На 70 запросах средний стартовый расход снизился с **815 до 589 токенов** в [CI второй альфы](https://github.com/landie3310-bot/Design-master/actions/runs/50010272861). Все планы совпали. Замер включает только инструкцию и первый ответ.
 
 Ниже приведены ссылки на стабильную ветку 3.9. Для команд студии скачайте предварительную сборку.
 

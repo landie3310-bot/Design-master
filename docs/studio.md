@@ -1,4 +1,4 @@
-# Design Master 4.0.0-alpha.2 · Studio
+# Design Master 4.0.0-alpha.3 · Studio
 
 This preview adds a local design workflow. Stable 3.9 remains available. Use a fresh checkout with Node 22+. Run all examples from the library directory. Replace example paths with your own trusted project paths. Generated evidence can contain page text and images. Keep private captures local.
 
@@ -76,6 +76,31 @@ node scripts/dm.mjs model ../project/public/lamp.glb
 Theme supports opaque sRGB, hex colors, numbers, px/rem dimensions and whole-token aliases. Contrast pairs use [foreground, background, minimum] with a default of 4.5. CSS export refuses failing pairs. Use root for global variables or another name for a data-theme selector. This is a DTCG subset.
 
 Assets groups exact duplicates up to 32 MiB each and counts larger files separately. It skips hidden entries, dependency and build folders. Model reads glTF 2 JSON or GLB headers without fetching dependencies. Triangle counts describe mesh definitions before instancing. Use Khronos validation separately.
+
+## Asset processing
+
+Install only the optional packages you use. CI exercises sharp@0.34.3, svgo@4.0.0 and gltf-validator@2.0.0-dev.3.10.
+
+```sh
+node scripts/dm.mjs picture photo.jpg new-images
+node scripts/dm.mjs vector icon.svg new-icon.svg
+node scripts/dm.mjs validate-model scene.glb
+```
+
+Picture emits AVIF, WebP and a manifest with srcset candidates up to 1920px. Inspect crops, compression and color before deploying. Vector makes conservative changes to trusted SVG and keeps the original bytes if smaller. It is not a sanitizer. The model check uses Khronos validation without fetching external resources. Use a self-contained GLB for a complete resource check.
+
+## Independent evaluation
+
+```sh
+node scripts/dm.mjs study prepare new-study 12 1
+node scripts/dm.mjs study score new-study
+```
+
+Omit the last two arguments to schedule 50 prompts with three repeats for each of control, 3.9.0 and this preview. The smaller example uses the first 12 prompts of the new bank. The legacy routing briefs remain separate. Preparation makes local files only. It never calls a model.
+
+An operator uses private/key.json to run each ticket in a clean session with the same model, settings, time allowance and tools. Use the same seed across variants in each prompt and repeat when supported. Only load the assigned checkout. For each id, record model, settings fingerprint, elapsedMs, fixes and turns with inputTokens and outputTokens in private/usage.json. Count all turns, including tools. Keep the key and usage records away from raters.
+
+Share identical capture conditions and scrubbed outputs labeled by random id with independent reviewers. Record an agreed integer from 1 to 5 in each blind/ratings.json field. Use visual craft (25%), brief fit (20%), originality and function (15% each), responsive behavior (10%), speed, access and code quality (5% each). A 1 indicates failure, 3 meets requirements and 5 is exceptional. Keep evidence and disagreements alongside the study. Score checks structure and pairing, not authenticity. A complete report computes means and paired differences with a 2,000-draw prompt-level bootstrap interval. Small pilots are exploratory. Never present fixtures as independent results.
 
 ## Preview limits
 

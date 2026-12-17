@@ -1,5 +1,9 @@
 # ORCHESTRATOR-CHANGELOG — behavior diffs
 
+## 4.0.0-alpha.3
+
+Add a 50-task blind study, paired analysis, raster and vector processing, glTF validation and editorial-state disambiguation.
+
 ## 4.0.0-alpha.2
 
 Add ten art direction guides, a 30-study motion gallery and CSS repair previews against a seven-width baseline.

@@ -24,7 +24,7 @@ Turn a brief into a build plan, select the right references and test the interfa
 
 ## Studio 4.0 · preview
 
-[**Get v4.0.0-alpha.2**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.2) · [Commands and formats](docs/studio.md) · [Example theme](examples/studio-theme.json)
+[**Get v4.0.0-alpha.3**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.3) · [Commands and formats](docs/studio.md) · [Example theme](examples/studio-theme.json)
 
 Explore [30 GSAP studies](examples/motion.html), choose from ten art direction guides with `direction "Automotive landing with Three.js"`, or [preview a CSS fix](docs/studio.md#repair-preview) across seven widths. The original HTML stays untouched.
 
@@ -37,6 +37,10 @@ Test local HTML at seven widths, compare accessibility trees and identify regres
 | Locate large and duplicate files | `assets ./public` |
 | Count triangles | `model ./public/lamp.glb` |
 | Compare runs | `delta before/matrix.json after/matrix.json` |
+
+**Evaluation lab** · [50 tasks](examples/study-50.json) · [Blind study protocol](docs/studio.md#independent-evaluation) · [Image and GLB tools](docs/studio.md#asset-processing)
+
+Startup on 70 bilingual requests averaged **815 → 589 tokens** in [alpha 2 CI](https://github.com/landie3310-bot/Design-master/actions/runs/50010272861) with identical plans. This covers the skill entry and first response only.
 
 The downloads below point to stable 3.9. Use the preview for Studio commands.
 

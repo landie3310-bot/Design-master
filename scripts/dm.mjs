@@ -8,6 +8,18 @@ function count(lo,hi=lo) {
   if (args.length<lo || args.length>hi) throw Error('Wrong argument count. See --help');
 }
 async function run() {
+  if(command==='study'){
+    count(2,4);
+    const {prepare,scoreDir}=await import('./study.mjs');
+    if(args[0]==='prepare') return prepare(args[1],...args.slice(2).map(Number));
+    if(args[0]==='score'&&args.length===2) return scoreDir(args[1]);
+    throw Error('Use study prepare DIR [briefs] [repeats] or study score DIR');
+  }
+  if(['picture','vector','validate-model'].includes(command)){
+    count(command==='validate-model'?1:2);
+    const {picture,vector,validateModel}=await import('./optimize.mjs');
+    return command==='picture'?picture(...args):command==='vector'?vector(...args):validateModel(...args);
+  }
   if(command==='direction'){count(1,2);return (await import('./direction.mjs')).direction(...args);}
   if(['theme','assets','model','matrix','preview','delta'].includes(command)){
     const json=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''));
@@ -47,6 +59,8 @@ async function run() {
   const {focus,read}=await import('./context.mjs');
   const help = [
     'Design Master '+graph.orchestrator_version,
+    'picture IMAGE NEW_DIR | vector SVG NEW_SVG | validate-model MODEL',
+    'study prepare NEW_DIR [briefs] [repeats] | study score DIR',
     'direction "brief" [project]',
     'preview repairs.json NEW_DIR',
     'matrix config.json NEW_DIR | delta old/matrix.json new/matrix.json',

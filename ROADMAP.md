@@ -55,7 +55,7 @@ Plan and review boundaries, static polish, product-page routing, startup measure
 
 ## 4.0 preview
 
-[Alpha 1](docs/studio.md) covers local reference budgets, decisions, design tokens, asset inspection and browser evidence. No stable promotion until independent comparisons are reviewed. Next: motion fixtures and project-aware direction, repair previews with protected-file checks, verified optional adapters and profile installs.
+[Alpha 1](docs/studio.md) covers local reference budgets, decisions, design tokens, asset inspection and browser evidence. No stable promotion until independent comparisons are reviewed. Alpha 2 adds art direction, motion studies and CSS previews. Alpha 3 adds a 50-brief study kit and asset processing. Next: collect reviewed observations, add verified optional MCP adapters, real-device measurements and profile installs.
 
 ## Live priority backlog after v3.9 (short list; everything else waits below)
 
