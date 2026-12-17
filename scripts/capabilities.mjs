@@ -37,7 +37,7 @@ export async function browserProbe(){
   try{
     const {chromium}=createRequire(import.meta.url)('playwright');
     stage='launch';
-    browser=await chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined,timeout:15000});
+    browser=await chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined,timeout:45000});
     stage='render';
     const page=await browser.newPage({offline:true,reducedMotion:'reduce',deviceScaleFactor:1});
     page.setDefaultTimeout(5000);
@@ -59,7 +59,9 @@ export async function browserProbe(){
     stage='motion';
     if(!await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)) throw Error();
     return {pass:true,target:'browser',version:browser.version(),pngWidths:widths,keyboard:true,reducedMotion:true};
-  }catch{
+  }catch(error){
+    if(stage==='launch'&&error?.name==='TimeoutError')
+      return {pass:false,target:'browser',stage,hint:'Chromium launch timed out after 45s. Check runner load and DM_CHROMIUM'};
     return {pass:false,target:'browser',stage,hint:stage==='load'?'Install Playwright in the checkout':
       stage==='launch'?'Check Chromium or DM_CHROMIUM':'Check rendering, keyboard and motion support'};
   }finally{await browser?.close().catch(()=>{});}
