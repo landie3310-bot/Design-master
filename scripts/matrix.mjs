@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -94,6 +95,7 @@ export async function gapHints(page,gaps){
 export async function matrix(config,dir,patch=''){
   const {url,ready}=config;
   if(new URL(url).protocol!=='file:'||!ready?.trim()) throw Error('Use a trusted local file URL and ready selector');
+  const source=sha(new URL(url).href+'\n'+ready+'\n'+sha(readFileSync(fileURLToPath(url))));
   const require=createRequire(import.meta.url);
   const {chromium}=require('playwright');
   const axe=require('axe-core');
@@ -141,7 +143,7 @@ export async function matrix(config,dir,patch=''){
       rows.push({width,blockers,violations,hints:[...screen.issues,...hints],aria:sha(aria),image:sha(image),timing:frameStats(intervals)});
       await page.close();
     }
-    const report={schema:1,conditions,rows};
+    const report={schema:1,source,patched:!!patch,conditions,rows};
     writeFileSync(join(dir,'matrix.json'),JSON.stringify(report,null,2));
     return {pass:rows.every(r=>!r.blockers.length),rows:rows.map(r=>({width:r.width,blockers:r.blockers.length,hints:r.hints.length}))};
   }finally{await browser.close();}

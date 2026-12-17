@@ -1,9 +1,11 @@
 import {chromium} from 'playwright';
 import { mkdirSync,writeFileSync,readFileSync } from 'node:fs';
-import { join,relative,isAbsolute,sep } from 'node:path';
+import { dirname,join,relative,isAbsolute,sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { realpathSync } from 'node:fs';
-import { preview,frameStats,gapHints } from './matrix.mjs';
+import { realpathSync,lstatSync,mkdtempSync,rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { preview,frameStats,gapHints,widths } from './matrix.mjs';
 import { contrast } from './quality.mjs';
 const write=(file,data)=>writeFileSync(file,JSON.stringify(data,null,2),{flag:'wx'});
 async function local(config,run){
@@ -198,37 +200,13 @@ export async function stress(config){
       if(mode==='insets'&&data.insets?.join()!=='44,20,34,20')throw Error('Chromium failed to apply safe area variables');
       if(data.hero&&previousHeroes.includes(data.hero))data.hints.push({rule:'hero-repeat',shape:data.hero});
       const file=mode+'.png';
-      await page.screenshot({path:join(out,file),animations:'disabled'});
-      rows.push({mode,width,height,file,...data});
+      const image=hash(await page.screenshot({path:join(out,file),animations:'disabled'}));
+      rows.push({mode,width,height,file,image,...data});
       if(mode==='insets')await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
     }
     await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'});
     await open();
-    const order=[];
-    const count=await page.evaluate(()=>[...document.querySelectorAll('button,input,select,textarea,a[href],[tabindex],[contenteditable]')].filter(e=>
-      e.tabIndex>=0&&!e.matches(':disabled')&&!e.closest('[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility==='visible').length);
-    const limit=Math.min(512,count+3);
-    for(let i=0;i<limit;i++){
-      await page.keyboard.press('Tab');
-      order.push(await page.evaluate(()=>{
-        const e=document.activeElement;
-        return {id:e.id,tag:e.tagName,index:[...document.querySelectorAll('*')].indexOf(e),inModal:!!e.closest('dialog[open],[aria-modal=true]')};
-      }));
-    }
-    const reverse=[];
-    for(let i=0;i<order.length;i++){
-      await page.keyboard.press('Shift+Tab');
-      reverse.push(await page.evaluate(()=>[...document.querySelectorAll('*')].indexOf(document.activeElement)));
-    }
-    const visited=new Set(order.filter(e=>e.tag!=='BODY').map(e=>e.index));
-    const truncated=count+3>limit;
-    const bodyIndex=await page.evaluate(()=>[...document.querySelectorAll('*')].indexOf(document.body));
-    const back=new Set(reverse.filter(i=>i>=0&&i!==bodyIndex));
-    const asymmetric=[...new Set([...visited,...back])].filter(i=>visited.has(i)!==back.has(i));
-    const repeated=order.find((e,i)=>e.tag!=='BODY'&&!e.inModal&&i>=2&&
-      order[i-1].index===e.index&&order[i-2].index===e.index);
-    const possibleTrap=visited.size<Math.min(limit,count)||!!repeated||(!truncated&&!!asymmetric.length);
-    const focusCoverage={truncated,visited:visited.size,controls:count,reverseVisited:back.size,asymmetric,stuck:repeated?(repeated.id||'index-'+repeated.index):null};
+    const {order,reverse,possibleTrap,focusCoverage}=await walkFocus(page);
     let dialog;
     if(dialogTrigger){
       await page.locator(dialogTrigger).focus();
@@ -245,7 +223,7 @@ export async function stress(config){
       dialog={entered,contained,closed:!await modal.isVisible(),returned:await page.locator(dialogTrigger).evaluate(e=>e===document.activeElement)};
     }
     const breaks=rows.filter(x=>x.overflow).map(x=>x.width);
-    const result={pass:!breaks.length&&!focusCoverage.stuck&&(!dialog||Object.values(dialog).every(Boolean)),rows,breaks,order,reverse,possibleTrap,focusCoverage,dialog};
+    const result={source:target(config),pass:!breaks.length&&!focusCoverage.stuck&&!focusCoverage.cycles.length&&(!dialog||Object.values(dialog).every(Boolean)),rows,breaks,order,reverse,possibleTrap,focusCoverage,dialog};
     write(join(out,'stress.json'),result);
     return {pass:result.pass,breaks,dialog,possibleTrap,focusCoverage,findings:rows.reduce((n,x)=>n+(x.hints?.length??0),0)};
   });
@@ -307,21 +285,84 @@ export async function trace(config){
     return {pass:!failures.length,failures,timing,cpu,paint,...rest};
   });
 }
-export function report({matrix,stress,out}){
-  const m=JSON.parse(readFileSync(matrix,'utf8')),s=JSON.parse(readFileSync(stress,'utf8'));
-  if(m.schema!==1||m.rows.length!==7||!s.rows?.length)throw Error('Missing evidence');
-  const checks=[
-    ['1.4.10','reflow',s.breaks.length?'fail':'sampled'],
-    ['2.1.2','focus traps',s.possibleTrap||s.focusCoverage?.truncated?'review':'sampled'],
-    ['2.4.3','dialog focus',!s.dialog?'untested':Object.values(s.dialog).every(Boolean)?'sampled':'fail'],
-    ['3.3.1','error descriptions',s.rows.some(x=>x.forms?.length)?'review':'manual'],
-    ['1.4.3','contrast','manual']];
+function verifyCapture(path,row,stem,aria=true){
+  if(!/^[a-z0-9-]+$/.test(stem))throw Error('Invalid capture name');
+  const load=ext=>{
+    const f=join(dirname(path),stem+ext);
+    const stat=lstatSync(f);
+    if(!stat.isFile()||stat.size>64*1024*1024)throw Error('Expected regular local evidence');
+    return readFileSync(f);
+  };
+  if(row.file!==undefined&&row.file!==stem+'.png')throw Error('Mismatched screenshot name');
+  if(row.ariaFile!==undefined&&row.ariaFile!==stem+'.aria.yml')throw Error('Mismatched ARIA name');
+  const image=load('.png');
+  if(hash(image)!==row.image||image.length<24||image.readUInt32BE(0)!==0x89504e47||
+    (aria&&hash(load('.aria.yml'))!==row.aria))throw Error('Changed evidence for '+stem);
+  const [width,height]=row.pixels??[row.width,row.height??900];
+  if(image.readUInt32BE(16)!==width||image.readUInt32BE(20)!==height)throw Error('Capture dimensions changed');
+}
+export function report({matrix,stress,zoom,keyboard,out}){
+  const read=p=>JSON.parse(readFileSync(p,'utf8'));
+  const m=read(matrix),s=read(stress),z=zoom?read(zoom):null,k=keyboard?read(keyboard):null;
+  if(m.schema!==1||m.rows?.length!==widths.length||m.rows.some((r,i)=>r.width!==widths[i]||
+     !Array.isArray(r.blockers)||!Array.isArray(r.violations))||!s.rows?.length||!Array.isArray(s.breaks))
+    throw Error('Missing evidence');
+  const linked=!!(m.source||s.source||z||k);
+  if(linked){
+    if(!/^[a-f0-9]{64}$/.test(m.source)||[s,z,k].filter(Boolean).some(r=>r.source!==m.source)||m.patched)
+      throw Error('Use reports from the same unpatched page and ready selector');
+    for(const row of m.rows)verifyCapture(matrix,row,String(row.width));
+    for(const mode of ['phone','landscape','keyboard-space','reflow-200','reflow-400','text-200','insets','long-text','forced','reduced']){
+      const rows=s.rows.filter(row=>row.mode===mode);
+      if(rows.length!==1)throw Error('Missing or duplicate stress mode '+mode);
+      verifyCapture(stress,rows[0],mode,false);
+    }
+    if(z){
+      if(z.schema!==1||z.rows?.length!==3)throw Error('Missing zoom evidence');
+      for(const [i,row] of z.rows.entries()){
+        const factor=2**i;
+        if(row.factor!==factor||row.width*factor!==1280||row.height*factor!==900||
+          Math.abs(row.dpr-factor)>.01||!Number.isFinite(row.dpr)||row.pinch!==1||
+          row.pixels?.join()!=='1280,900'||!Array.isArray(row.blockers))throw Error('Invalid zoom evidence');
+        verifyCapture(zoom,row,'zoom-'+factor*100);
+      }
+    }
+    if(k){
+      if(k.schema!==1||!k.rows?.length||k.rows.length>20)throw Error('Missing keyboard evidence');
+      for(const [i,row] of k.rows.entries()){
+        verifyCapture(keyboard,row,'field-'+(i+1));
+        if(row.retry)verifyCapture(keyboard,row.retry,'field-'+(i+1)+'-center');
+      }
+    }
+  }
   const violations=m.rows.flatMap(x=>x.violations.map(v=>({width:x.width,...v})));
-  const summary={checks,violations,scope:'Partial automated WCAG 2.2 coverage. Manual checks required.'};
+  const has=(...names)=>violations.some(v=>names.includes(v.rule));
+  const hints=rule=>s.rows.some(x=>x.hints?.some(h=>h.rule===rule));
+  const trap=!!(s.focusCoverage?.stuck||s.focusCoverage?.cycles?.length);
+  const checks=[
+    ['1.1.1','text alternatives',has('image-alt','input-image-alt','svg-img-alt')?'fail':'manual'],
+    ['1.3.1','structure',has('label','list','listitem','definition-list')?'fail':'manual'],
+    ['1.4.3','contrast',has('color-contrast')?'fail':hints('text-contrast')?'review':'manual'],
+    ['1.4.4','resize text',!z?'untested':z.rows[1].blockers.length?'fail':z.rows[1].ariaChanged?'review':'sampled'],
+    ['1.4.10','reflow',s.breaks.length||z?.rows[2].overflow?'fail':z?.rows[2].ariaChanged?'review':'sampled'],
+    ['2.1.1','keyboard access',!s.focusCoverage?'untested':s.focusCoverage.asymmetric?.length?'review':'sampled'],
+    ['2.1.2','focus traps',trap?'fail':s.possibleTrap||s.focusCoverage?.truncated?'review':'sampled'],
+    ['2.4.3','dialog focus',!s.dialog?'untested':Object.values(s.dialog).every(Boolean)?'sampled':'fail'],
+    ['2.4.7','visible focus','manual'],
+    ['2.4.11','focus obstruction',!k?'untested':k.rows.some(r=>r.blockers.length)?'review':'sampled'],
+    ['2.5.8','target size',has('target-size')?'fail':hints('target')?'review':'manual'],
+    ['3.3.1','error descriptions',s.rows.some(x=>x.forms?.length)?'review':'manual'],
+    ['3.3.2','labels',has('label')?'fail':hints('check-label')?'review':'manual'],
+    ['4.1.2','control names and roles',has('button-name','link-name','aria-valid-attr','aria-roles')?'fail':'manual']
+  ];
+  const blockers=m.rows.flatMap(r=>r.blockers.map(reason=>({width:r.width,reason})));
+  const pass=linked&&!violations.length&&!blockers.length&&s.pass===true&&
+    !checks.some(c=>c[2]==='fail')&&(!z||z.rows.every(r=>!r.blockers.length))&&(!k||k.rows.every(r=>!r.blockers.length));
+  const summary={pass,evidence:linked?'hashes checked':'legacy, unverified',checks,violations,blockers,
+    scope:'Automated samples only. Review outstanding items manually. Not a WCAG conformance claim.'};
   if(out)write(out,summary);
   return summary;
 }
-
 export function consistency({baseline,pages,tolerance=4}){
   if(!Array.isArray(pages)||!pages.length||pages.length>30||!Number.isFinite(tolerance)||tolerance<0)throw Error('Use 1–30 reports and nonnegative tolerance');
   const read=file=>{
@@ -420,5 +461,250 @@ export async function interact(config){
     if(config.assetRoot!==undefined)result.assets=[...assets].sort();
     write(join(out,'interactions.json'),result);
     return {pass:result.pass,completed:rows.length,remaining:result.remaining,failed:rows.filter(r=>r.blockers.length||r.overflow).map(r=>r.mode)};
+  });
+}
+
+const hash=data=>createHash('sha256').update(data).digest('hex');
+function target(config){
+  const u=new URL(config.url);
+  if(u.protocol!=='file:'||u.host||!config.ready?.trim())throw Error('Use a trusted local file and ready selector');
+  return hash(u.href+'\n'+config.ready+'\n'+hash(readFileSync(fileURLToPath(u))));
+}
+async function settle(page){
+  await page.evaluate(async()=>{
+    await document.fonts.ready;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  });
+}
+async function evidence(page,out,mode){
+  const file=mode+'.png',ariaFile=mode+'.aria.yml';
+  const aria=await page.locator('body').ariaSnapshot();
+  const png=await page.screenshot({path:join(out,file),animations:'disabled',caret:'hide'});
+  writeFileSync(join(out,ariaFile),aria,{flag:'wx'});
+  return {file,ariaFile,aria:hash(aria),image:hash(png),pixels:[png.readUInt32BE(16),png.readUInt32BE(20)]};
+}
+export async function zoom(config){
+  const {url,ready,out}=config;
+  const source=target(config),rows=[];
+  mkdirSync(out);
+  for(const factor of [1,2,4]){
+    const profile=mkdtempSync(join(tmpdir(),'dm-profile-'));
+    let context;
+    try{
+      mkdirSync(join(profile,'Default'));
+      write(join(profile,'Default','Preferences'),{partition:{default_zoom_level:{x:Math.log(factor)/Math.log(1.2)}}});
+      context=await chromium.launchPersistentContext(profile,{
+        headless:true,offline:true,serviceWorkers:'block',channel:process.env.DM_CHROMIUM?undefined:'chromium',
+        executablePath:process.env.DM_CHROMIUM||undefined,
+        viewport:{width:1280,height:900}
+      });
+      const page=context.pages()[0]??await context.newPage();
+      page.setDefaultTimeout(6000);
+      await page.route('**/*',r=>/^(file|data|blob):/.test(r.request().url())?r.continue():r.abort());
+      await page.goto(url);await page.locator(ready).waitFor();await settle(page);
+      const measured=await page.evaluate(()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,pinch:visualViewport.scale}));
+      if(measured.width!==1280/factor||measured.height!==900/factor||Math.abs(measured.dpr-factor)>.01||measured.pinch!==1)
+        throw Error('Browser zoom was not applied at '+factor+'x: '+JSON.stringify(measured));
+      const mode='zoom-'+factor*100,layout=await scan(page,config),capture=await evidence(page,out,mode);
+      if(capture.pixels.join()!=='1280,900')throw Error('Unexpected raster dimensions');
+      const blockers=[];
+      if(layout.overflow)blockers.push('overflow');
+      for(const h of layout.hints)if(['wrap','expand'].includes(h.rule))blockers.push(h.rule+' '+(h.id||h.tag));
+      const row={mode,factor,...measured,...capture,...layout,blockers};
+      if(rows.length){
+        row.ariaChanged=rows[0].aria!==row.aria;
+        row.controlDelta=row.controls-rows[0].controls;
+        if(row.ariaChanged)row.hints.push({rule:'review-responsive-content'});
+        if(row.controlDelta<0)row.hints.push({rule:'review-hidden-controls',detail:row.controlDelta});
+      }
+      rows.push(row);
+    }finally{
+      try{await context?.close();}finally{rmSync(profile,{recursive:true,force:true,maxRetries:4,retryDelay:200});}
+    }
+  }
+  if(source!==target(config))throw Error('Source changed during zoom check');
+  const pass=rows.every(r=>!r.blockers.length);
+  write(join(out,'zoom.json'),{schema:1,source,pass,rows});
+  return {pass,rows:rows.map(({mode,width,blockers,ariaChanged,controlDelta})=>({mode,width,blockers,ariaChanged,controlDelta}))};
+}
+
+// Shrink the viewport after focusing a field. Use non-sensitive fixtures for captures.
+export async function keyboard(config){
+  const source=target(config);
+  const {fields,out,height=410}=config;
+  if(!Array.isArray(fields)||!fields.length||fields.length>20||
+    fields.some(x=>typeof x!=='string'||!x.trim()||x.length>240)||!Number.isInteger(height)||height<240||height>740)
+    throw Error('Use 1–20 field selectors and a remaining height of 240–740');
+  return local(config,async(page,open)=>{
+    mkdirSync(out);
+    const rows=[];
+    for(const [i,selector] of fields.entries()){
+      await page.setViewportSize({width:390,height:844});await open();
+      const field=page.locator(selector);
+      await field.waitFor({state:'visible'});
+      if(!await field.isEditable())throw Error('Expected editable field '+selector);
+      await field.scrollIntoViewIfNeeded();
+      await field.focus();await settle(page);
+      const before=await field.boundingBox();
+      await page.setViewportSize({width:390,height});await settle(page);
+      const measure=()=>field.evaluate(el=>{
+        const b=el.getBoundingClientRect();
+        const x=b.left+b.width/2,y=b.top+b.height/2;
+        return {focused:el===document.activeElement,box:[b.left,b.top,b.width,b.height].map(Math.round),
+          inside:b.width>0&&b.height>0&&b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight,
+          covered:x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&!el.contains(document.elementFromPoint(x,y))};
+      });
+      const state=await measure(),mode='field-'+(i+1),blockers=[];
+      if(!state.focused)blockers.push('focus lost');
+      if(!state.inside)blockers.push('outside viewport');
+      if(state.covered)blockers.push('occluded');
+      const row={mode,width:390,height,selector,before,...state,blockers,...await evidence(page,out,mode)};
+      if(blockers.length&&state.focused){
+        await field.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await settle(page);
+        const retry=await measure();
+        row.retry={...retry,recovered:retry.focused&&retry.inside&&!retry.covered,...await evidence(page,out,mode+'-center')};
+      }
+      rows.push(row);
+    }
+    const pass=rows.every(r=>!r.blockers.length);
+    write(join(out,'keyboard.json'),{schema:1,source,pass,rows,simulation:true});
+    return {pass,failed:rows.filter(r=>r.blockers.length).map(r=>r.selector),simulation:true};
+  });
+}
+
+// A second traversal of the same sequence without passing through browser UI
+// is suspicious outside a modal. Preserve the observed path for manual diagnosis.
+export function focusCycle(path){
+  // Chromium can wrap in reverse before handing focus back to browser UI.
+  // Only a loop still present at the end of the observation is a candidate.
+  const end=path.length;
+  for(let n=1;n<=Math.min(256,Math.floor(end/2));n++){
+      if(n===1&&end<3)continue;
+      let match=true;
+      for(let j=end-n;j<end;j++){
+        const step=path[j];
+        if(step.tag==='BODY'||step.inModal||step.index!==path[j-n].index||
+          (n===1&&path[j-2].index!==step.index)){match=false;break;}
+      }
+      if(match){
+        let start=end-2*n;
+        while(start>0&&path[start-1].index===path[start-1+n].index)start--;
+        return path.slice(start,start+n).map(e=>e.id||'index-'+e.index);
+      }
+  }
+  return null;
+}
+async function walkFocus(page){
+  const count=await page.evaluate(()=>{
+    const radios=new Map();
+    return [...document.querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex],[contenteditable]')].filter(e=>{
+      if(e.tabIndex<0||e.matches(':disabled')||e.closest('[inert]')||!e.getClientRects().length||
+        getComputedStyle(e).visibility!=='visible')return false;
+      if(e.type==='radio'&&e.name){
+        if(!radios.has(e.form))radios.set(e.form,new Set());
+        if(radios.get(e.form).has(e.name))return false;
+        radios.get(e.form).add(e.name);
+      }
+      return true;
+    }).length;
+  });
+  const limit=Math.min(512,Math.max(8,2*count+3)),cycles=[];
+  await page.evaluate(()=>{
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Tab')window.__dmTabEvent=event;
+    },true);
+  });
+  async function traverse(key){
+    const path=[];
+    for(let i=0;i<limit;i++){
+      await page.keyboard.press(key);
+      const step=await page.evaluate(()=>{
+        const e=document.activeElement;
+        const intercepted=window.__dmTabEvent?.defaultPrevented===true;
+        window.__dmTabEvent=undefined;
+        return {intercepted,id:e.id,tag:e.tagName,index:[...document.querySelectorAll('*')].indexOf(e),inModal:!!e.closest('dialog[open],[aria-modal=true]')};
+      });
+      path.push(step);
+      if(step.tag==='BODY'&&i>0)break;
+    }
+    const cycle=focusCycle(path);
+    if(cycle&&(cycle.length<count||path.some(e=>e.intercepted)))cycles.push({key,cycle});
+    return path;
+  }
+  const order=await traverse('Tab');
+  const backward=await traverse('Shift+Tab');
+  const indexes=path=>new Set(path.filter(e=>e.tag!=='BODY').map(e=>e.index));
+  const visited=indexes(order),back=indexes(backward);
+  const asymmetric=[...new Set([...visited,...back])].filter(i=>visited.has(i)!==back.has(i));
+  const truncated=count>512||[order,backward].some(p=>p.length===limit&&p.at(-1).tag!=='BODY');
+  const possibleTrap=!!cycles.length||visited.size<count||!!asymmetric.length;
+  const stuck=cycles.find(c=>c.cycle.length===1)?.cycle[0]??null;
+  return {order,reverse:backward.map(e=>e.index),possibleTrap,
+    focusCoverage:{truncated,visited:visited.size,controls:count,reverseVisited:back.size,asymmetric,stuck,cycles}};
+}
+
+// Also emitted as a standalone module. No dependency on page globals or user code.
+function restoreDialogFocus({trigger,dialog}){
+  const opener=document.querySelector(trigger),panel=document.querySelector(dialog);
+  if(!opener||!panel)throw Error('Missing dialog or opener');
+  const visible=()=>panel.isConnected&&panel.getClientRects().length>0&&
+    getComputedStyle(panel).visibility==='visible'&&panel.getAttribute('aria-hidden')!=='true';
+  let armed=false,wasOpen=false;
+  const arm=()=>{armed=true;};
+  const observe=()=>{
+    if(!armed)return;
+    if(visible()){wasOpen=true;return;}
+    if(!wasOpen)return;
+    armed=wasOpen=false;
+    const active=document.activeElement;
+    if(opener.isConnected&&(active===document.body||!active||panel.contains(active)))
+      opener.focus({preventScroll:true});
+  };
+  const observer=new MutationObserver(observe);
+  opener.addEventListener('click',arm,true);
+  observer.observe(panel,{attributes:true,attributeFilter:['hidden','open','aria-hidden','class','style']});
+  panel.addEventListener('close',observe);
+  return ()=>{
+    observer.disconnect();opener.removeEventListener('click',arm,true);panel.removeEventListener('close',observe);
+  };
+}
+export async function focusRepair(config){
+  const source=target(config),{trigger,dialog,out}=config;
+  if(![trigger,dialog].every(s=>typeof s==='string'&&/^#[a-zA-Z][\w-]{0,80}$/.test(s))||trigger===dialog)
+    throw Error('Use two different simple ID selectors');
+  return local(config,async(page,open)=>{
+    mkdirSync(out);
+    const rows=[];
+    for(const width of [390,1280]){
+      await page.setViewportSize({width,height:844});
+      for(const patched of [false,true]){
+        await open();
+        const opener=page.locator(trigger),panel=page.locator(dialog);
+        if(await panel.count()!==1||await opener.count()!==1||await panel.isVisible()||
+          !await panel.evaluate(e=>e.matches('dialog,[role=dialog],[role=alertdialog]')))
+          throw Error('Use a unique, initially hidden persistent dialog');
+        if(patched)await page.evaluate(restoreDialogFocus,{trigger,dialog});
+        await opener.focus();await page.keyboard.press('Enter');await panel.waitFor();await settle(page);
+        const entered=await panel.evaluate(e=>e.contains(document.activeElement));
+        const activeAria=hash(await panel.ariaSnapshot());
+        await page.keyboard.press('Escape');
+        await panel.waitFor({state:'hidden',timeout:1500}).catch(e=>{if(e.name!=='TimeoutError')throw e;});
+        await settle(page);
+        const closed=!await panel.isVisible(),returned=await opener.evaluate(e=>e===document.activeElement);
+        const mode=(patched?'candidate-':'baseline-')+width;
+        const blockers=[...(!entered?['entry']:[]),...(!closed?['escape']:[]),...(!returned?['return']:[])];
+        rows.push({width,mode,entered,closed,returned,blockers,activeAria,...await evidence(page,out,mode)});
+      }
+    }
+    const pass=rows.some(r=>!r.returned)&&rows.every((r,i)=>{
+      if(i%2===0)return r.entered&&r.closed;
+      return !r.blockers.length&&r.activeAria===rows[i-1].activeAria&&r.aria===rows[i-1].aria;
+    });
+    const status=pass?'review candidate':rows.every(r=>!r.blockers.length)?'already working':'manual review';
+    if(pass)writeFileSync(join(out,'focus-candidate.mjs'),'export '+restoreDialogFocus.toString()+
+      '\nexport const dispose = restoreDialogFocus('+JSON.stringify({trigger,dialog})+');\n',{flag:'wx'});
+    write(join(out,'focus.json'),{source,pass:pass||status==='already working',status,rows});
+    return {pass:pass||status==='already working',status};
   });
 }

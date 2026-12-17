@@ -32,7 +32,10 @@ echo '{"brands":{"ember":"#b44223"},"out":"new-themes"}' | node scripts/dm.mjs l
 | interact | url, ready, out, steps and optional width. Checks component states offline. |
 | repair | url, ready, out, optional protectedIds. Tests each candidate on seven widths in Chromium. Inspect the generated candidate, dependent layouts and all protected content manually. |
 | trace | url, ready, optional seconds, cpu slowdown and budget. fps is a minimum, p95ms, maxTask, conflicts, calls, triangles and textureBytes are maxima. Publish window.dmSceneMetrics from examples/adaptive.mjs for scene counters. |
-| report | matrix and stress paths to the respective JSON outputs and optional out. Partial WCAG evidence only. |
+| zoom | url, ready and out. Captures Chromium at three verified browser zoom levels. |
+| keyboard | url, ready, fields, out and optional height. Test a reduced viewport after focusing each field. |
+| focusRepair | url, ready, trigger, dialog and out. Try restoring focus after Escape without editing the application. |
+| report | matrix and stress paths to the respective JSON outputs and optional zoom, keyboard and out. Partial WCAG evidence only. |
 | optimize | file, out, optional ratio and maxTexture. Use a self-contained uncompressed GLB with no extensions. |
 | discover / profiles / tools | Empty object. Lists supported service names, local MCP profiles or installed skills and dependencies. |
 | connect / invoke | service, plus tool and args for invocation. See below. |
@@ -131,7 +134,7 @@ The optional visual profile adds dm_frame to the three core tools. The visual co
 
 ## Browser layout checks
 
-Stress verifies CSS env(safe-area-inset-*) with Chromium overrides of 44, 20, 34 and 20 CSS pixels in clockwise order. It flags controls crossing those boundaries. A missing override fails the run. Review partially scrolled items manually. Check typeScale for median sizes and ratios to paragraph text. Alignment hints compare vertically stacked siblings against a shared leading edge in either text direction. Repeated focus on a single non-modal element fails the sample. Reverse-order gaps and truncated runs need manual checks.
+Stress verifies CSS env(safe-area-inset-*) with Chromium overrides of 44, 20, 34 and 20 CSS pixels in clockwise order. It flags controls crossing those boundaries. A missing override fails the run. Review partially scrolled items manually. Check typeScale for median sizes and ratios to paragraph text. Alignment hints compare vertically stacked siblings against a shared leading edge in either text direction. A persistent non-modal focus cycle that misses controls or intercepts Tab fails the sample. Reverse-order gaps and truncated runs need manual checks.
 
 Pass `"gaps":{"rail":16}` to stress or repair for a grid or column flex container with id rail. The value is the required row-gap in CSS pixels. Use up to 20 IDs and integer values from 0 to 128. Repair skips protected containers and checks for protected descendants during discovery. Inspect responsive overrides and all seven widths before accepting candidate.css.
 
@@ -161,3 +164,29 @@ Loaded assets override static guesses. Dynamic lists observed assets without a s
 ## Optional retrieval controls
 
 Set semantic to true in retrieve for bilingual design concepts and ranking by terms shared across the selected pages. Related pages with only indirect evidence are returned as at most two pointers. The original byte limit and known page IDs still apply. The method is local and uses no model service. For handoff, reviewDuplicates returns at most ten overlapping pairs of note indexes. It compares short notes up to 4,096 characters with at least three distinct terms, excluding different numeric and negation markers. Review these pairs manually. Only whitespace-normalized duplicates are removed automatically.
+
+## Browser zoom and focus
+
+Run these commands with an absolute file URL for a trusted local page. Use a new directory for each capture. Screenshots and accessibility trees can include form values and private text, so use test data.
+
+```sh
+echo '{"url":"file:///project/form.html","ready":"main","out":"magnified"}' | node scripts/dm.mjs lab zoom -
+echo '{"url":"file:///project/form.html","ready":"main","fields":["#email","#message"],"height":410,"out":"fields"}' | node scripts/dm.mjs lab keyboard -
+echo '{"url":"file:///project/form.html","ready":"main","trigger":"#help","dialog":"#panel","out":"dialog-check"}' | node scripts/dm.mjs lab focusRepair -
+```
+
+Zoom uses three disposable Chromium profiles and a 1280 × 900 raster. It checks the CSS viewport, device pixel ratio, visual viewport scale and PNG dimensions at 100%, 200% and 400%. An unsupported browser setting aborts capture. Use full Chromium installed by setup or point DM_CHROMIUM at a compatible Chrome executable. Review altered ARIA trees and missing controls for responsive equivalents. Verify text legibility and interactions manually.
+
+Keyboard focuses up to 20 editable fields individually, starting at 390 × 844. It reduces available height to 240–740 pixels and records lost focus, clipping and covered centers. A successful scroll retry leaves the original failure visible. This simulates lost screen space. Test the actual virtual keyboard and input method on a phone.
+
+Stress records forward and reverse traversal outside dialogs. It distinguishes a persistent loop from a sequence ending at browser UI. The 512-step limit, dynamic content, frames and shadow roots can leave gaps. Inspect focusCoverage and any asymmetric paths.
+
+FocusRepair expects two simple ID selectors for a persistent opener and initially hidden dialog. It compares Enter and Escape on fresh page loads at widths 390 and 1280. If focus return improves and the captured accessibility trees stay equal, inspect focus-candidate.mjs. Import it only after the two nodes exist. Call its exported dispose function before unmounting. It leaves intentionally redirected focus alone. It does not repair modal containment, replace a dialog implementation or handle remounted nodes.
+
+## Combine accessibility evidence
+
+```sh
+echo '{"matrix":"matrix/matrix.json","stress":"stress/stress.json","zoom":"magnified/zoom.json","keyboard":"fields/keyboard.json","out":"accessibility.json"}' | node scripts/dm.mjs lab report -
+```
+
+Run the matrix and stress checks on the same local URL and ready selector. Zoom and keyboard reports are optional. Keep the original frames and ARIA files beside their JSON. The report compares URL, selector and entry HTML fingerprints and checks evidence hashes. Linked styles, dependencies and browser state can still change. Regenerate all captures after edits. Older reports without hashes are unverified. A passing result means the sampled automated checks found no blocking failures. Review manual and untested items separately before making any accessibility claim.

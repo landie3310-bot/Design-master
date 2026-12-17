@@ -505,3 +505,87 @@ test('Paraphrase review preserves notes and distinguishes exclusions and amounts
   assert.deepEqual(r.payload.notes,notes);
   assert.deepEqual(r.review,[{indexes:[0,1],similarity:1}]);
 });
+
+test('Zoom uses fixed-size screenshots, real DPR and detects only the narrow failure',optional,async t=>{
+  const dir=temp(t),html=join(dir,'zoom.html'),out=join(dir,'capture');
+  writeFileSync(html,'<!doctype html><style>@media(max-width:350px){main{width:520px}}</style><main><h1>Zoom</h1><button>Search</button></main>');
+  const result=await lab('zoom',{url:pathToFileURL(html).href,ready:'main',out});
+  assert.equal(result.pass,false);
+  const {rows}=JSON.parse(readFileSync(join(out,'zoom.json')));
+  assert.deepEqual(rows.map(x=>x.width),[1280,640,320]);
+  assert.deepEqual(rows.map(x=>x.dpr),[1,2,4]);
+  assert.deepEqual(rows.map(x=>x.overflow),[false,false,true]);
+  for(const row of rows){
+    assert.deepEqual(row.pixels,[1280,900]);assert.ok(existsSync(join(out,row.ariaFile)));
+  }
+});
+test('Viewport shrink keeps the original defect after a successful scroll retry',optional,async t=>{
+  const dir=temp(t),html=join(dir,'keyboard.html'),out=join(dir,'result');
+  writeFileSync(html,'<!doctype html><style>main{height:1500px}input{position:absolute;top:600px}</style><main><input id="email" aria-label="Email"></main>');
+  const config={url:pathToFileURL(html).href,ready:'main',out,fields:['#email']};
+  const r=await lab('keyboard',config);
+  assert.deepEqual(r.failed,['#email']);
+  const [row]=JSON.parse(readFileSync(join(out,'keyboard.json'))).rows;
+  assert.ok(row.focused);assert.equal(row.inside,false);
+  assert.ok(row.retry.recovered);assert.ok(existsSync(join(out,row.retry.file)));
+  await assert.rejects(lab('keyboard',{...config,height:100}),/height/);
+});
+test('Dialog return patch is emitted only after clearing the failure on both widths',optional,async t=>{
+  const dir=temp(t),html=join(dir,'dialog.html'),out=join(dir,'result');
+  const source=`<!doctype html><main><button id="open" onclick="panel.hidden=false;inside.focus()">Show</button>
+    <div role="dialog" aria-modal="true" aria-label="Help" id="panel" hidden
+      onkeydown="if(event.key==='Escape'){this.hidden=true;inside.blur()}">
+    <button id="inside">Close</button></div></main>`;
+  writeFileSync(html,source);
+  const config={url:pathToFileURL(html).href,ready:'main',out,trigger:'#open',dialog:'#panel'};
+  const r=await lab('focusRepair',config);
+  assert.equal(r.status,'review candidate');
+  assert.match(readFileSync(join(out,'focus-candidate.mjs'),'utf8'),/export function restoreDialogFocus/);
+  assert.equal(readFileSync(html,'utf8'),source);
+  const doc=JSON.parse(readFileSync(join(out,'focus.json')));
+  assert.deepEqual(doc.rows.map(r=>r.returned),[false,true,false,true]);
+  writeFileSync(html,source.replace('inside.blur()','document.querySelector(\'#open\').focus()'));
+  const next=join(dir,'next');
+  assert.equal((await lab('focusRepair',{...config,out:next})).status,'already working');
+  assert.ok(!existsSync(join(next,'focus-candidate.mjs')));
+});
+test('Multi-control keyboard cycles fail outside dialogs',optional,async t=>{
+  const dir=temp(t),html=join(dir,'loop.html'),out=join(dir,'result');
+  writeFileSync(html,`<!doctype html><main><button id="a">One</button><button id="b">Two</button><button id="c">Three</button></main>
+    <script>document.onkeydown=e=>{if(e.key==='Tab'&&document.activeElement.id==='b'&&!e.shiftKey){e.preventDefault();document.querySelector('#a').focus()}}</script>`);
+  const result=await lab('stress',{url:pathToFileURL(html).href,ready:'main',out,step:320});
+  assert.equal(result.pass,false);assert.equal(result.possibleTrap,true);
+  assert.deepEqual(result.focusCoverage.cycles[0],{key:'Tab',cycle:['a','b']});
+  const {focusCycle}=await import('../scripts/stress.mjs');
+  const e=index=>({index,tag:'BUTTON'});
+  assert.equal(focusCycle([e(1),e(2),{index:0,tag:'BODY'},e(1),e(2)]),null);
+  assert.equal(focusCycle([1,2,1,2].map(n=>({...e(n),inModal:true}))),null);
+  assert.equal(focusCycle([e(2),e(1),e(2),e(1),{index:0,tag:'BODY'}]),null);
+  assert.equal(focusCycle([e(1),e(1),e(1),e(2)]),null);
+});
+
+test('Accessibility summary rejects mixed pages, missing states and modified evidence',optional,async t=>{
+  const {matrix}=await import('../scripts/matrix.mjs');
+  const root=temp(t),html=join(root,'page.html');
+  writeFileSync(html,'<!doctype html><html lang="en"><title>Profile</title><main><h1>Account</h1><label for="name">Name</label><input id="name"></main></html>');
+  const config={url:pathToFileURL(html).href,ready:'main'};
+  await matrix(config,join(root,'matrix'));
+  await lab('stress',{...config,out:join(root,'stress'),step:320});
+  await lab('zoom',{...config,out:join(root,'zoom')});
+  await lab('keyboard',{...config,out:join(root,'keyboard'),fields:['#name']});
+  const paths=Object.fromEntries(['matrix','stress','zoom','keyboard'].map(key=>[key,join(root,key,key+'.json')]));
+  const report=await lab('report',paths);
+  assert.ok(report.pass,JSON.stringify(report));assert.equal(report.evidence,'hashes checked');
+  assert.equal(report.checks.find(c=>c[0]==='1.4.4')[2],'sampled');
+  assert.equal((await lab('report',{matrix:paths.matrix,stress:paths.stress})).checks.find(c=>c[0]==='1.4.4')[2],'untested');
+  const original=JSON.parse(readFileSync(paths.zoom));
+  writeFileSync(paths.zoom,JSON.stringify({...original,source:'fake'}));
+  await assert.rejects(lab('report',paths),/same unpatched/);
+  writeFileSync(paths.zoom,JSON.stringify({...original,rows:original.rows.slice(1)}));
+  await assert.rejects(lab('report',paths),/Missing zoom/);
+  writeFileSync(paths.zoom,JSON.stringify(original));
+  writeFileSync(join(root,'zoom','zoom-400.aria.yml'),'changed');
+  await assert.rejects(lab('report',paths),/Changed evidence/);
+  writeFileSync(join(root,'stress','phone.png'),'changed');
+  await assert.rejects(lab('report',paths),/Changed evidence/);
+});
