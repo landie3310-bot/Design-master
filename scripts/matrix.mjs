@@ -67,6 +67,30 @@ function layout(){
   return hints;
 }
 
+export function gapContract(gaps={}){
+  if(!gaps||typeof gaps!=='object'||Array.isArray(gaps)||Object.keys(gaps).length>20||
+    Object.entries(gaps).some(([id,value])=>!/^[a-zA-Z][\w-]{0,80}$/.test(id)||!Number.isInteger(value)||value<0||value>128))
+    throw Error('Use up to 20 container IDs and integer row gaps of 0–128 px');
+  return gaps;
+}
+export async function gapHints(page,gaps){
+  return page.evaluate(expected=>{
+    const issues=[];
+    for(const [id,value] of Object.entries(expected)){
+      const matches=document.querySelectorAll('#'+id);
+      if(matches.length!==1){issues.push({rule:'gap-container',id});continue;}
+      const e=matches[0],c=getComputedStyle(e);
+      if(!e.getClientRects().length)continue;
+      if(!c.display.includes('grid')&&!(c.display.includes('flex')&&c.flexDirection.startsWith('column'))){
+        issues.push({rule:'gap-layout',id});continue;
+      }
+      const actual=c.rowGap==='normal'?'0px':c.rowGap;
+      if(actual!==value+'px')issues.push({rule:'row-gap',id,actual,expected:value,tag:e.localName});
+    }
+    return issues;
+  },gapContract(gaps));
+}
+
 export async function matrix(config,dir,patch=''){
   const {url,ready}=config;
   if(new URL(url).protocol!=='file:'||!ready?.trim()) throw Error('Use a trusted local file URL and ready selector');
@@ -74,9 +98,10 @@ export async function matrix(config,dir,patch=''){
   const {chromium}=require('playwright');
   const axe=require('axe-core');
   const probe=read(new URL('./probe.js',import.meta.url));
+  const gaps=gapContract(config.gaps);
   const browser=await chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
   const rows=[];
-  const conditions={browser:browser.version(),axe:axe.version,ready,height:900,reduced:!!config.reduced,forcedColors:!!config.forcedColors};
+  const conditions={browser:browser.version(),axe:axe.version,ready,height:900,reduced:!!config.reduced,forcedColors:!!config.forcedColors,...(Object.keys(gaps).length?{gaps}:{})};
   try{
     mkdirSync(dir);
     for(const width of widths){
@@ -92,6 +117,7 @@ export async function matrix(config,dir,patch=''){
       await page.evaluate(()=>document.fonts.ready);
       const screen=await page.evaluate(probe);
       const hints=await page.evaluate(layout);
+      if(config.gaps)hints.push(...await gapHints(page,config.gaps));
       const aria=await page.locator('body').ariaSnapshot();
       const image=await page.screenshot({path:join(dir,width+'.png'),animations:'disabled',caret:'hide'});
       writeFileSync(join(dir,width+'.aria.yml'),aria);
@@ -136,7 +162,10 @@ export async function preview(config,dir){
   };
   if(!Array.isArray(protectedIds)||!protectedIds.every(valid)||!Array.isArray(rules)||!rules.length||rules.length>10)
     throw Error('Expected 1–10 candidate rules and a list of protected IDs');
+  const gaps=gapContract(config.gaps);
   const styles=rules.map(({id,fix})=>{
+    if(fix==='row-gap'&&valid(id)&&!protectedIds.includes(id)&&Object.hasOwn(gaps,id))
+      return '#'+id+'{row-gap:'+gaps[id]+'px;}';
     if(!valid(id)||protectedIds.includes(id)||!Object.hasOwn(patches,fix)) throw Error('Invalid or protected target');
     return '#'+id+'{'+patches[fix]+'}';
   });

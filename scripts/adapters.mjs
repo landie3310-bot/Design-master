@@ -14,9 +14,10 @@ export const adapters={
   context7:/resolve.library.id|query.docs|get.library.docs/i,
   shadcn:/registry|registries|component/i,
   github:/get_file_contents|list_commits|search_code|list_issues/i,
+  visual:/^dm_frame$/,
   local:/^dm_/
 };
-const known=['core','lite','web','product','motion','3d','studio','full','assets'];
+const known=['core','lite','web','product','motion','3d','studio','full','assets','visual'];
 export function profiles({profile}={}){
   if(profile)return config(profile);
   return Object.fromEntries(known.map(p=>[p,['dm_focus','dm_read','dm_contrast',...profileNames(p)]]));
@@ -41,6 +42,7 @@ export function tools({home=homedir()}={}){
 }
 export function endpoint(service){
   if(!Object.hasOwn(adapters,service))throw Error('Unknown adapter');
+  if(service==='visual')return config('visual').mcpServers['design-master'];
   if(service==='local')return config('assets').mcpServers['design-master'];
   const file=join(homedir(),'.design-master','servers.json');
   if(!lstatSync(file,{throwIfNoEntry:false})?.isFile())throw Error('Set up ~/.design-master/servers.json first');
@@ -89,12 +91,13 @@ async function exchange({service,tool,args={},limit=20},invoke){
       tools:matches.slice(0,limit).map(t=>({name:t.name,required:t.inputSchema.required??[],readOnly:t.annotations?.readOnlyHint===true}))};
     const target=matches.find(x=>x.name===tool);
     if(!target||target.annotations?.readOnlyHint!==true||
-       (service!=='local'&&(!Array.isArray(entry.allow)||!entry.allow.includes(tool)))||
+       (!['local','visual'].includes(service)&&(!Array.isArray(entry.allow)||!entry.allow.includes(tool)))||
        /execute|python|eval|delete|write|create|update|install|push|shell|run.code/i.test(tool))
       throw Error('Use an explicitly allowed read-only tool');
     const r=await client.callTool({name:tool,arguments:args},undefined,{signal,timeout:10000});
     const text=r.content.filter(c=>c.type==='text').map(c=>c.text).join('\n');
-    return {service,tool,pass:!r.isError,untrustedData:text.slice(0,4096),truncated:text.length>4096};
+    const cap=service==='visual'?12000:4096;
+    return {service,tool,pass:!r.isError,untrustedData:text.slice(0,cap),truncated:text.length>cap};
   }finally{await client.close();}
 }
 export const connect=input=>exchange(input,false);

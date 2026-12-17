@@ -1,3 +1,4 @@
+import {composition} from './composition.mjs';
 import sharp from 'sharp';
 import {writeFileSync,readFileSync} from 'node:fs';
 const size=96,round=n=>+n.toFixed(3);
@@ -80,4 +81,81 @@ export async function crop({file,out,width,height}){
   const {data,info}=await source(file).resize(width,height,{fit:'cover',position:sharp.strategy.attention}).png().toBuffer({resolveWithObject:true});
   writeFileSync(out,data,{flag:'wx'});
   return {out,width,height,left:info.cropOffsetLeft,top:info.cropOffsetTop};
+}
+
+function analyze(s){return composition(s.raw,s.stats.width,s.stats.height);}
+export async function layout({file,out}){
+  const s=await sample(file),result=analyze(s);
+  if(out)writeFileSync(out,JSON.stringify(result,null,2),{flag:'wx'});
+  return out?{out,dominance:result.dominance,components:result.components,limited:result.limited}:result;
+}
+export async function visual({file}){
+  const {invoke}=await import('./adapters.mjs');
+  const {raw,stats}=await sample(file);
+  const r=await invoke({service:'visual',tool:'dm_frame',args:{
+    rgb:raw.toString('base64'),width:stats.width,height:stats.height
+  }});
+  if(!r.pass||r.truncated)throw Error('Incomplete visual MCP response');
+  return JSON.parse(r.untrustedData);
+}
+function relativeBlocks(layout){
+  return layout.hierarchy.map(({box,area})=>({box:box.map((n,i)=>n/(i%2?layout.height:layout.width)),area}));
+}
+function overlap([x,y,w,h],[a,b,c,d]){
+  const intersection=Math.max(0,Math.min(x+w,a+c)-Math.max(x,a))*Math.max(0,Math.min(y+h,b+d)-Math.max(y,b));
+  return intersection/(w*h+c*d-intersection);
+}
+function structure(a,b){
+  if(a.limited||b.limited||!a.components||!b.components)return null;
+  const left=relativeBlocks(a),right=relativeBlocks(b);
+  const candidates=left.flatMap((l,i)=>right.map((r,j)=>({i,j,score:overlap(l.box,r.box)})));
+  const usedA=new Set(),usedB=new Set();
+  let total=0;
+  for(const {i,j,score} of candidates.sort((a,b)=>b.score-a.score)){
+    if(!score||usedA.has(i)||usedB.has(j))continue;
+    usedA.add(i);usedB.add(j);total+=score;
+  }
+  return round(total/Math.max(left.length,right.length));
+}
+const span=values=>[Math.min(...values),Math.max(...values)].map(round);
+function common(layouts){
+  const usable=layouts.filter(l=>!l.limited&&l.components);
+  if(usable.length<2)return {usable:usable.length,principles:[]};
+  const principles=[];
+  const range=(key,values,tolerance)=>{
+    const [min,max]=span(values);
+    if(max-min<=tolerance)principles.push({key,min,max});
+  };
+  range('free fraction',usable.map(l=>l.free.fraction),.1);
+  range('primary center x',usable.map(l=>l.hierarchy[0].opticalCenter[0]/l.width),.08);
+  range('primary center y',usable.map(l=>l.hierarchy[0].opticalCenter[1]/l.height),.08);
+  if(usable.every(l=>l.dominance===usable[0].dominance))principles.push({key:'dominance',value:usable[0].dominance});
+  const normalized=(g,l)=>g.at/(['left','right'].includes(g.edge)?l.width:l.height);
+  for(const guide of usable[0].guides){
+    const value=normalized(guide,usable[0]);
+    if(usable.slice(1).every(l=>l.guides.some(g=>g.edge===guide.edge&&Math.abs(normalized(g,l)-value)<.035)))
+      principles.push({key:guide.edge+' guide',value:round(value)});
+  }
+  return {usable:usable.length,principles};
+}
+export async function references({files,candidate,threshold=.88}){
+  if(!Array.isArray(files)||files.length<1||files.length>32||
+    !Number.isFinite(threshold)||threshold<=0||threshold>1)throw Error('Use 1–32 references and a threshold in (0,1]');
+  const target=candidate?await sample(candidate):null,layout=target?analyze(target):null;
+  const layouts=[],matches=[],unique=new Set();
+  for(const file of files){
+    const s=await sample(file);
+    const fingerprint=s.raw.toString('base64');
+    if(unique.has(fingerprint))continue;
+    unique.add(fingerprint);
+    const ref=analyze(s);
+    layouts.push(ref);
+    if(!target)continue;
+    const geometry=structure(layout,ref),pixels=similarity(target.raw,s.raw);
+    matches.push({file,geometry,pixels,review:geometry!==null&&geometry>=threshold,
+      exactSample:target.raw.equals(s.raw),aspectMismatch:Math.abs((layout.width/layout.height)/(ref.width/ref.height)-1)>.1});
+  }
+  matches.sort((a,b)=>(b.geometry??-1)-(a.geometry??-1)||b.pixels-a.pixels);
+  return {distinct:layouts.length,excludedDuplicates:files.length-layouts.length,...common(layouts),matches,
+    scope:'Normalized block overlap and color similarity only. Inspect original frames before making a design decision.'};
 }

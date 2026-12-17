@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {frame} from './composition.mjs';
 // Small, read-only MCP stdio endpoint. Only this process owns stdout.
 import { once } from 'node:events';
 import { pathToFileURL } from 'node:url';
@@ -17,6 +18,7 @@ import { scenes } from '../examples/motion.mjs';
 
 const profiles={
   core:[],
+  visual:['frame'],
   assets:['theme','model','summary','svg','assets'],
   lite:['scale'],
   web:['scale','theme','direction','summary'],
@@ -50,6 +52,8 @@ const coreTools=[
 
 const jsonTool=(name,description)=>tool('dm_'+name,description,{json:string(24000)},['json']);
 const optional=[
+  tool('dm_frame','Inspect a 96x96 flattened RGB sample with original dimensions. No URLs or paths.',
+    {rgb:string(36864),width:positive,height:positive},['rgb','width','height']),
   tool('dm_svg','Inspect inline SVG metadata without rendering or opening URLs.',{source:string(16000)},['source']),
   jsonTool('assets','Summarize supplied asset manifest [{name,bytes,sha256?}].'),
   tool('dm_scale','Compute a fluid CSS clamp in px and rem.',{min:positive,max:positive,from:positive,to:positive},['min','max','from','to']),
@@ -86,6 +90,7 @@ export function readPage({key,section,page=1,known}){
 }
 
 function call(name,args){
+  if(name==='dm_frame')return frame(args);
   if(name==='dm_svg'){
     const s=args.source;
     if(!/<svg[\s>]/i.test(s))throw Error('Expected SVG');

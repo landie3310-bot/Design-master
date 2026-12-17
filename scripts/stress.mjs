@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import { mkdirSync,writeFileSync,readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { preview,frameStats } from './matrix.mjs';
+import { preview,frameStats,gapHints } from './matrix.mjs';
 import { contrast } from './quality.mjs';
 const write=(file,data)=>writeFileSync(file,JSON.stringify(data,null,2),{flag:'wx'});
 async function local(config,run){
@@ -16,7 +16,7 @@ async function local(config,run){
     return await run(page,open);
   }finally{await browser.close();}
 }
-function examine({banned=[],approved=[]}={}){
+function examine({banned=[],approved=[],safe=false}={}){
   const hints=[];
   const all=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility==='visible');
   const add=(rule,e,detail='')=>{
@@ -106,8 +106,49 @@ function examine({banned=[],approved=[]}={}){
       forms.push(name);add('missing-error-description',e);
     }
   }
+  let insets;
+  if(safe){
+    const probe=document.createElement('div');
+    probe.style.cssText='all:initial!important;position:fixed!important;visibility:hidden!important;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important';
+    document.body.append(probe);
+    const c=getComputedStyle(probe);
+    insets=['Top','Right','Bottom','Left'].map(side=>parseFloat(c['padding'+side]));
+    probe.remove();
+    const [top,right,bottom,left]=insets;
+    for(const e of interactive){
+      const b=e.getBoundingClientRect();
+      if(b.bottom<=0||b.top>=innerHeight||b.right<=0||b.left>=innerWidth)continue;
+      if(b.left<left||b.right>innerWidth-right||b.top<top||b.bottom>innerHeight-bottom)
+        add('safe-area',e,insets);
+    }
+  }
+  const typeScale={};
+  for(const name of ['h1','h2','h3','p','button','label']){
+    const sizes=all(name).map(el=>parseFloat(getComputedStyle(el).fontSize)).sort((a,b)=>a-b);
+    if(!sizes.length)continue;
+    typeScale[name]={count:sizes.length,median:(sizes[Math.floor((sizes.length-1)/2)]+sizes[Math.floor(sizes.length/2)])/2};
+  }
+  if(typeScale.p?.median)for(const item of Object.values(typeScale))item.relativeToBody=+(item.median/typeScale.p.median).toFixed(2);
+  const alignment=[];
+  for(const parent of all('main,section,article,form,header')){
+    const edge=getComputedStyle(parent).direction==='rtl'?'right':'left';
+    const items=[...parent.children].filter(e=>e.matches('h1,h2,h3,p,label,button,a,ul,figure')&&
+      e.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).position==='static');
+    if(items.length<3||items.length>100)continue;
+    const boxes=items.map(e=>e.getBoundingClientRect());
+    if(boxes.some((b,i)=>i&&b.top<boxes[i-1].bottom-1))continue;
+    const edges=boxes.map(b=>Math.round(b[edge]));
+    const sorted=edges.slice().sort((a,b)=>a-b);
+    const anchor=sorted[Math.floor(edges.length/2)];
+    if(edges.filter(v=>Math.abs(v-anchor)<=1).length<Math.ceil(items.length*2/3))continue;
+    alignment.push({parent:parent.id||parent.localName,edge,anchor,count:items.length});
+    items.forEach((el,i)=>{
+      const offset=edges[i]-anchor;
+      if(Math.abs(offset)>=3&&Math.abs(offset)<=24)add('alignment-drift',el,{edge,anchor,offset});
+    });
+  }
   const hero=all('header,main>section,main')[0];
-  return {overflow:document.documentElement.scrollWidth>innerWidth+1,hints,colors,controls:interactive.length,
+  return {insets,alignment,typeScale,overflow:document.documentElement.scrollWidth>innerWidth+1,hints,colors,controls:interactive.length,
     headline:all('h1').map(el=>{
       const c=getComputedStyle(el);
       return {family:c.fontFamily,size:parseFloat(c.fontSize),weight:c.fontWeight,color:c.color};
@@ -122,7 +163,8 @@ async function scan(page,config={}){
       throw Error('Use up to 50 non-empty copy phrases of 120 characters each');
     return [...new Set(list.map(s=>s.toLowerCase().replace(/\s+/g,' ').trim()))];
   };
-  const row=await page.evaluate(examine,{banned:normalize(config.banned??[]),approved:normalize(config.approved??[])});
+  const row=await page.evaluate(examine,{safe:config.checkInsets===true,banned:normalize(config.banned??[]),approved:normalize(config.approved??[])});
+  if(config.gaps)row.hints.push(...await gapHints(page,config.gaps));
   for(const {fg,bg,id} of row.colors)if(!contrast(fg,bg).aa)row.hints.push({id,rule:'text-contrast',fg,bg});
   return row;
 }
@@ -138,6 +180,7 @@ export async function stress(config){
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
       if(overflow)rows.push({mode:'sweep',width:w,overflow});
     }
+    const cdp=await page.context().newCDPSession(page);
     for(const [mode,width,height] of [['phone',390,844],['landscape',844,390],['keyboard-space',390,410],
       ['reflow-200',640,450],['reflow-400',320,225],['text-200',390,844],['insets',390,844],
       ['long-text',390,844],['forced',1280,900],['reduced',1280,900]]){
@@ -145,20 +188,25 @@ export async function stress(config){
       await page.emulateMedia({forcedColors:mode==='forced'?'active':'none',reducedMotion:mode==='reduced'?'reduce':'no-preference'});
       await open();
       if(mode==='text-200')await page.addStyleTag({content:'html{font-size:200%!important}'});
-      if(mode==='insets')await page.addStyleTag({content:'body{padding:44px 20px 34px!important}'});
+      if(mode==='insets')await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:44,right:20,bottom:34,left:20}});
       if(mode==='long-text')await page.evaluate(text=>{
         for(const e of document.querySelectorAll('button,label,h1,h2,nav a'))if(!e.children.length&&e.textContent.trim())e.textContent=text||e.textContent.repeat(3);
       },longText);
-      const data=await scan(page,config);
+      const data=await scan(page,{...config,checkInsets:mode==='insets'});
+      if(mode==='insets'&&data.insets?.join()!=='44,20,34,20')throw Error('Chromium failed to apply safe area variables');
       if(data.hero&&previousHeroes.includes(data.hero))data.hints.push({rule:'hero-repeat',shape:data.hero});
       const file=mode+'.png';
       await page.screenshot({path:join(out,file),animations:'disabled'});
       rows.push({mode,width,height,file,...data});
+      if(mode==='insets')await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
     }
     await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'});
     await open();
     const order=[];
-    for(let i=0;i<Math.min(64,rows.at(-1).controls+3);i++){
+    const count=await page.evaluate(()=>[...document.querySelectorAll('button,input,select,textarea,a[href],[tabindex],[contenteditable]')].filter(e=>
+      e.tabIndex>=0&&!e.matches(':disabled')&&!e.closest('[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility==='visible').length);
+    const limit=Math.min(512,count+3);
+    for(let i=0;i<limit;i++){
       await page.keyboard.press('Tab');
       order.push(await page.evaluate(()=>{
         const e=document.activeElement;
@@ -171,9 +219,14 @@ export async function stress(config){
       reverse.push(await page.evaluate(()=>[...document.querySelectorAll('*')].indexOf(document.activeElement)));
     }
     const visited=new Set(order.filter(e=>e.tag!=='BODY').map(e=>e.index));
-    const truncated=rows.at(-1).controls+3>64;
-    const possibleTrap=visited.size<Math.min(64,rows.at(-1).controls);
-    const focusCoverage={truncated,visited:visited.size,controls:rows.at(-1).controls};
+    const truncated=count+3>limit;
+    const bodyIndex=await page.evaluate(()=>[...document.querySelectorAll('*')].indexOf(document.body));
+    const back=new Set(reverse.filter(i=>i>=0&&i!==bodyIndex));
+    const asymmetric=[...new Set([...visited,...back])].filter(i=>visited.has(i)!==back.has(i));
+    const repeated=order.find((e,i)=>e.tag!=='BODY'&&!e.inModal&&i>=2&&
+      order[i-1].index===e.index&&order[i-2].index===e.index);
+    const possibleTrap=visited.size<Math.min(limit,count)||!!repeated||(!truncated&&!!asymmetric.length);
+    const focusCoverage={truncated,visited:visited.size,controls:count,reverseVisited:back.size,asymmetric,stuck:repeated?(repeated.id||'index-'+repeated.index):null};
     let dialog;
     if(dialogTrigger){
       await page.locator(dialogTrigger).focus();
@@ -190,9 +243,9 @@ export async function stress(config){
       dialog={entered,contained,closed:!await modal.isVisible(),returned:await page.locator(dialogTrigger).evaluate(e=>e===document.activeElement)};
     }
     const breaks=rows.filter(x=>x.overflow).map(x=>x.width);
-    const result={pass:!breaks.length&&(!dialog||Object.values(dialog).every(Boolean)),rows,breaks,order,reverse,possibleTrap,focusCoverage,dialog};
+    const result={pass:!breaks.length&&!focusCoverage.stuck&&(!dialog||Object.values(dialog).every(Boolean)),rows,breaks,order,reverse,possibleTrap,focusCoverage,dialog};
     write(join(out,'stress.json'),result);
-    return {pass:result.pass,breaks,dialog,possibleTrap,findings:rows.reduce((n,x)=>n+(x.hints?.length??0),0)};
+    return {pass:result.pass,breaks,dialog,possibleTrap,focusCoverage,findings:rows.reduce((n,x)=>n+(x.hints?.length??0),0)};
   });
 }
 export async function repair(config){
@@ -203,8 +256,9 @@ export async function repair(config){
       await page.setViewportSize({width,height:900});await open();
       const row=await scan(page,config);
       for(const {id,rule,bg} of row.hints){
+        if(rule==='row-gap'&&await page.locator('#'+id).evaluate((el,ids)=>ids.some(key=>el.contains(document.getElementById(key))),protectedIds))continue;
         if(!/^[a-zA-Z][\w-]{0,80}$/.test(id)||protectedIds.includes(id)||seen.has(id))continue;
-        if(!['wrap','expand','fit','target','text-contrast','separate'].includes(rule))continue;
+        if(!['wrap','expand','fit','target','text-contrast','separate','row-gap'].includes(rule))continue;
         const fix=rule==='text-contrast'?(contrast('#000',bg).ratio>contrast('#fff',bg).ratio?'ink':'paper'):rule;
         seen.add(id);rules.push({id,fix});
       }

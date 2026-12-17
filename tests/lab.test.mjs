@@ -270,3 +270,91 @@ test('Incremental preview retains an improvement and rejects an ineffective rule
   assert.match(readFileSync(join(out,'candidate.css'),'utf8'),/^#wide\{[^}]+\}\s*$/);
   assert.equal(result.steps[1].delta.rows.length,7);
 });
+
+import {composition,frame} from '../scripts/composition.mjs';
+
+function swatch(rects){
+  const rgb=Buffer.alloc(96*96*3,255);
+  for(const [x,y,w,h,tone=0] of rects)
+    for(let i=y;i<y+h;i++)rgb.fill(tone,(96*i+x)*3,(96*i+x+w)*3);
+  return rgb;
+}
+test('Continuous shape across thirds, whitespace and shared guides',()=>{
+  const data=swatch([[10,10,70,20],[10,40,16,6],[10,60,20,6]]);
+  const r=composition(data,960,480);
+  assert.equal(r.dominance,'single');assert.equal(r.components,3);
+  assert.deepEqual(r.hierarchy[0].box,[100,50,700,100]);
+  assert.ok(r.guides.some(g=>g.edge==='left'&&g.at===100&&g.ranks.length===3));
+  assert.deepEqual(r.free.largest,[300,150,660,330]);
+  assert.equal(r.free.fraction,.825);
+  assert.deepEqual(frame({rgb:data.toString('base64'),width:960,height:480}),r);
+  assert.throws(()=>frame({rgb:'file:///tmp/private',width:1,height:1}));
+  assert.throws(()=>composition(data,0,1));
+});
+test('Uniform, ambiguous and competing compositions stay distinct',()=>{
+  const blank=composition(swatch([]),320,240);
+  assert.equal(blank.dominance,'none');assert.equal(blank.free.fraction,1);
+  assert.deepEqual(blank.free.largest,[0,0,320,240]);
+  const pair=composition(swatch([[3,6,36,40],[56,6,36,40]]),320,240);
+  assert.equal(pair.dominance,'competing');
+  const split=composition(swatch([[0,0,48,96]]),320,240);
+  assert.equal(split.dominance,'uncertain');assert.equal(split.free,null);
+});
+test('Reference overlap survives recoloring, avoids duplicate votes and ignores empty frames',optional,async t=>{
+  const dir=temp(t),files=[];
+  for(const [i,boxes] of [[[10,10,40,36]],[[10,10,40,36,110]],[[53,55,40,36]],[]].entries()){
+    const file=join(dir,i+'.png');
+    await req('sharp')(swatch(boxes),{raw:{width:96,height:96,channels:3}}).png().toFile(file);
+    files.push(file);
+  }
+  const [a,b,c,blank]=files;
+  const r=await lab('references',{files:[a,b,a,blank],candidate:b});
+  assert.equal(r.excludedDuplicates,1);assert.equal(r.usable,2);
+  assert.ok(r.principles.some(x=>x.key==='primary center x'));
+  assert.ok(r.matches.find(x=>x.file===a).review);
+  assert.equal(r.matches.find(x=>x.file===blank).geometry,null);
+  const moved=await lab('references',{files:[a],candidate:c});
+  assert.equal(moved.matches[0].geometry,0);
+  assert.deepEqual(await lab('visual',{file:a}),await lab('layout',{file:a}));
+  await assert.rejects(lab('references',{files:[a],threshold:2}));
+});
+test('Real env() insets, shifted text, relative scale and a trapped keyboard',optional,async t=>{
+  const root=temp(t),file=join(root,'safe.html'),out=join(root,'report');
+  writeFileSync(file,`<!doctype html><html lang="en"><title>Insets</title>
+  <style>body{margin:0}h1{font-size:32px}p{font-size:16px}
+  #good,#bad{position:fixed;top:0;left:0}#good{left:env(safe-area-inset-left);top:env(safe-area-inset-top)}</style>
+  <main><h1>Title</h1><p>Text</p><p id="shift" style="margin-left:8px">Offset</p></main>
+  <button id="bad" onkeydown="if(event.key==='Tab')event.preventDefault()">Close</button><button id="good">Menu</button></html>`);
+  const result=await lab('stress',{url:pathToFileURL(file).href,ready:'main',out,step:320});
+  const doc=JSON.parse(readFileSync(join(out,'stress.json')));
+  const row=doc.rows.find(r=>r.mode==='insets');
+  assert.deepEqual(row.insets,[44,20,34,20]);
+  assert.deepEqual(row.hints.filter(h=>h.rule==='safe-area').map(h=>h.id),['bad']);
+  assert.ok(row.hints.some(h=>h.rule==='alignment-drift'&&h.id==='shift'&&h.detail.offset===8));
+  assert.equal(row.typeScale.h1.relativeToBody,2);
+  assert.equal(doc.focusCoverage.stuck,'bad');assert.equal(result.pass,false);
+});
+
+test('Gap contracts reject invalid CSS and repair only the named layout',optional,async t=>{
+  const {gapContract}=await import('../scripts/matrix.mjs');
+  for(const invalid of [{'foo,body':4},{card:'1em'},{hero:-1},{hero:129},null])
+    assert.throws(()=>gapContract(invalid),/container IDs/);
+  const root=temp(t),html=join(root,'column.html');
+  writeFileSync(html,'<!doctype html><html lang="en"><title>Column</title><style>main{display:flex;flex-direction:column;row-gap:2px}</style><main id="rail"><h1 id="title">Column</h1><p>Body</p></main></html>');
+  const config={url:pathToFileURL(html).href,ready:'main',gaps:{rail:16},out:join(root,'result')};
+  const guarded=await lab('repair',{...config,protectedIds:['title']});
+  assert.equal(guarded.rules.length,0);
+  const r=await lab('repair',config);
+  assert.equal(r.steps[0].keep,true);
+  assert.ok(r.steps[0].delta.rows.every(row=>row.hintsDelta===-1));
+  assert.equal(readFileSync(join(config.out,'candidate.css'),'utf8').trim(),'#rail{row-gap:16px;}');
+  assert.match(readFileSync(html,'utf8'),/row-gap:2px/);
+});
+
+test('Repeated rows recover tracks and gutters, unrelated blocks do not',()=>{
+  const cells=[[4,8,24,16],[36,8,24,16],[68,8,24,16]];
+  assert.equal(composition(swatch(cells),960,480).grid,null);
+  const second=cells.map(([x,y,w,h])=>[x,y+32,w,h]);
+  const r=composition(swatch([...cells,...second]),960,480);
+  assert.deepEqual(r.grid,{columns:3,rows:[40,200],tracks:[[40,240],[360,240],[680,240]],gutters:[80,80]});
+});

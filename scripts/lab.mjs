@@ -7,7 +7,7 @@ import { inspect } from './diagnostics.mjs';
 import { graph,normalize } from './planner.mjs';
 
 export const groups={lab:['handoff','compose','calibrate','retrieve','usage','snapshot','restore','archive','drift'],
-  pixels:['critique','compare','duplicates','board','crop'],
+  pixels:['layout','references','visual','critique','compare','duplicates','board','crop'],
   systems:['system','components','breaking','stories','audit','resources','optimize'],
   stress:['interact','consistency','stress','repair','trace','report'],
   adapters:['discover','invoke','profiles','connect','tools']};
