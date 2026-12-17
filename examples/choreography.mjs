@@ -45,3 +45,42 @@ export function feedback(gsap,trigger,targets){
   });
   return ()=>media.revert();
 }
+
+// Preserve text nodes, whitespace and the accessible heading name through cleanup.
+export function kinetic(heading,{stagger=45,duration=410}={}){
+  if(!/^H[1-6]$/.test(heading.tagName)||heading.children.length||!heading.textContent.trim()||
+    !Number.isFinite(stagger)||stagger<0||stagger>120||!Number.isFinite(duration)||duration<100||duration>1200)
+    throw Error('Expected a plain heading and bounded timing');
+  const doc=heading.ownerDocument;
+  const preference=doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)');
+  if(preference.matches||!heading.animate)return ()=>{};
+  const original=[...heading.childNodes],name=heading.getAttribute('aria-label');
+  const words=heading.textContent.split(/(\s+)/u);
+  if(words.length>99)throw Error('Use at most 50 words');
+  if(name===null)heading.setAttribute('aria-label',heading.textContent);
+  const fragments=words.map(word=>{
+    if(!word.trim())return doc.createTextNode(word);
+    const span=doc.createElement('span');
+    span.setAttribute('aria-hidden','true');
+    span.style.display='inline-block';
+    span.textContent=word;
+    return span;
+  });
+  heading.replaceChildren(...fragments);
+  const animations=fragments.filter(n=>n.nodeType===1).map((el,i)=>el.animate([
+    {opacity:0,transform:'translateY(.32em)'},{opacity:1,transform:'translateY(0)'}
+  ],{duration,delay:Math.min(600,i*stagger),fill:'backwards',easing:'cubic-bezier(.2,.7,.25,1)'}));
+  let active=true;
+  function dispose(){
+    if(!active)return;
+    active=false;
+    preference.removeEventListener('change',dispose);
+    for(const a of animations)a.cancel();
+    if(heading.childNodes.length===fragments.length&&fragments.every((el,i)=>heading.childNodes[i]===el))
+      heading.replaceChildren(...original);
+    if(name===null)heading.removeAttribute('aria-label');
+  }
+  preference.addEventListener('change',dispose);
+  Promise.allSettled(animations.map(a=>a.finished)).then(dispose);
+  return dispose;
+}

@@ -10,12 +10,13 @@ echo '{"brands":{"ember":"#b44223"},"out":"new-themes"}' | node scripts/dm.mjs l
 
 | Command | JSON fields and scope |
 |---|---|
-| compose | brief, optional project, previous route IDs, observations. Separate tasks with a semicolon, newline, separately or отдельно. Use focus for detailed gates. |
+| compose | brief, optional project, previous route IDs, observations. Separate tasks with a semicolon, newline, separately or отдельно. Use focus for detailed gates. Optional dependencies and fixTypos are described below. |
+| handoff | brief, optional dependencies, bytes and notes. Preserves mandatory constraints. |
 | calibrate | observations array of unique brief and expected primary route pairs. Frequencies are empirical by match band. Use held-out labels. |
 | retrieve | query, 1–5 keys, bytes, optional known page IDs retained in this session. Retrieve pending pages and prerequisites separately. |
 | usage | turns with inputTokens, outputTokens, imageTokens already included in input, limit, imageLimit, optional previous hashes. Use actual client counters. |
-| snapshot / archive | root and out. Archive also moves active history aside. Never store secrets. |
-| drift / restore | root and file. Restore requires absent history. Drift checks three project files. |
+| snapshot / archive | root and out. Optional watch array of relative file paths. Archive also moves active history aside. Never store secrets. |
+| drift / restore | root and file. Restore requires absent history. Drift checks the three defaults and saved watch list. |
 | critique / compare | file or before and after plus optional reference. Raster images only. Regional edge density and color statistics cannot establish visual quality. |
 | board / duplicates | files plus out for a PNG board, or threshold for normalized similarity. No deletion. |
 | crop | file, out, width and height. Inspect attention crop before use. |
@@ -25,7 +26,8 @@ echo '{"brands":{"ember":"#b44223"},"out":"new-themes"}' | node scripts/dm.mjs l
 | breaking | before and after inventory paths. Conservative comparison, including type spelling. |
 | resources | root, optional budget in bytes, licenses keyed by relative filename with source and license. These are declarations. Static filename matches miss dynamic usage. |
 | stress | url (trusted local file), ready selector, out, optional step, longText, dialogTrigger and previousHeroes. Simulated space, insets and reflow do not replace device testing. |
-| repair | url, ready, out, optional protectedIds. Tests scoped CSS in Chromium. Inspect the generated candidate, dependent layouts and all protected content manually. |
+| interact | url, ready, out, steps and optional width. Checks component states offline. |
+| repair | url, ready, out, optional protectedIds. Tests each candidate on seven widths in Chromium. Inspect the generated candidate, dependent layouts and all protected content manually. |
 | trace | url, ready, optional seconds, cpu slowdown and budget. fps is a minimum, p95ms, maxTask, conflicts, calls, triangles and textureBytes are maxima. Publish window.dmSceneMetrics from examples/adaptive.mjs for scene counters. |
 | report | matrix and stress paths to the respective JSON outputs and optional out. Partial WCAG evidence only. |
 | optimize | file, out, optional ratio and maxTexture. Use a self-contained uncompressed GLB with no extensions. |
@@ -34,7 +36,7 @@ echo '{"brands":{"ember":"#b44223"},"out":"new-themes"}' | node scripts/dm.mjs l
 
 ## Compare pages and inspect results
 
-Open [gallery.html](../examples/gallery.html) or [lab.html](../examples/lab.html) locally. The desk accepts matrix and stress JSON with matching PNGs, review screens and study summaries. Inspect each folder separately. For a local gallery run use an absolute file URL, ready selector `main` and a new output directory with stress. Compare the resulting reports with
+Open [gallery.html](../examples/gallery.html) or [lab.html](../examples/lab.html) locally. The desk accepts matrix, interactions and stress JSON with matching PNGs, review screens and study summaries. Inspect each folder separately. For a local gallery run use an absolute file URL, ready selector `main` and a new output directory with stress. Compare the resulting reports with
 
 ```sh
 echo '{"baseline":"home/stress.json","pages":["shop/stress.json"],"tolerance":4}' | node scripts/dm.mjs lab consistency -
@@ -76,3 +78,32 @@ node scripts/lighthouse-ci.mjs ../lh-tools ../gallery-audit
 ```
 
 [This fixture check](../scripts/lighthouse-ci.mjs) serves only the gallery on loopback. Three temporary Chrome profiles produce raw reports under .lighthouseci and a compact summary.json. Lighthouse CI checks median LCP ≤ 2500 ms, CLS ≤ 0.1 and total blocking time ≤ 200 ms, plus a minimum accessibility score of 0.95. A failed gate returns a nonzero exit code. There is no upload step. Scores apply only to the fixture under lab conditions. Check keyboard navigation, target devices and real user flows separately.
+
+## Dependent jobs and context transfer
+
+```sh
+echo '{"brief":"Landign with GSAP; dashboard","fixTypos":true,"dependencies":[["1:R14","2:R2"]]}' | node scripts/dm.mjs lab compose -
+echo '{"brief":"/plan Landing without 3D","bytes":1024,"notes":["Use existing photography","Use existing photography"]}' | node scripts/dm.mjs lab handoff -
+```
+
+Check corrections before enabling fixTypos. It applies unique one-edit matches against a small Russian and English design vocabulary. Common file paths are listed separately. Keep the original brief for protected names and paths. In waves, task numbers start at one. Each pair orders a prerequisite before a dependent route. Read waves for execution order, sequence for unique route inventory. Missing nodes and cycles fail. Resolve triage first.
+
+Handoff measures the serialized UTF-8 payload only. It rejects a budget too small for the complete brief and constraints. Review pending note indexes before continuing. Keep mandatory decisions in the brief. Project snapshots accept up to 128 additional paths like `src/theme.css` with a 32 MiB total limit including defaults. Missing files are tracked. Avoid secrets and links.
+
+## Component and repair evidence
+
+Pass this example to lab interact with a trusted local file. The report stays local and can contain private text.
+
+```json
+{
+  "url":"file:///project/form.html","ready":"main","out":"form-run",
+  "steps":[
+    {"target":"#email","action":"focus","expect":{"selector":"#email","state":"focused"}},
+    {"target":"#email","action":"press","key":"Tab","expect":{"selector":"#submit","state":"focused"}}
+  ]
+}
+```
+
+Use inspect, hover, click, focus and press. A key press requires the expected current focus. Assert visible, hidden, focused, disabled, enabled, checked, expanded or collapsed. A failed expectation stops the sequence. Review interactions.json and its PNGs in the desk. Stress and interact accept banned phrases and approved whole strings as arrays. Match is case-insensitive after whitespace normalization. Label and error hints require manual review.
+
+Repair compares every trial to the last accepted layout. It keeps an improvement only if no new blockers or hint identities appear and ARIA stays stable. Inspect steps.json and each step folder. A candidate may cover only some issues. The application stays unchanged. For plain headings call kinetic(heading) from examples/choreography.mjs. Its return value cancels the effect and restores the original text nodes.

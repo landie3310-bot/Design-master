@@ -48,6 +48,14 @@ function layout(){
     }
     if(el.matches('img')&&el.clientWidth&&el.naturalWidth>3*el.clientWidth) add('oversized-image',el);
   }
+  for(const parent of nodes.filter(n=>n.matches('main,section,nav,form'))){
+    const children=[...parent.children].filter(e=>e.getClientRects().length&&getComputedStyle(e).position==='static');
+    for(let i=1;i<children.length;i++){
+      const a=children[i-1].getBoundingClientRect(),b=children[i].getBoundingClientRect();
+      if(Math.min(a.right,b.right)>Math.max(a.left,b.left)&&a.bottom>b.top&&a.top<b.bottom)
+        add('vertical-overlap',children[i]);
+    }
+  }
   const shapes=new Map();
   for(const el of nodes.filter(n=>n.matches('section,article'))){
     const shape=[...el.children].map(c=>c.localName).join('/');
@@ -118,6 +126,7 @@ export async function preview(config,dir){
   const {rules,protectedIds=[]}=config;
   const valid=id=>typeof id==='string'&&/^[a-zA-Z][\w-]{0,80}$/.test(id);
   const patches={
+    separate:'margin-block-start:0;',
     ink:'color:#000;',paper:'color:#fff;',
     wrap:'min-inline-size:0;overflow-wrap:anywhere;',
     fit:'box-sizing:border-box;max-inline-size:100%;',
@@ -127,18 +136,50 @@ export async function preview(config,dir){
   };
   if(!Array.isArray(protectedIds)||!protectedIds.every(valid)||!Array.isArray(rules)||!rules.length||rules.length>10)
     throw Error('Expected 1–10 candidate rules and a list of protected IDs');
-  const css=rules.map(({id,fix})=>{
+  const styles=rules.map(({id,fix})=>{
     if(!valid(id)||protectedIds.includes(id)||!Object.hasOwn(patches,fix)) throw Error('Invalid or protected target');
     return '#'+id+'{'+patches[fix]+'}';
-  }).join('\n');
+  });
+  const css=styles.join('\n');
   mkdirSync(dir);
   const before=join(dir,'before'),after=join(dir,'after');
   await matrix(config,before);
-  await matrix(config,after,css);
   const report=path=>JSON.parse(read(join(path,'matrix.json')));
+  if(config.incremental){
+    const original=report(before),accepted=[],steps=[];
+    let current=original;
+    for(const [index,style] of styles.entries()){
+      const folder='step-'+(index+1),trial=join(dir,folder);
+      await matrix(config,trial,[...accepted,style].join('\n'));
+      const next=report(trial),delta=compareMatrix(current,next);
+      const keep=delta.pass&&delta.rows.every((r,i)=>!r.ariaChanged&&r.hintsDelta<=0&&
+        noNewHints(current.rows[i].hints,next.rows[i].hints))&&
+        delta.rows.some(r=>r.resolved.length||r.hintsDelta<0);
+      steps.push({folder,rule:rules[index],keep,delta});
+      if(keep){accepted.push(style);current=next;}
+    }
+    const result={pass:accepted.length>0,decision:accepted.length?'inspect candidate before applying':'discard',
+      steps,delta:compareMatrix(original,current)};
+    writeFileSync(join(dir,'steps.json'),JSON.stringify(result,null,2),{flag:'wx'});
+    if(accepted.length)writeFileSync(join(dir,'candidate.css'),accepted.join('\n')+'\n',{flag:'wx'});
+    return result;
+  }
+  await matrix(config,after,css);
   const delta=compareMatrix(report(before),report(after));
   const improved=delta.pass&&delta.rows.every(r=>!r.ariaChanged&&r.hintsDelta<=0)&&
     delta.rows.some(r=>r.resolved.length>0||r.hintsDelta<0);
   if(improved) writeFileSync(join(dir,'candidate.css'),css+'\n',{flag:'wx'});
   return {pass:improved,decision:improved?'inspect candidate before applying':'discard',delta};
+}
+
+function noNewHints(before,after){
+  const key=h=>JSON.stringify([h.rule??h.kind,h.tag,h.id]);
+  const counts=new Map();
+  for(const h of before)counts.set(key(h),(counts.get(key(h))??0)+1);
+  for(const h of after){
+    const left=counts.get(key(h));
+    if(!left)return false;
+    counts.set(key(h),left-1);
+  }
+  return true;
 }

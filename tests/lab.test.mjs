@@ -189,3 +189,84 @@ test('Motion handles reduced preference, focus plus hover and disposal',async()=
   assert.ok(playing);
   dispose();
 });
+
+test('Task waves retain repeated owners and enforce dependencies',async()=>{
+  const brief='Landing; Landing';
+  assert.deepEqual((await lab('compose',{brief})).waves,[['1:R1','2:R1']]);
+  const dependencies=[['2:R1','1:R1']];
+  assert.deepEqual((await lab('compose',{brief,dependencies})).waves,[['2:R1'],['1:R1']]);
+  await assert.rejects(lab('compose',{brief,dependencies:[...dependencies,['1:R1','2:R1']]}),/Cyclic/);
+  await assert.rejects(lab('compose',{brief,dependencies:[['1:R1','3:R9']]}),/Unknown/);
+  assert.deepEqual((await lab('compose',{brief:'Landing with GSAP and Lighthouse'})).waves,[['1:R1'],['1:R14'],['1:R34']]);
+});
+test('Opt-in spelling keeps exclusions, paths and short names intact',async()=>{
+  const brief='Landign without 3D, ui/Landign.html';
+  const review=await lab('compose',{brief});
+  assert.deepEqual(review.paths,['ui/Landign.html']);
+  assert.equal(review.corrections.length,1);
+  assert.equal(review.corrections[0].applied,false);
+  const fixed=await lab('compose',{brief,fixTypos:true});
+  assert.deepEqual(fixed.sequence,['R1']);
+  assert.equal(fixed.tasks[0].excluded,'3d');
+  assert.deepEqual((await lab('compose',{brief:'лендниг без 3D',fixTypos:true})).sequence,['R1']);
+});
+test('Handoff preserves full brief and constraints even when optional notes overflow',async()=>{
+  const brief='/plan Landing without 3D';
+  const r=await lab('handoff',{brief,bytes:1024,notes:['a','a','x'.repeat(1200),'b']});
+  assert.deepEqual(r.pending,[2]);assert.equal(r.used,Buffer.byteLength(JSON.stringify(r.payload)));
+  assert.equal(r.payload.brief,brief);assert.equal(r.payload.constraints[0].excluded,'3d');
+  assert.equal(r.payload.constraints[0].mode,'plan');assert.deepEqual(r.payload.notes,['a','b']);
+  await assert.rejects(lab('handoff',{brief,bytes:128}),/Constraints/);
+});
+test('Snapshot detects creation, modification and deletion of watched source files',async t=>{
+  const root=temp(t),file=join(root,'history.json');
+  mkdirSync(join(root,'src'));writeFileSync(join(root,'src/a.css'),'old');writeFileSync(join(root,'src/b.css'),'old');
+  await lab('snapshot',{root,out:file,watch:['src/a.css','src/b.css','src/c.css']});
+  writeFileSync(join(root,'src/a.css'),'new');rmSync(join(root,'src/b.css'));writeFileSync(join(root,'src/c.css'),'');
+  assert.deepEqual((await lab('drift',{root,file})).changed,['src/a.css','src/b.css','src/c.css']);
+  for(const path of ['../foo','.env','C:/data','src/../file','__proto__'])
+    await assert.rejects(lab('snapshot',{root,out:file,watch:[path]}),/relative/);
+});
+test('Interaction order uses genuine keyboard focus and captures a failed state',optional,async t=>{
+  const dir=temp(t),html=join(dir,'form.html');
+  writeFileSync(html,'<!doctype html><main><input id="email" aria-invalid="true" aria-describedby="gone"><button id="submit" onclick="this.setAttribute(\'aria-expanded\',\'true\')">Show</button></main>');
+  const data={url:pathToFileURL(html).href,ready:'main',out:join(dir,'flow'),banned:['SHOW']};
+  const expect=state=>({selector:'#submit',state});
+  const steps=[{target:'#email',action:'focus',expect:{selector:'#email',state:'focused'}},
+    {target:'#email',action:'press',key:'Tab',expect:expect('focused')},
+    {target:'#submit',action:'press',key:'Enter',expect:expect('expanded')},
+    {target:'#submit',action:'inspect',expect:expect('collapsed')}];
+  const r=await lab('interact',{...data,steps});
+  assert.deepEqual(r.failed,['step-4']);
+  const rows=JSON.parse(readFileSync(join(data.out,'interactions.json'))).rows;
+  assert.ok(rows[0].hints.some(h=>h.rule==='project-copy'&&h.detail==='show'));
+  assert.ok(rows[0].hints.some(h=>h.rule==='missing-error-description'));
+  assert.ok(rows[0].hints.some(h=>h.rule==='unresolved-field-reference'));
+  assert.ok(existsSync(join(data.out,rows[2].file)));
+  assert.equal(rows[2].focus.id,'submit');
+});
+test('Kinetic heading restores original DOM and honors reduced motion',optional,async t=>{
+  const browser=await req('playwright').chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  const {kinetic}=await import('../examples/choreography.mjs');
+  await page.setContent('<h1>One  two</h1>');
+  await page.addScriptTag({content:'window.kinetic='+kinetic.toString()});
+  await page.evaluate(()=>{window.original=document.querySelector('h1').firstChild;window.kinetic(document.querySelector('h1'),{duration:1200})});
+  assert.equal(await page.locator('h1 span').count(),2);
+  assert.equal(await page.getByRole('heading',{name:'One two'}).count(),1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>window.original===document.querySelector('h1').firstChild);
+  await page.evaluate(()=>window.kinetic(document.querySelector('h1')));
+  assert.equal(await page.locator('h1 span').count(),0);
+});
+test('Incremental preview retains an improvement and rejects an ineffective rule',optional,async t=>{
+  const {preview}=await import('../scripts/matrix.mjs');
+  const root=temp(t),html=join(root,'layout.html'),out=join(root,'steps');
+  writeFileSync(html,'<!doctype html><html lang="en"><title>Fit</title><main><h1>Title</h1><div id="wide" style="width:2200px">Hello</div><div id="ok">End</div></main></html>');
+  const result=await preview({url:pathToFileURL(html).href,ready:'main',incremental:true,
+    rules:[{id:'wide',fix:'fit'},{id:'ok',fix:'fit'}]},out);
+  assert.deepEqual(result.steps.map(x=>x.keep),[true,false]);
+  assert.match(readFileSync(join(out,'candidate.css'),'utf8'),/^#wide\{[^}]+\}\s*$/);
+  assert.equal(result.steps[1].delta.rows.length,7);
+});
