@@ -1,6 +1,6 @@
-# Design Master 4.0.0-alpha.4 · Studio
+# Design Master 4.0.0 · Studio
 
-This preview adds a local design workflow. Stable 3.9 remains available. Use a fresh checkout with Node 22+. Run all examples from the library directory. Replace example paths with your own trusted project paths. Generated evidence can contain page text and images. Keep private captures local.
+For the tested dependencies run `npm run setup` from the extracted Full or Lite folder. Use a fresh checkout with Node 22+. Run all examples from the library directory. Replace example paths with your own trusted project paths. Generated evidence can contain page text and images. Keep private captures local.
 
 ## Local MCP profiles
 
@@ -113,12 +113,12 @@ node scripts/dm.mjs study prepare new-study 12 1
 node scripts/dm.mjs study score new-study
 ```
 
-Omit the last two arguments to schedule 50 prompts with three repeats for each of control, 3.9.0 and this preview. The smaller example uses the first 12 prompts of the new bank. The legacy routing briefs remain separate. Preparation makes local files only. It never calls a model.
+Omit the last two arguments to schedule 50 prompts with three repeats for each of control, 3.9.0 and this release. The smaller example uses the first 12 prompts of the new bank. The legacy routing briefs remain separate. Preparation makes local files only. It never calls a model.
 
 An operator uses private/key.json to run each ticket in a clean session with the same model, settings, time allowance and tools. Use the same seed across variants in each prompt and repeat when supported. Only load the assigned checkout. For each id, record model, settings fingerprint, elapsedMs, fixes and turns with inputTokens and outputTokens in private/usage.json. Count all turns, including tools. Keep the key and usage records away from raters.
 
 Share identical capture conditions and scrubbed outputs labeled by random id with independent reviewers. Record an agreed integer from 1 to 5 in each blind/ratings.json field. Use visual craft (25%), brief fit (20%), originality and function (15% each), responsive behavior (10%), speed, access and code quality (5% each). A 1 indicates failure, 3 meets requirements and 5 is exceptional. Keep evidence and disagreements alongside the study. Score checks structure and pairing, not authenticity. A complete report computes means and paired differences with a 2,000-draw prompt-level bootstrap interval. Small pilots are exploratory. Never present fixtures as independent results.
 
-## Preview limits
+## Scope and limitations
 
-There is no automatic project rewrite, remote model invocation, full-task token claim or independent visual score. The preview keeps the existing 35 route owners. Remaining work includes independent evaluation, broader language support, profile installers, WebGL motion examples, external MCP integrations and validated visual repair.
+There is no automatic project rewrite, remote model invocation, full-task token claim or independent visual score. The release keeps the existing 35 route owners. Remaining work includes independent evaluation, broader language support, profile installers, WebGL motion examples, external MCP integrations and validated visual repair.

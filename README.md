@@ -8,7 +8,7 @@
 
 Turn a brief into a build plan, select the right references and test the interface in a browser.
 
-[![v3.9.0](https://img.shields.io/badge/release-v3.9.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.9.0)
+[![v4.0.0](https://img.shields.io/badge/release-v4.0.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0)
 [![CI](https://img.shields.io/github/actions/workflow/status/landie3310-bot/Design-master/validate.yml?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 [![Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![320 skills](https://img.shields.io/badge/skills-320-ff502c?style=flat-square&labelColor=212121&color=ff502c)](INDEX.md)
@@ -22,9 +22,9 @@ Turn a brief into a build plan, select the right references and test the interfa
 
 </div>
 
-## Studio 4.0 · preview
+## Studio 4.0 · stable release
 
-[**Get v4.0.0-alpha.4**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.4) · [Commands and formats](docs/studio.md) · [Example theme](examples/studio-theme.json)
+[**Get v4.0.0**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0) · [Commands and formats](docs/studio.md) · [Example theme](examples/studio-theme.json)
 
 Explore [30 GSAP studies](examples/motion.html), choose from ten art direction guides with `direction "Automotive landing with Three.js"`, or [preview a CSS fix](docs/studio.md#repair-preview) across seven widths. The original HTML stays untouched.
 
@@ -44,7 +44,13 @@ Test local HTML at seven widths, compare accessibility trees and identify regres
 
 Startup on 70 bilingual requests averaged **815 → 589 tokens** in [alpha 2 CI](https://github.com/landie3310-bot/Design-master/actions/runs/50010272861) with identical plans. This covers the skill entry and first response only.
 
-The downloads below point to stable 3.9. Use the preview for Studio commands.
+**Install for Codex** · Extract [Full ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-full-4.0.0.zip) to a permanent directory outside skill discovery. Open it in a terminal with Node.js 22+ and npm.
+
+```sh
+npm run codex
+```
+
+Restart the client. For Claude Code use `npm run claude`. Planning and the built-in MCP server need no package install. Run `npm run setup` online for browser, asset and external MCP tools. Recheck with `npm run check`. [Setup and upgrades](docs/release-4.0.0.md)
 
 ## Start with a brief
 
@@ -58,7 +64,7 @@ Don't change the file public/logo.svg. Let me choose a color by keyboard.
 Check that the price and buy button stay visible on a narrow screen.
 ```
 
-**New in v3.9.0** · Test a sequence of actions, retain a screenshot after each step and group repeated warnings. [Release notes](docs/release-3.9.0.md)
+**Browser workflows** · Test a sequence of actions, retain a screenshot after each step and group repeated warnings. [Release notes](docs/release-4.0.0.md)
 
 <a id="start"></a>
 
@@ -67,7 +73,7 @@ Check that the price and buy button stay visible on a narrow screen.
 With Git and Node.js 22+ installed, run the planner from a checkout.
 
 ```sh
-git clone --depth 1 https://github.com/landie3310-bot/Design-master.git
+git clone --depth 1 --branch v4.0.0 https://github.com/landie3310-bot/Design-master.git
 cd Design-master
 node scripts/dm.mjs doctor
 node scripts/dm.mjs focus "Product page with GSAP and Three.js"
@@ -96,8 +102,8 @@ If your client cannot access an external checkout, keep the full library in the 
 
 | Edition | Recommended for |
 |---|---|
-| [Lite ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v3.9.0/design-master-lite-3.9.0.zip) · [SHA-256](https://github.com/landie3310-bot/Design-master/releases/download/v3.9.0/design-master-lite-3.9.0.zip.sha256) | Planning, reference reads, MCP and projects with your own assets |
-| [Full archive](https://github.com/landie3310-bot/Design-master/archive/refs/tags/v3.9.0.zip) | Projects using the collections' bundled photos, fonts or media examples |
+| [Lite ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-lite-4.0.0.zip) · [SHA-256](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-lite-4.0.0.zip.sha256) | Planning, reference reads, MCP and projects with your own assets |
+| [Full archive](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-full-4.0.0.zip) | Projects using the collections' bundled photos, fonts or media examples |
 
 Lite retains all 35 routes, 320 collection SKILL.md files and licenses. Check `LITE.json` for omitted media. Use Full for examples that need those files. Download size and token usage are separate measures.
 
@@ -365,7 +371,7 @@ The [blind benchmark](docs/verification.md#blind-comparison) compares paired out
 
 A shopper tabs to the finish button, presses Enter, picks a lamp color and closes the panel with Escape. Does the selection persist? Inspect the last two frames at each width to compare the shade and label.
 
-[Download 16 frames and reports](https://github.com/landie3310-bot/Design-master/releases/download/v3.9.0/design-master-demo-3.9.0.zip) · [Read the demo source](examples/flow-demo.mjs)
+[Download 23 frames and reports](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-demo-4.0.0.zip) · [Read the demo source](examples/flow-demo.mjs)
 
 With Playwright and Chromium installed, run the example from the repository root. It creates a new directory. You can also inspect the published archive without browser dependencies.
 
@@ -415,7 +421,7 @@ The sample benchmark tests a tea price, an empty sales month and a lamp control.
 
 **When will I see an update?** On first skill use per session the agent checks the latest stable GitHub release. If newer, it shows both versions, links to the release and asks before updating. Run `node scripts/dm.mjs check-update` manually or set `DM_NO_UPDATE_CHECK=1` to disable requests. Offline work continues. Standalone `focus` and MCP calls stay offline.
 
-**How do I upgrade from v3.8.0?** Update the checkout. If you generated an entry, run the installer again using the same destination and `--refresh`. Then run `doctor`.
+**How do I upgrade from v3.9.0?** Update the checkout. If you generated an entry, run the installer again using the same destination and `--refresh`. Then run `doctor`.
 
 **Why is doctor reporting missing files?** Check for the entire `sources` directory from the same release. A copy of the root instructions alone cannot resolve the library.
 
@@ -456,6 +462,6 @@ The next step is to collect independent runs on matching tasks and publish the r
 
 ## Project notes
 
-[Release notes](docs/release-3.9.0.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
+[Release notes](docs/release-4.0.0.md) · [Changelog](ORCHESTRATOR-CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 
 The orchestrator uses the [MIT license](LICENSE). Each bundled collection retains its own terms. See [authors, licenses and pinned revisions](SOURCES.lock.md). The gallery uses existing project images. The cover is an AI-generated illustration.

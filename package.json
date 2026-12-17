@@ -1,0 +1,29 @@
+{
+  "name": "design-master-full",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Design Master local Studio tools",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "doctor": "node scripts/dm.mjs doctor",
+    "dm": "node scripts/dm.mjs",
+    "setup": "node scripts/start.mjs studio",
+    "codex": "node scripts/start.mjs codex",
+    "claude": "node scripts/start.mjs claude",
+    "check": "node scripts/start.mjs check",
+    "test": "node scripts/validate.mjs"
+  },
+  "dependencies": {
+    "sharp": "0.34.3",
+    "svgo": "4.0.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "gsap": "3.13.0",
+    "axe-core": "4.10.3",
+    "playwright": "1.62.1",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@playwright/mcp": "0.0.81",
+    "chrome-devtools-mcp": "1.16.0"
+  }
+}

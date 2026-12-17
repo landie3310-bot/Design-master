@@ -1,0 +1,6 @@
+/node_modules/
+/package-lock.json
+/design-master-*.zip
+/design-master-*.zip.sha256
+/SHA256SUMS
+/.design-master/

@@ -26,11 +26,10 @@ jobs:
           node scripts/dm.mjs doctor
           node scripts/check-readmes.mjs
           node scripts/dm.mjs probe mcp
-      - name: Install optional browser and MCP test dependencies
-        run: >-
-          npm install --no-save --ignore-scripts --no-package-lock
-          sharp@0.34.3 svgo@4.0.0 gltf-validator@2.0.0-dev.3.10 gsap@3.13.0 axe-core@4.10.3 playwright@1.62.1 @modelcontextprotocol/sdk@1.32.2
-          @playwright/mcp@0.0.81 chrome-devtools-mcp@1.16.0
+      - name: Resolve release packages and test the lock
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-fund --no-audit
+          npm ci --ignore-scripts --no-fund --no-audit
       - name: Check official SDK and external tool discovery
         timeout-minutes: 3
         run: |
@@ -58,21 +57,31 @@ jobs:
           node scripts/dm.mjs summary demo-390/captures/review.json > demo-390/captures/summary.json
           node -e "require('fs').writeFileSync('screen.json',JSON.stringify(require('./demo-390/capture.json').states.default))"
           node scripts/dm.mjs matrix screen.json matrix
-          zip -q -r design-master-demo-4.0.0-alpha.4.zip matrix
+          zip -q -r design-master-demo-4.0.0.zip matrix
           cd demo-390/captures
-          zip -q ../../design-master-demo-4.0.0-alpha.4.zip *.png review.json summary.json
-      - name: Build and verify Lite
-        run: python3 scripts/build-lite.py
+          zip -q ../../design-master-demo-4.0.0.zip *.png review.json summary.json
+      - name: Build and verify both distributions
+        env:
+          DM_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          python3 scripts/build-lite.py
+          sha256sum design-master-*.zip > SHA256SUMS
+          unzip -q design-master-full-4.0.0.zip -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/design-master-full-4.0.0"
+          npm run setup
+          npm run dm -- focus "Landing with GSAP and Three.js"
       - uses: actions/upload-artifact@v4
         with:
-          name: lite
+          name: distributions
           path: |
+            SHA256SUMS
+            design-master-full-*.zip*
             design-master-lite-*.zip*
-            design-master-demo-4.0.0-alpha.4.zip
+            design-master-demo-4.0.0.zip
           if-no-files-found: error
 
   upstream:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release Design Master 4.0.0-alpha.4')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release Design Master 4.0.0')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -94,9 +103,32 @@ jobs:
           name: source-report
           path: source-report.json
 
-  release:
+  windows:
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 4.0.0-alpha.4'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+      - name: Test clean Full and Lite installs on Windows
+        shell: pwsh
+        run: |
+          foreach ($kind in @('full','lite')) {
+            $name = "design-master-$kind-4.0.0"
+            python -m zipfile -e "$name.zip" $env:RUNNER_TEMP
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            Push-Location (Join-Path $env:RUNNER_TEMP $name)
+            node scripts/smoke.mjs $kind
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            Pop-Location
+          }
+
+  release:
+    needs: [validate, windows, upstream]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 4.0.0'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -106,10 +138,10 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: lite
+          name: distributions
       - name: Confirm the transferred archive
-        run: sha256sum -c design-master-lite-4.0.0-alpha.4.zip.sha256
+        run: sha256sum -c SHA256SUMS && sha256sum -c design-master-{full,lite}-4.0.0.zip.sha256
       - name: Publish the tested revision
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create --prerelease v4.0.0-alpha.4 design-master-demo-4.0.0-alpha.4.zip design-master-lite-4.0.0-alpha.4.zip design-master-lite-4.0.0-alpha.4.zip.sha256 --target "$GITHUB_SHA" --title "Design Master 4.0.0-alpha.4 · Studio preview" --notes-file docs/studio.md
+        run: gh release create v4.0.0 design-master-*.zip design-master-*.zip.sha256 SHA256SUMS --target "$GITHUB_SHA" --latest --title "Design Master 4.0.0 · Studio" --notes-file docs/release-4.0.0.md

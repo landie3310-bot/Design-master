@@ -1,5 +1,9 @@
 # ORCHESTRATOR-CHANGELOG — behavior diffs
 
+## 4.0.0 · Studio
+
+Stable Full and Lite archives include the tested dependency lock. Add clean Linux and Windows installation checks, Codex and Claude entry commands, entry backups and an optional Studio setup. See [release notes](docs/release-4.0.0.md).
+
 ## 4.0.0-alpha.4
 
 Choose one of eight opt-in MCP catalogs. The default continues to expose three tools. The full catalog adds eight read-only operations.

@@ -39,6 +39,8 @@ export function doctor(base=root){
   if(!version||version!==graph?.orchestrator_version) issues.push('Update the entry and graph together');
   for(const name of ['planner','scope','context','reports','quality','evidence','dm','mcp','capabilities','updates','diagnostics','png','traces','diff','run-report','flow','studio','design','matrix','direction','study','optimize'])
     if(!file(join(base,'scripts',name+'.mjs'))) issues.push('Missing '+name+'.mjs');
+  for(const path of ['scripts/start.mjs','examples/motion.mjs','examples/study-50.json','orchestrator/directions.json','package.json'])
+    if(!file(join(base,path))) issues.push('Missing '+path);
   const routes=Object.entries(graph?.routes??{});
   if(!routes.length||!Array.isArray(graph?.priority)||graph.priority.length!==routes.length||
      new Set(graph.priority).size!==routes.length||routes.some(([id])=>!graph.priority.includes(id)))

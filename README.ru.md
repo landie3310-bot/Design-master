@@ -8,7 +8,7 @@
 
 От задачи до работающего интерфейса. Агент получает план, подходящие инструкции и список проверок в браузере.
 
-[![v3.9.0](https://img.shields.io/badge/release-v3.9.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.9.0)
+[![v4.0.0](https://img.shields.io/badge/release-v4.0.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0)
 [![CI](https://img.shields.io/github/actions/workflow/status/landie3310-bot/Design-master/validate.yml?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 [![Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![320 skills](https://img.shields.io/badge/skills-320-ff502c?style=flat-square&labelColor=212121&color=ff502c)](INDEX.md)
@@ -22,9 +22,9 @@
 
 </div>
 
-## Студия 4.0 · предварительная сборка
+## Студия 4.0 · стабильная версия
 
-[**Скачать v4.0.0-alpha.4**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.4) · [Команды и форматы](docs/studio.md) · [Пример темы](examples/studio-theme.json)
+[**Скачать v4.0.0**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0) · [Команды и форматы](docs/studio.md) · [Пример темы](examples/studio-theme.json)
 
 Откройте [30 примеров GSAP](examples/motion.html), подберите одно из десяти направлений через `direction "Сайт Porsche с Three.js"` или [проверьте CSS-правку](docs/studio.md#repair-preview) на семи ширинах. Исходный HTML останется без изменений.
 
@@ -44,7 +44,13 @@
 
 На 70 запросах средний стартовый расход снизился с **815 до 589 токенов** в [CI второй альфы](https://github.com/landie3310-bot/Design-master/actions/runs/50010272861). Все планы совпали. Замер включает только инструкцию и первый ответ.
 
-Ниже приведены ссылки на стабильную ветку 3.9. Для команд студии скачайте предварительную сборку.
+**Быстрая установка для Codex** · Распакуйте [Full ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-full-4.0.0.zip) в постоянную папку, например `C:\DM4`. Откройте её в терминале с Node.js 22+ и npm.
+
+```sh
+npm run codex
+```
+
+Перезапустите клиент. Для Claude Code используйте `npm run claude`. Планировщик и встроенный MCP работают без установки пакетов. Для браузера, графики и дополнительных MCP выполните `npm run setup` с доступом к интернету. Повторная диагностика выполняется через `npm run check`. [Установка и обновление](docs/release-4.0.0.md)
 
 ## С чего начать
 
@@ -58,16 +64,16 @@
 Проверь, что цена и кнопка покупки видны на узком экране.
 ```
 
-**В v3.9.0** агент может пройти несколько действий подряд, сохранить кадр после каждого шага и показать краткую сводку проблем. [Что изменилось](docs/release-3.9.0.md)
+**Проверка в браузере** · агент может пройти несколько действий подряд, сохранить кадр после каждого шага и показать краткую сводку проблем. [Что изменилось](docs/release-4.0.0.md)
 
 <a id="start"></a>
 
 ## Быстрый старт
 
-Понадобятся Git и Node.js 22 или новее. Выполните в терминале следующие команды.
+Для установки из исходников понадобятся Git и Node.js 22 или новее.
 
 ```sh
-git clone --depth 1 https://github.com/landie3310-bot/Design-master.git
+git clone --depth 1 --branch v4.0.0 https://github.com/landie3310-bot/Design-master.git
 cd Design-master
 node scripts/dm.mjs doctor
 node scripts/dm.mjs focus "Страница товара с GSAP и Three.js"
@@ -96,8 +102,8 @@ node scripts/entry.mjs /path/to/skills/design-master-full
 
 | Вариант | Для каких задач |
 |---|---|
-| [Lite ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v3.9.0/design-master-lite-3.9.0.zip) · [SHA-256](https://github.com/landie3310-bot/Design-master/releases/download/v3.9.0/design-master-lite-3.9.0.zip.sha256) | Планирование, чтение инструкций, MCP и работа с собственными материалами |
-| [Полная версия](https://github.com/landie3310-bot/Design-master/archive/refs/tags/v3.9.0.zip) | Проекты со встроенными фотографиями, шрифтами и примерами из коллекций |
+| [Lite ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-lite-4.0.0.zip) · [SHA-256](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-lite-4.0.0.zip.sha256) | Планирование, чтение инструкций, MCP и работа с собственными материалами |
+| [Полная версия](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-full-4.0.0.zip) | Проекты со встроенными фотографиями, шрифтами и примерами из коллекций |
 
 Lite сохраняет 35 маршрутов, 320 файлов SKILL.md внутри коллекций и лицензии. В архиве отсутствует часть медиафайлов. Их список находится в `LITE.json`. Для примера, которому нужен такой файл, используйте полную версию. Размер установки и расход токенов измеряются отдельно.
 
@@ -365,7 +371,7 @@ node scripts/dm.mjs read gsap-scrolltrigger 14
 
 Покупатель переходит к кнопке клавишей Tab, открывает панель через Enter, выбирает цвет лампы и закрывает панель через Escape. Важно, чтобы выбранный цвет сохранился и после закрытия. Откройте последние два кадра каждого размера и сравните цвет и подпись.
 
-[Скачать 16 кадров и отчёты](https://github.com/landie3310-bot/Design-master/releases/download/v3.9.0/design-master-demo-3.9.0.zip) · [Посмотреть код примера](examples/flow-demo.mjs)
+[Скачать 23 кадра и отчёты](https://github.com/landie3310-bot/Design-master/releases/download/v4.0.0/design-master-demo-4.0.0.zip) · [Посмотреть код примера](examples/flow-demo.mjs)
 
 С установленными Playwright и Chromium запустите пример из корня репозитория. Он создаст новую папку. Для просмотра готового архива браузерные зависимости не нужны.
 
@@ -415,7 +421,7 @@ node scripts/dm.mjs diff baseline candidate
 
 **Как узнать о новой версии?** При первом использовании скилла в сеансе агент проверяет последний стабильный релиз на GitHub. Если он новее, агент показывает обе версии и ссылку, затем предлагает обновиться. Установка требует согласия. Для ручной проверки выполните `node scripts/dm.mjs check-update`. Чтобы отключить запросы, задайте `DM_NO_UPDATE_CHECK=1`. Без сети работа продолжается. Отдельные вызовы `focus` и MCP остаются автономными.
 
-**Как обновиться с v3.8.0?** Обновите копию репозитория. Если устанавливали одну точку входа, повторите команду установки с прежним путём и флагом `--refresh`. Затем выполните `doctor`.
+**Как обновиться с v3.9.0?** Обновите копию репозитория. Если устанавливали одну точку входа, повторите команду установки с прежним путём и флагом `--refresh`. Затем выполните `doctor`.
 
 **Почему doctor сообщает о недостающих файлах?** Проверьте наличие полного каталога `sources` из того же релиза. Копии только `SKILL.md` для локального запуска недостаточно.
 
@@ -456,6 +462,6 @@ node scripts/dm.mjs diff baseline candidate
 
 ## О проекте
 
-[Описание релиза](docs/release-3.9.0.md) · [История изменений](ORCHESTRATOR-CHANGELOG.md) · [Планы](ROADMAP.md) · [Участие в разработке](CONTRIBUTING.md) · [Проверки CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
+[Описание релиза](docs/release-4.0.0.md) · [История изменений](ORCHESTRATOR-CHANGELOG.md) · [Планы](ROADMAP.md) · [Участие в разработке](CONTRIBUTING.md) · [Проверки CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 
 Ядро распространяется по [лицензии MIT](LICENSE). У каждой коллекции свои условия. [Авторы, лицензии и версии исходников](SOURCES.lock.md). В галерее использованы изображения из репозитория. Обложка создана с помощью ИИ.

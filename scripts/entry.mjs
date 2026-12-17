@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Expose one entry point to recursive skill scanners. Keep the checkout external.
-import { readFileSync, writeFileSync, realpathSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, realpathSync, mkdirSync, existsSync, lstatSync, renameSync, unlinkSync } from 'node:fs';
 import { resolve, relative, dirname, join, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,13 +30,30 @@ function install() {
   if(!content.includes(marker)) throw Error('Missing orchestration header');
   const file=join(dest,'SKILL.md');
   if(option==='--refresh') {
+    const stat=lstatSync(file);
+    if(!stat.isFile()||stat.nlink!==1||lstatSync(dest).isSymbolicLink())
+      throw Error('Refusing to refresh a linked entry');
     if(!readFileSync(file,'utf8').includes(marker) || !inside(absolute,realpathSync(file)))
       throw Error('Can only refresh a generated entry');
   } else {
     if(existsSync(dest)) throw Error('Choose a new directory or refresh a generated entry');
     mkdirSync(dest,{recursive:true});
   }
-  writeFileSync(file,content,{flag:option?'w':'wx'});
+  if(option){
+    const previous=readFileSync(file,'utf8');
+    if(previous!==content){
+      const backup=join(dest,'entry.previous');
+      if(existsSync(backup)&&(!lstatSync(backup).isFile()||!readFileSync(backup,'utf8').includes(marker)))
+        throw Error('Refusing to replace unrelated backup');
+      function replace(target,body){
+        const tmp=target+'.new';
+        writeFileSync(tmp,body,{flag:'wx',mode:0o600});
+        try{renameSync(tmp,target);}catch(err){unlinkSync(tmp);throw err;}
+      }
+      replace(backup,previous);
+      replace(file,content);
+    }
+  }else writeFileSync(file,content,{flag:'wx'});
   console.log(file);
 }
 try { install(); }

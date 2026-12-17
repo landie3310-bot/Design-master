@@ -53,11 +53,11 @@ Plan and review boundaries, static polish, product-page routing, startup measure
 
 [Multi-step checks](docs/verification.md#multi-step-flows) now work in browser capture, strict review, visual comparisons and blind paired benchmarks. The offline demo provides reproducible interaction evidence. Independent model evaluations remain open.
 
-## 4.0 preview
+## 4.0.0 stable
 
-[Alpha 1](docs/studio.md) covers local reference budgets, decisions, design tokens, asset inspection and browser evidence. No stable promotion until independent comparisons are reviewed. Alpha 2 adds art direction, motion studies and CSS previews. Alpha 3 adds a 50-brief study kit and asset processing. Next: collect reviewed observations, add verified optional MCP adapters, real-device measurements and profile installs.
+[Alpha 1](docs/studio.md) covers local reference budgets, decisions, design tokens, asset inspection and browser evidence. The owner's request for a stable distribution moves independent comparisons to post-release evaluation. The release validates installation and deterministic behavior only. Independent runs and reviewed visual outcomes remain P0. Alpha 2 adds art direction, motion studies and CSS previews. Alpha 3 adds a 50-brief study kit and asset processing. Next: collect reviewed observations, add verified optional MCP adapters, real-device measurements and profile installs.
 
-## Live priority backlog after v3.9 (short list; everything else waits below)
+## Live priority backlog after v4.0 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|

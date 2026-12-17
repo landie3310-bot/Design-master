@@ -47,10 +47,10 @@ Replace the placeholder with the digest only. Both index and body pages carry at
 
 ## Browser and external MCP
 
-These optional checks launch local processes. Run them explicitly from a trusted checkout. Planning, routing and tool discovery with `tools` never start probes. Install only the packages needed. These are the versions used by CI. When installing more than one optional package with npm and no manifest, include all desired packages in one invocation.
+These optional checks launch local processes. Run them explicitly from a trusted checkout. Planning, routing and tool discovery with `tools` never start probes. The Full and Lite release archives ship the tested dependency lock. Setup installs packages and Chromium, unless DM_CHROMIUM points to an existing browser. Use npm run check to repeat probes without installation.
 
 ```sh
-npm install --no-save --ignore-scripts --no-package-lock playwright@1.62.1 @playwright/mcp@0.0.81 chrome-devtools-mcp@1.16.0
+npm run setup
 node scripts/dm.mjs probe browser
 node scripts/dm.mjs probe playwright-mcp
 node scripts/dm.mjs probe chrome-devtools
