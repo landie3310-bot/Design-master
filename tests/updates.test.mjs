@@ -6,7 +6,7 @@ import { graph } from '../scripts/planner.mjs';
 import { checkUpdate } from '../scripts/updates.mjs';
 
 const current=graph.orchestrator_version;
-const [major,minor,patch]=current.split('.').map(Number);
+const [major,minor,patch]=current.split('-')[0].split('.').map(Number);
 const release=(tag_name,fields={})=>async()=>({ok:true,json:async()=>({tag_name,draft:false,prerelease:false,...fields})});
 for(const tag of ['v'+[major,minor,patch+1].join('.'),[major,minor+10,0].join('.'),'v'+(major+1)+'.0.0']){
   test('Offer a stable upgrade to '+tag,async()=>{
@@ -15,8 +15,8 @@ for(const tag of ['v'+[major,minor,patch+1].join('.'),[major,minor+10,0].join('.
       url:'https://github.com/landie3310-bot/Design-master/releases/tag/'+tag});
   });
 }
-test('No offer for equal or older versions',async()=>{
-  assert.equal((await checkUpdate(release('v'+current),false)).status,'current');
+test('Stable supersedes its preview, older versions never prompt',async()=>{
+  assert.equal((await checkUpdate(release('v'+current.split('-')[0]),false)).status,current.includes('-')?'update_available':'current');
   assert.equal((await checkUpdate(release('v0.99.99'),false)).status,'ahead');
 });
 test('Ignore drafts, prereleases and malformed tags',async()=>{

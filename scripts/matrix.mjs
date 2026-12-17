@@ -1,0 +1,113 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
+
+export const widths=[320,390,430,768,1024,1440,1920];
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const read=file=>readFileSync(file,'utf8');
+const sorted=x=>[...x].sort((a,b)=>a-b);
+export function frameStats(samples){
+  if(!Array.isArray(samples)||samples.length<10||samples.some(x=>!Number.isFinite(x)||x<=0)) throw Error('Invalid frame intervals');
+  const t=sorted(samples);
+  return {frames:t.length,fps:Math.round(1000*t.length/t.reduce((a,b)=>a+b,0)),
+    p95ms:+t[Math.ceil(.95*t.length)-1].toFixed(2),over34ms:t.filter(x=>x>34).length};
+}
+
+export function compareMatrix(a,b){
+  for(const d of [a,b]){
+    if(d?.schema!==1||!Array.isArray(d.rows)||d.rows.length!==widths.length||
+      d.rows.some((r,i)=>r.width!==widths[i]||!Array.isArray(r.blockers)||!Array.isArray(r.hints)||
+        ![r.aria,r.image].every(s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)))) throw Error('Incomplete matrix');
+  }
+  if(JSON.stringify(a.conditions)!==JSON.stringify(b.conditions)) throw Error('Different capture conditions');
+  const rows=b.rows.map((r,i)=>{
+    const x=a.rows[i];
+    return {width:r.width,ariaChanged:x.aria!==r.aria,pixelsFileChanged:x.image!==r.image,
+      added:r.blockers.filter(k=>!x.blockers.includes(k)),resolved:x.blockers.filter(k=>!r.blockers.includes(k)),
+      hintsDelta:r.hints.length-x.hints.length};
+  });
+  return {pass:rows.every(r=>!r.added.length),remaining:b.rows.reduce((n,r)=>n+r.blockers.length,0),rows};
+}
+
+function layout(){
+  const hints=[];
+  const nodes=[...document.querySelectorAll('body *')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
+  function add(rule,el){
+    const {x,y,width,height}=el.getBoundingClientRect();
+    hints.push({rule,tag:el.localName,id:el.id,box:[x,y+scrollY,width,height].map(Math.round)});
+  }
+  for(const el of nodes){
+    const css=getComputedStyle(el);
+    if(el.children.length===0&&el.textContent.trim()&&
+      (['hidden','clip'].includes(css.overflowX)&&el.scrollWidth>el.clientWidth+1||
+       ['hidden','clip'].includes(css.overflowY)&&el.scrollHeight>el.clientHeight+1)) add('clipped-text',el);
+    if(el.matches('button,a[href],input,select,textarea')&&!el.disabled){
+      const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+      if(x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&!el.contains(document.elementFromPoint(x,y))) add('covered-center',el);
+    }
+    if(el.matches('img')&&el.clientWidth&&el.naturalWidth>3*el.clientWidth) add('oversized-image',el);
+  }
+  const shapes=new Map();
+  for(const el of nodes.filter(n=>n.matches('section,article'))){
+    const shape=[...el.children].map(c=>c.localName).join('/');
+    if(el.children.length<3) continue;
+    const count=(shapes.get(shape)||0)+1;
+    shapes.set(shape,count);
+    if(count===4) add('repeated-structure',el);
+  }
+  return hints;
+}
+
+export async function matrix(config,dir){
+  const {url,ready}=config;
+  if(new URL(url).protocol!=='file:'||!ready?.trim()) throw Error('Use a trusted local file URL and ready selector');
+  const require=createRequire(import.meta.url);
+  const {chromium}=require('playwright');
+  const axe=require('axe-core');
+  const probe=read(new URL('./probe.js',import.meta.url));
+  const browser=await chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
+  const rows=[];
+  const conditions={browser:browser.version(),axe:axe.version,ready,height:900,reduced:!!config.reduced,forcedColors:!!config.forcedColors};
+  try{
+    mkdirSync(dir);
+    for(const width of widths){
+      const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block',
+        reducedMotion:conditions.reduced?'reduce':'no-preference',forcedColors:conditions.forcedColors?'active':'none'});
+      const errors=[];
+      page.on('pageerror',()=>errors.push('pageerror'));
+      page.on('console',m=>{if(m.type()==='error') errors.push('console')});
+      await page.route('**/*',r=>/^(file|data|blob):/.test(r.request().url())?r.continue():r.abort());
+      await page.goto(url,{timeout:10000});
+      await page.locator(ready).waitFor({state:'visible',timeout:5000});
+      await page.evaluate(()=>document.fonts.ready);
+      const screen=await page.evaluate(probe);
+      const hints=await page.evaluate(layout);
+      const aria=await page.locator('body').ariaSnapshot();
+      const image=await page.screenshot({path:join(dir,width+'.png'),animations:'disabled',caret:'hide'});
+      writeFileSync(join(dir,width+'.aria.yml'),aria);
+      const intervals=await page.evaluate(()=>new Promise((resolve,reject)=>{
+        const id=setTimeout(()=>reject(Error('Frame sample timeout')),5000);
+        const samples=[];
+        function tick(time){
+          samples.push(time);
+          if(samples.length<31) requestAnimationFrame(tick);
+          else {clearTimeout(id); resolve(samples.slice(1).map((t,i)=>t-samples[i]));}
+        }
+        requestAnimationFrame(tick);
+      }));
+      await page.evaluate(axe.source);
+      const violations=await page.evaluate(async()=>{
+        const result=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
+        return result.violations.flatMap(v=>v.nodes.map(n=>({rule:v.id,impact:n.impact,target:n.target})));
+      });
+      const blockers=[...new Set([...errors,...(screen.overflow?['overflow']:[]),
+        ...violations.map(v=>v.rule+' '+JSON.stringify(v.target))])];
+      rows.push({width,blockers,violations,hints:[...screen.issues,...hints],aria:sha(aria),image:sha(image),timing:frameStats(intervals)});
+      await page.close();
+    }
+    const report={schema:1,conditions,rows};
+    writeFileSync(join(dir,'matrix.json'),JSON.stringify(report,null,2));
+    return {pass:rows.every(r=>!r.blockers.length),rows:rows.map(r=>({width:r.width,blockers:r.blockers.length,hints:r.hints.length}))};
+  }finally{await browser.close();}
+}

@@ -32,12 +32,12 @@ export function doctor(base=root){
     catch {issues.push('Missing '+path);return '';}
   };
   if(Number(process.versions.node.split('.')[0])<22) issues.push('Use Node 22 or newer');
-  const version=get('SKILL.md').match(/^\s*version:\s*([\d.]+)/m)?.[1];
+  const version=get('SKILL.md').match(/^\s*version:\s*([\d.]+(?:-alpha\.\d+)?)/m)?.[1];
   let graph;
   try { graph=JSON.parse(get('graph.json')); }
   catch { issues.push('Invalid graph.json'); }
   if(!version||version!==graph?.orchestrator_version) issues.push('Update the entry and graph together');
-  for(const name of ['planner','scope','context','reports','quality','evidence','dm','mcp','capabilities','updates','diagnostics','png','traces','diff','run-report','flow'])
+  for(const name of ['planner','scope','context','reports','quality','evidence','dm','mcp','capabilities','updates','diagnostics','png','traces','diff','run-report','flow','studio','design','matrix'])
     if(!file(join(base,'scripts',name+'.mjs'))) issues.push('Missing '+name+'.mjs');
   const routes=Object.entries(graph?.routes??{});
   if(!routes.length||!Array.isArray(graph?.priority)||graph.priority.length!==routes.length||

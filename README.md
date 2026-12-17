@@ -22,6 +22,22 @@ Turn a brief into a build plan, select the right references and test the interfa
 
 </div>
 
+## Studio 4.0 · preview
+
+[**Get v4.0.0-alpha.1**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.1) · [Commands and formats](docs/studio.md) · [Example theme](examples/studio-theme.json)
+
+Test local HTML at seven widths, compare accessibility trees and identify regressions. Keep approved design decisions in the project. Request only reference pages missing from the current session.
+
+| Goal | Command after `node scripts/dm.mjs` |
+|---|---|
+| Separate constraints | `dispatch "Landing with 3D without motion and check performance"` |
+| Export CSS | `theme examples/studio-theme.json --css` |
+| Locate large and duplicate files | `assets ./public` |
+| Count triangles | `model ./public/lamp.glb` |
+| Compare runs | `delta before/matrix.json after/matrix.json` |
+
+The downloads below point to stable 3.9. Use the preview for Studio commands.
+
 ## Start with a brief
 
 Imagine a desk lamp product page. On desktop, shoppers can turn the lamp and adjust its brightness. On a phone they get a lightweight image, a color selector and a clear way to buy. The logo and brand colors have already been approved.

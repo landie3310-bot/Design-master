@@ -29,7 +29,7 @@ jobs:
       - name: Install optional browser and MCP test dependencies
         run: >-
           npm install --no-save --ignore-scripts --no-package-lock
-          playwright@1.62.1 @modelcontextprotocol/sdk@1.32.2
+          axe-core@4.10.3 playwright@1.62.1 @modelcontextprotocol/sdk@1.32.2
           @playwright/mcp@0.0.81 chrome-devtools-mcp@1.16.0
       - name: Check official SDK and external tool discovery
         timeout-minutes: 3
@@ -43,14 +43,24 @@ jobs:
           DM_CHROMIUM: /usr/bin/google-chrome
         run: node scripts/validate.mjs
 
+      - name: Compare startup context against pinned 3.9
+        run: |
+          python3 -m pip install tiktoken==0.12.0
+          git fetch --depth=1 https://github.com/landie3310-bot/Design-master.git 157d308136fabebfb7971f91e9712a294915bb2f
+          mkdir "$RUNNER_TEMP/previous"
+          git archive 157d308136fabebfb7971f91e9712a294915bb2f scripts tests/routes.json SKILL.md graph.json | tar -x -C "$RUNNER_TEMP/previous"
+          python3 scripts/measure-context.py "$RUNNER_TEMP/previous"
       - name: Capture the offline product picker
         env:
           DM_CHROMIUM: /usr/bin/google-chrome
         run: |
           node examples/flow-demo.mjs demo-390
           node scripts/dm.mjs summary demo-390/captures/review.json > demo-390/captures/summary.json
+          node -e "require('fs').writeFileSync('screen.json',JSON.stringify(require('./demo-390/capture.json').states.default))"
+          node scripts/dm.mjs matrix screen.json matrix
+          zip -q -r design-master-demo-4.0.0-alpha.1.zip matrix
           cd demo-390/captures
-          zip -q ../../design-master-demo-3.9.0.zip *.png review.json summary.json
+          zip -q ../../design-master-demo-4.0.0-alpha.1.zip *.png review.json summary.json
       - name: Build and verify Lite
         run: python3 scripts/build-lite.py
       - uses: actions/upload-artifact@v4
@@ -58,11 +68,11 @@ jobs:
           name: lite
           path: |
             design-master-lite-*.zip*
-            design-master-demo-3.9.0.zip
+            design-master-demo-4.0.0-alpha.1.zip
           if-no-files-found: error
 
   upstream:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release Design Master 3.9.0')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release Design Master 4.0.0-alpha.1')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -86,7 +96,7 @@ jobs:
 
   release:
     needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 3.9.0'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Design Master 4.0.0-alpha.1'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -98,8 +108,8 @@ jobs:
         with:
           name: lite
       - name: Confirm the transferred archive
-        run: sha256sum -c design-master-lite-3.9.0.zip.sha256
+        run: sha256sum -c design-master-lite-4.0.0-alpha.1.zip.sha256
       - name: Publish the tested revision
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v3.9.0 design-master-demo-3.9.0.zip design-master-lite-3.9.0.zip design-master-lite-3.9.0.zip.sha256 --target "$GITHUB_SHA" --title "Design Master 3.9.0 · Multi-step browser checks" --notes-file docs/release-3.9.0.md
+        run: gh release create --prerelease v4.0.0-alpha.1 design-master-demo-4.0.0-alpha.1.zip design-master-lite-4.0.0-alpha.1.zip design-master-lite-4.0.0-alpha.1.zip.sha256 --target "$GITHUB_SHA" --title "Design Master 4.0.0-alpha.1 · Studio preview" --notes-file docs/studio.md

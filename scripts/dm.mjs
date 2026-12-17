@@ -8,6 +8,34 @@ function count(lo,hi=lo) {
   if (args.length<lo || args.length>hi) throw Error('Wrong argument count. See --help');
 }
 async function run() {
+  if(['theme','assets','model','matrix','delta'].includes(command)){
+    const json=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''));
+    if(command==='matrix'||command==='delta'){
+      count(2);
+      const {matrix,compareMatrix}=await import('./matrix.mjs');
+      return command==='matrix'?matrix(json(args[0]),args[1]):compareMatrix(...args.map(json));
+    }
+    const {theme,inventory,model}=await import('./design.mjs');
+    if(command==='theme'){
+      count(1,2);
+      if(args[1]&&args[1]!=='--css') throw Error('Expected --css');
+      const result=theme(json(args[0]));
+      if(args[1]&&!result.pass) throw Error('Contrast failed. Inspect theme without --css');
+      return args[1]?result.css:result;
+    }
+    count(1);
+    return command==='assets'?inventory(args[0]):model(readFileSync(args[0]));
+  }
+  if(['dispatch','packet','memory','baseline'].includes(command)){
+    const studio=await import('./studio.mjs');
+    if(command==='dispatch'){count(1);return studio.dispatch(args[0]);}
+    if(command==='memory'){count(args[1]==='save'?4:2,args[1]==='save'?4:3);return studio.memory(...args);}
+    if(command==='packet'){count(1);return studio.packet(JSON.parse(readFileSync(args[0]==='-'?0:args[0],'utf8')));}
+    count(0);
+    const local=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+    const {answers,...summary}=studio.baseline(JSON.parse(local('tests/routes.json')),local('SKILL.md'));
+    return summary;
+  }
   if(command==='check-update'){count(0);return (await import('./updates.mjs')).checkUpdate();}
   if(command==='doctor'){count(0);return doctor();}
   if(command==='inspect'){count(0,1);return inspect(args[0]);}
@@ -17,6 +45,10 @@ async function run() {
   const {focus,read}=await import('./context.mjs');
   const help = [
     'Design Master '+graph.orchestrator_version,
+    'matrix config.json NEW_DIR | delta old/matrix.json new/matrix.json',
+    'theme theme.json [--css] | assets PROJECT | model file.glb',
+    'dispatch "brief" | packet pages.json | baseline',
+    'memory PROJECT show|history [field] | memory PROJECT save field value',
     'focus "brief" (same options as plan) | read R32|alias [section|all] [page]',
     'report file.json [rule-or-audit-id] (axe or Lighthouse)',
     'plan "brief" [--route R2+R8] [--domain tweak] [--maturity greenfield|existing|ds-present]',

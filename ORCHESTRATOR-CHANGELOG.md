@@ -1,5 +1,9 @@
 # ORCHESTRATOR-CHANGELOG — behavior diffs
 
+## 4.0.0-alpha.1
+
+Studio preview adds command-aware negation, bounded reference packets, local decision history, theme and asset tools, seven-width Chromium checks, axe findings and ARIA deltas. See [Studio](docs/studio.md).
+
 Only what changes **how the orchestrator behaves** — not the library content.
 For agents and users who upgrade mid-session: read the diff between your version
 and the current one before continuing a session. Library content changes live in

@@ -1,0 +1,36 @@
+{
+  "name": "night",
+  "tokens": {
+    "ink": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "paper": {
+      "$type": "color",
+      "$value": "#161616"
+    },
+    "heading": {
+      "$value": "{ink}"
+    },
+    "space": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      }
+    }
+  },
+  "pairs": [
+    [
+      "heading",
+      "paper"
+    ]
+  ]
+}

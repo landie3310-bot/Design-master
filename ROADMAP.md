@@ -53,6 +53,10 @@ Plan and review boundaries, static polish, product-page routing, startup measure
 
 [Multi-step checks](docs/verification.md#multi-step-flows) now work in browser capture, strict review, visual comparisons and blind paired benchmarks. The offline demo provides reproducible interaction evidence. Independent model evaluations remain open.
 
+## 4.0 preview
+
+[Alpha 1](docs/studio.md) covers local reference budgets, decisions, design tokens, asset inspection and browser evidence. No stable promotion until independent comparisons are reviewed. Next: motion fixtures and project-aware direction, repair previews with protected-file checks, verified optional adapters and profile installs.
+
 ## Live priority backlog after v3.9 (short list; everything else waits below)
 
 | P | Item | Area | Why |

@@ -25,7 +25,11 @@ function instructions(brief) {
 export function intent(brief) {
   const scope=parseScope(brief);
   const tokens=scope.text.toLowerCase().normalize('NFC').replaceAll('ё','е').replace(/[’‘]/g,"'")
-    .replace(/\bgsop\b/g,'gsap')
+    .replace(/\b(?:gsop|gsapp)\b/g,'gsap')
+    .replace(/\bgasp(?=\s+(?:timeline|animations?|scrolltrigger)\b)/g,'gsap')
+    .replace(/(?:\band\s+(?=check|audit|measure|test|build|create)|(?:^|\s)и\s+(?=проверь|оцени|замерь|создай|сделай))/g,'. ')
+    .replace(/(проверь|замерь|оцени) производительность(?! сайта)/g,'$1 производительность сайта')
+    .replace(/\b(check|audit|measure|test) performance\b/g,'$1 web performance')
     .replace(/(?:расход|трат|лимит|бюджет|эконом|стоимост|потреблен|оптимизац)[а-я]*\s+токен[а-я]*|токен[а-я]*\s+(?:модел[а-я]*|llm)|\b(?:llm|model|input|output|context) tokens?\b|\btokens? (?:budget|usage|costs?|limit)\b/g,'context')
     .replace(/\b(?:do not|don't|without)\s+(?:use|using|add|include|enable|apply)\b/g,'without')
     .replace(/\b(?:do not|don't|no need for)\b/g,'without')

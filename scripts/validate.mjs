@@ -79,7 +79,7 @@ for (const doc of graph.orchestrator_docs || []) {
 }
 
 const skillMd = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8');
-const verMatch = skillMd.match(/^\s*version:\s*([0-9]+\.[0-9]+\.[0-9]+)/m);
+const verMatch = skillMd.match(/^\s*version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-alpha\.\d+)?)/m);
 checks++;
 if (!verMatch) {
   fail('SKILL.md: missing frontmatter version');
@@ -174,6 +174,7 @@ const docFiles = [
   'orchestrator/field-guide.md',
   'orchestrator/protocol.md',
   'docs/toolkit.md',
+  'docs/studio.md',
   'docs/mcp.md',
   'docs/brief-eval.md',
   'docs/release-3.9.0.md',
@@ -261,7 +262,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs','tests/constraints.test.mjs','tests/scope.test.mjs','tests/mcp.test.mjs','tests/brief-eval.test.mjs','tests/updates.test.mjs','tests/release360.test.mjs','tests/release370.test.mjs','tests/release380.test.mjs','tests/release390.test.mjs'],{cwd:ROOT,stdio:'inherit'});
+const suite=spawnSync(process.execPath,['--test','tests/dm.test.mjs','tests/context.test.mjs','tests/production.test.mjs','tests/constraints.test.mjs','tests/scope.test.mjs','tests/mcp.test.mjs','tests/brief-eval.test.mjs','tests/updates.test.mjs','tests/release360.test.mjs','tests/release370.test.mjs','tests/release380.test.mjs','tests/release390.test.mjs','tests/studio.test.mjs'],{cwd:ROOT,stdio:'inherit'});
 if (suite.error) throw suite.error;
 if (suite.status!==0) process.exit(1);
 console.log('ALL CHECKS PASSED.');
