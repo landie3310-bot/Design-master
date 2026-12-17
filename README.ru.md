@@ -8,7 +8,7 @@
 
 От задачи до работающего интерфейса. Агент получает план, подходящие инструкции и список проверок в браузере.
 
-[![v3.8.0](https://img.shields.io/badge/release-v3.8.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.8.0)
+[![v3.9.0](https://img.shields.io/badge/release-v3.9.0-ff502c?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/releases/tag/v3.9.0)
 [![CI](https://img.shields.io/github/actions/workflow/status/landie3310-bot/Design-master/validate.yml?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 [![Stars](https://img.shields.io/github/stars/landie3310-bot/Design-master?style=flat-square&labelColor=212121&color=ff502c)](https://github.com/landie3310-bot/Design-master/stargazers)
 [![320 skills](https://img.shields.io/badge/skills-320-ff502c?style=flat-square&labelColor=212121&color=ff502c)](INDEX.md)
@@ -34,7 +34,7 @@
 Проверь, что цена и кнопка покупки видны на узком экране.
 ```
 
-**В v3.8.0** можно сравнить скриншоты до и после правки, получить карту изменений и собрать отчёт из журналов нескольких моделей. [Описание релиза](docs/release-3.8.0.md)
+**В v3.9.0** агент может пройти несколько действий подряд, сохранить кадр после каждого шага и показать краткую сводку проблем. [Что изменилось](docs/release-3.9.0.md)
 
 <a id="start"></a>
 
@@ -72,8 +72,8 @@ node scripts/entry.mjs /path/to/skills/design-master-full
 
 | Вариант | Для каких задач |
 |---|---|
-| [Lite ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v3.8.0/design-master-lite-3.8.0.zip) · [SHA-256](https://github.com/landie3310-bot/Design-master/releases/download/v3.8.0/design-master-lite-3.8.0.zip.sha256) | Планирование, чтение инструкций, MCP и работа с собственными материалами |
-| [Полная версия](https://github.com/landie3310-bot/Design-master/archive/refs/tags/v3.8.0.zip) | Проекты со встроенными фотографиями, шрифтами и примерами из коллекций |
+| [Lite ZIP](https://github.com/landie3310-bot/Design-master/releases/download/v3.9.0/design-master-lite-3.9.0.zip) · [SHA-256](https://github.com/landie3310-bot/Design-master/releases/download/v3.9.0/design-master-lite-3.9.0.zip.sha256) | Планирование, чтение инструкций, MCP и работа с собственными материалами |
+| [Полная версия](https://github.com/landie3310-bot/Design-master/archive/refs/tags/v3.9.0.zip) | Проекты со встроенными фотографиями, шрифтами и примерами из коллекций |
 
 Lite сохраняет 35 маршрутов, 320 файлов SKILL.md внутри коллекций и лицензии. В архиве отсутствует часть медиафайлов. Их список находится в `LITE.json`. Для примера, которому нужен такой файл, используйте полную версию. Размер установки и расход токенов измеряются отдельно.
 
@@ -337,6 +337,21 @@ node scripts/dm.mjs read gsap-scrolltrigger 14
 
 В [слепом сравнении](docs/verification.md#blind-comparison) участники оценивают два варианта одной задачи. В примерах тест нажимает Enter и проверяет изменение цены, пустой период продаж и регулировку яркости лампы. Оценки дизайна и результаты действий выводятся отдельно. Результатов сравнения моделей пока нет.
 
+## Проверка цепочки действий
+
+Покупатель переходит к кнопке клавишей Tab, открывает панель через Enter, выбирает цвет лампы и закрывает панель через Escape. Важно, чтобы выбранный цвет сохранился и после закрытия. Откройте последние два кадра каждого размера и сравните цвет и подпись.
+
+[Скачать 16 кадров и отчёты](https://github.com/landie3310-bot/Design-master/releases/download/v3.9.0/design-master-demo-3.9.0.zip) · [Посмотреть код примера](examples/flow-demo.mjs)
+
+С установленными Playwright и Chromium запустите пример из корня репозитория. Он создаст новую папку. Для просмотра готового архива браузерные зависимости не нужны.
+
+```sh
+node examples/flow-demo.mjs lamp-demo
+node scripts/dm.mjs summary lamp-demo/captures/review.json
+```
+
+Команда `summary` группирует повторяющиеся замечания и указывает первый кадр с каждой проблемой. При ошибке сценарий останавливается на текущей ширине и сохраняет кадр для разбора. Изучите отчёт перед подтверждением ручных проверок. [Как описать свой сценарий](docs/verification.md#multi-step-flows)
+
 ## Сравнение скриншотов
 
 После правки стилей кнопка может сдвинуться на несколько пикселей. Сохраните кадры до и после изменения при одинаковых размерах окна, масштабе, шрифтах и данных. Для одной пары команда создаёт карту отличий. Для двух папок, созданных через `capture`, она покажет только изменившиеся состояния.
@@ -376,7 +391,7 @@ node scripts/dm.mjs diff baseline candidate
 
 **Как узнать о новой версии?** При первом использовании скилла в сеансе агент проверяет последний стабильный релиз на GitHub. Если он новее, агент показывает обе версии и ссылку, затем предлагает обновиться. Установка требует согласия. Для ручной проверки выполните `node scripts/dm.mjs check-update`. Чтобы отключить запросы, задайте `DM_NO_UPDATE_CHECK=1`. Без сети работа продолжается. Отдельные вызовы `focus` и MCP остаются автономными.
 
-**Как обновиться с v3.7.0?** Обновите копию репозитория. Если устанавливали одну точку входа, повторите команду установки с прежним путём и флагом `--refresh`. Затем выполните `doctor`.
+**Как обновиться с v3.8.0?** Обновите копию репозитория. Если устанавливали одну точку входа, повторите команду установки с прежним путём и флагом `--refresh`. Затем выполните `doctor`.
 
 **Почему doctor сообщает о недостающих файлах?** Проверьте наличие полного каталога `sources` из того же релиза. Копии только `SKILL.md` для локального запуска недостаточно.
 
@@ -417,6 +432,6 @@ node scripts/dm.mjs diff baseline candidate
 
 ## О проекте
 
-[Описание релиза](docs/release-3.8.0.md) · [История изменений](ORCHESTRATOR-CHANGELOG.md) · [Планы](ROADMAP.md) · [Участие в разработке](CONTRIBUTING.md) · [Проверки CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
+[Описание релиза](docs/release-3.9.0.md) · [История изменений](ORCHESTRATOR-CHANGELOG.md) · [Планы](ROADMAP.md) · [Участие в разработке](CONTRIBUTING.md) · [Проверки CI](https://github.com/landie3310-bot/Design-master/actions/workflows/validate.yml)
 
 Ядро распространяется по [лицензии MIT](LICENSE). У каждой коллекции свои условия. [Авторы, лицензии и версии исходников](SOURCES.lock.md). В галерее использованы изображения из репозитория. Обложка создана с помощью ИИ.

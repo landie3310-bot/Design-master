@@ -3,6 +3,7 @@ import { readFileSync,writeFileSync,statSync,realpathSync } from 'node:fs';
 import { join,relative,isAbsolute,sep } from 'node:path';
 import { crc32,deflateSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
+import { flowEntries } from './flow.mjs';
 import { pixels } from './png.mjs';
 
 function chunk(name,data){
@@ -80,14 +81,16 @@ function frames(dir){
       throw Error('Missing width or default frame');
     const entries=Object.entries(s.captures);
     if(s.interaction) entries.push(['after',s.interaction]);
-    for(const [state,shot] of entries){
+    const flow=flowEntries(s,data.flowIds);
+    const valid=new Set(['default','empty','error','loading','after',...flow.map(([id])=>id)]);
+    for(const [state,shot] of [...entries,...flow]){
       const id=s.width+'-'+state;
-      if(!['default','empty','error','loading','after'].includes(state)||out.has(id)||
+      if(!valid.has(state)||out.has(id)||
          !shot?.file||isAbsolute(shot.file)||!/^[a-f0-9]{64}$/.test(shot.sha256)) throw Error('Invalid frame '+id);
       const path=realpathSync(join(root,shot.file)),rel=relative(root,path);
       if(isAbsolute(rel)||rel==='..'||rel.startsWith('..'+sep)||paths.has(path)) throw Error('Invalid capture path');
       paths.add(path);
-      out.set(id,{path,hash:shot.sha256,width:s.width,motion:shot.reducedMotion});
+      out.set(id,{path,hash:shot.sha256,width:s.width,motion:shot.reducedMotion,step:state.startsWith('step-')?JSON.stringify([data.flowIds,shot.definition,shot.action,shot.expect,shot.matchesDefault]):null});
     }
   }
   return out;
@@ -98,6 +101,7 @@ export function compareCaptures(a,b,options){
   if(left.size!==right.size||[...left.keys()].some(k=>!right.has(k))) throw Error('Capture sets differ');
   for(const [id,x] of left){
     const y=right.get(id);
+    if(x.step!==y.step) throw Error('Flow definitions differ for '+id);
     if(x.motion!==y.motion) throw Error('Motion preference differs for '+id);
     const {report}=difference(load(x.path,x.hash),load(y.path,y.hash),options);
     if(report.width!==x.width) throw Error('Unexpected width for '+id);

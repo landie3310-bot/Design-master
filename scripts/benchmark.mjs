@@ -4,6 +4,7 @@ import { resolve, join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { plan as route } from './planner.mjs';
 import { focus } from './context.mjs';
+import { checkFlow } from './flow.mjs';
 import { capture } from './evidence.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -17,8 +18,13 @@ export async function collect(config,generate,out) {
   const {briefs,repeats,model,settings}=config;
   if(!Array.isArray(briefs)||!briefs.length||briefs.some(x=>typeof x!=='string'||!x.trim())||
     !Number.isInteger(repeats)||repeats<2||!model||!settings) throw Error('Need briefs, model, settings and at least two repetitions');
-  const {interactions,expectedRoutes,mode='single-turn'}=config;
+  const {interactions,flows,expectedRoutes,mode='single-turn'}=config;
   if(!['single-turn','agent'].includes(mode)) throw Error('Unknown evaluation mode');
+  if(flows!==undefined){
+    if(interactions!==undefined||!Array.isArray(flows)||flows.length!==briefs.length)
+      throw Error('Use either interactions or one flow per brief');
+    for(const steps of flows) checkFlow(steps);
+  }
   if(interactions!==undefined && (!Array.isArray(interactions)||interactions.length!==briefs.length||
     interactions.some(step=>['trigger','target','contains'].some(k=>typeof step?.[k]!=='string'||!step[k].trim()))))
     throw Error('Provide one valid interaction per brief');
@@ -59,13 +65,15 @@ export async function collect(config,generate,out) {
       }
       if(result.model!==model||!validCount(inputTokens)||!validCount(outputTokens)||!inputTokens||!outputTokens)
         throw Error('Expected actual model ID and full nonzero token counts');
-      const snapshot=await capture({offline:true,states:{default:{url:result.url,ready:result.ready,interaction:interactions?.[index]}}},join(dir,'captures'));
+      const snapshot=await capture({offline:true,flow:flows?.[index],states:{default:{url:result.url,ready:result.ready,interaction:interactions?.[index]}}},join(dir,'captures'));
       const screens=json(snapshot.manifest).screens;
       for(const s of screens) copyFileSync(join(dir,'captures',s.evidence),join(blind,id+'-'+letter+'-'+s.width+'.png'));
       for(const s of screens) if(s.interaction)
         copyFileSync(join(dir,'captures',s.interaction.file),join(blind,id+'-'+letter+'-'+s.width+'-after.png'));
+      for(const s of screens) for(const [i,step] of (s.flow??[]).entries())
+        copyFileSync(join(dir,'captures',step.file),join(blind,id+'-'+letter+'-'+s.width+'-step-'+(i+1)+'.png'));
       runs[letter]={inputTokens,outputTokens,pass:snapshot.pass,
-        interaction:interactions?screens.every(s=>s.interaction?.pass===true):null};
+        interaction:flows?screens.every(s=>s.flow.length===flows[index].length&&s.flow.every(f=>f.pass)):interactions?screens.every(s=>s.interaction?.pass===true):null};
     }
     write(join(privateDir,id+'.json'),{id,skill,seed,runs,order,brief});
     pairs.push({id,brief,A:blank(),B:blank()});

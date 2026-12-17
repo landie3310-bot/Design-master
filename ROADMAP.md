@@ -49,7 +49,11 @@ Plan and review boundaries, static polish, product-page routing, startup measure
 
 [Pixel maps and batch comparison](docs/verification.md#screenshot-diffs) support visual regression work. [Collection and reporting](docs/brief-eval.md#collect-and-report) prepare reviewed model observations for publication. Independent runs still require actual model sessions.
 
-## Live priority backlog for v3.9 (short list; everything else waits below)
+## Shipped in v3.9
+
+[Multi-step checks](docs/verification.md#multi-step-flows) now work in browser capture, strict review, visual comparisons and blind paired benchmarks. The offline demo provides reproducible interaction evidence. Independent model evaluations remain open.
+
+## Live priority backlog after v3.9 (short list; everything else waits below)
 
 | P | Item | Area | Why |
 |---|---|---|---|

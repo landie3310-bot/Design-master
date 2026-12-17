@@ -2,7 +2,7 @@
 name: design-master-full
 description: Route UI design, critique, Figma, web and native builds, motion, GSAP, Three.js, charts, accessibility, UX copy, design systems and web performance. Use for design work and visual QA.
 metadata:
-  version: 3.8.0
+  version: 3.9.0
   license: MIT core. See SOURCES.lock.md for third-party licenses.
 ---
 
@@ -25,7 +25,7 @@ Use the selected owners and checks. Read once via `node scripts/dm.mjs read R32`
 
 Honor DESIGN.md, accessibility, platform, performance and existing tokens before taste. Fix or justify generic grids, nested cards, default Inter, purple gradients and unsupported claims.
 
-For full builds follow all seven stages. Before coding approve direction (user or logged Execute rationale), palette, type, signature and exclusions. Freeze verified stages. If motion is excluded use `read static-state-pass` at stage 6. Check two widths, console, keyboard, contrast, states, copy, motion preferences, charts and tokens as applicable. Inspect frames and challenge the three weakest points. For stateful sites use Playwright capture and review --verify per docs/verification.md. Never skip checks to save tokens.
+For full builds follow all seven stages. Before coding approve direction (user or logged Execute rationale), palette, type, signature and exclusions. Freeze verified stages. If motion is excluded use `read static-state-pass` at stage 6. Check two widths, console, keyboard, contrast, states, copy, motion preferences, charts and tokens as applicable. Inspect frames and challenge the three weakest points. For stateful sites use Playwright capture, flow steps and review --verify per docs/verification.md. Never skip checks to save tokens.
 
 ## Handoff
 

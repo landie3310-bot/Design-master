@@ -60,3 +60,28 @@ node scripts/dm.mjs diff baseline candidate --budget 10
 - A map requires a new PNG path and a single pair. Orange marks changes over a dim grayscale version of the candidate. Existing files are never replaced. Maps can contain readable project content.
 - Directories require matching review.json frame sets, matching recorded motion preferences and intact hashes. Widths, states and after-interaction frames are matched by identity. Unchanged frames are counted and omitted from the detail list. This comparison does not certify either run. Run strict review separately.
 - Exit 0 means every frame fits the budget, 1 means a difference exceeds it and 2 means invalid input. Inspect the affected area and confirm intended changes before replacing a baseline.
+
+## Multi-step flows
+
+The optional top-level `flow` array in a capture configuration runs on the default page after its baseline screenshot at every width. Other states still use clean pages. Keep the existing single `interaction` for one Enter press or use a flow. They cannot be combined. Only test authorized fixtures and safe actions. A click or key press can have real effects on a live page.
+
+```json
+{
+  "widths": [390, 1440],
+  "states": {"default":{"url":"http://127.0.0.1:3000/lamp","ready":"main"}},
+  "flow": [
+    {"id":"focus","action":"tab","target":"#open","expect":"focused"},
+    {"id":"show","action":"enter","target":"#panel","expect":"visible"},
+    {"id":"select","action":"click","trigger":"#red","target":"#status","expect":"text","contains":"Ember selected"},
+    {"id":"close","action":"escape","target":"#panel","expect":"hidden"}
+  ]
+}
+```
+
+Provide 1–12 steps with unique lowercase IDs starting with a letter, then letters, numbers or hyphens, at most 40 characters. Only click takes a trigger. The keyboard actions tab, back (Shift+Tab), enter, space and escape use the actual focus. Use one target per step. A text assertion requires a visible target with the given case-sensitive substring. A hidden assertion starts with a visible element and accepts removal or hiding. An already satisfied assertion fails before acting. Avoid dynamic text and animations that change independently of the interaction.
+
+A failed action, failed assertion, horizontal overflow or console error stops the sequence for that width. The capture records the failed frame if the page remains available. Review requires all expected steps in order, intact screenshots and the usual four states and manual checks. Set `matchesDefault: true` only for an intentional exact return to the initial frame. Strict review verifies that equality. Other repeated frames still fail. Directory diffs check matching step definitions and order before comparing pixels.
+
+Run `node scripts/dm.mjs summary DIR/review.json` for a compact triage view. It reads recorded fields only. Use `review DIR/review.json --verify` to validate the actual files. Grouped advisories require judgment. A clean summary does not certify accessibility, interaction design or completion of manual review.
+
+For blind paired benchmarks set `flows` to one array per brief, in the same order as the briefs, instead of `interactions`. Each captured step goes into the blind directory under a numeric suffix. A run counts as an interaction success only when all steps passed at every width. The supplied demo is a controlled interface test. It makes no model requests.

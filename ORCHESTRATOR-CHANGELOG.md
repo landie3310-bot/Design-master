@@ -8,6 +8,12 @@ and the current one before continuing a session. Library content changes live in
 Format per version: Routing changed / New violations / No longer skippable /
 Contract changed.
 
+## 3.9.0 (from 3.8.0)
+
+- Capture an ordered sequence on one page per width. Check actual keyboard focus before activating a control. Stop and inspect the first failed transition.
+- Compare matching flows, including captured steps, and verify expected returns to the baseline. Legacy single interactions still work.
+- Use the compact summary for triage. Keep full evidence and human checks for sign-off.
+
 ## 3.8.0 (from 3.7.0)
 
 - R33 suggests the local screenshot comparison command. Inspect pixel maps with the actual page before deciding on a regression.

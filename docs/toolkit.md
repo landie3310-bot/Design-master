@@ -85,3 +85,7 @@ Run `node scripts/source-report.mjs` for a read-only network comparison. It quer
 ## Visual regression and run reports
 
 Use [diff](verification.md#screenshot-diffs) for before and after PNGs or paired capture directories. Use [collect and report](brief-eval.md#collect-and-report) for reviewed logs. The standard planner only adds the diff command when R33 is selected.
+
+## Interaction checks
+
+Run `node examples/flow-demo.mjs NEW_DIRECTORY` for an offline browser fixture. Inspect `node scripts/dm.mjs summary NEW_DIRECTORY/captures/review.json` before requesting individual screenshots. See [flow configuration](verification.md#multi-step-flows) for keyboard controls, pointer steps, expected transitions and paired benchmarks.

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { checkFlow,playFlow,flowEntries } from './flow.mjs';
 import { pixels } from './png.mjs';
 import { statSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, relative, isAbsolute, resolve, sep } from 'node:path';
@@ -15,8 +16,11 @@ export function verify(data,dir) {
   const seen=new Set(),frames=new Map();
   for(const s of data.screens) {
     if(s.interaction && s.interaction.pass!==true) errors.push(s.width+' interaction failed');
-    for(const state of s.interaction?[...states,'after']:states) {
-      const shot=state==='after'?s.interaction:s.captures?.[state];
+    const entries=states.map(state=>[state,s.captures?.[state]]);
+    if(s.interaction) entries.push(['after',s.interaction]);
+    try{entries.push(...flowEntries(s,data.flowIds));}catch(e){errors.push(e.message);}
+    let baseline;
+    for(const [state,shot] of entries){
       const id=s.width+' '+state;
       try {
         if(!shot?.file || isAbsolute(shot.file)) throw Error('missing relative capture');
@@ -31,8 +35,13 @@ export function verify(data,dir) {
         const png=readFileSync(path);
         if(digest(png)!==shot.sha256) throw Error('digest mismatch');
         const key=pixels(png,s.width);
-        if(frames.has(key)) throw Error('identical pixels to '+frames.get(key));
-        frames.set(key,id);
+        if(state==='default') baseline=key;
+        if(state.startsWith('step-')&&shot.matchesDefault===true){
+          if(key!==baseline) throw Error('expected return to default');
+        }else{
+          if(frames.has(key)) throw Error('identical pixels to '+frames.get(key));
+          frames.set(key,id);
+        }
         if(shot.overflow!==false || shot.consoleErrors!==0) throw Error('overflow, errors or missing observation');
       } catch(e) {errors.push(id+' — '+e.message);}
     }
@@ -70,10 +79,15 @@ export async function capture(config,destination) {
   if(entries.some(([name,state])=>state.interaction&&(name!=='default' ||
     ['trigger','target','contains'].some(k=>typeof state.interaction[k]!=='string'||!state.interaction[k].trim()))))
     throw Error('Use a default interaction with trigger, target and contains');
+  if(config.flow!==undefined){
+    checkFlow(config.flow);
+    if(config.states.default.interaction) throw Error('Choose flow or interaction');
+  }
   const {chromium}=createRequire(import.meta.url)('playwright');
   const probe=readFileSync(new URL('./probe.js',import.meta.url),'utf8');
   const browser=await chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
   const data={screens:[],constraints:[],fixRounds:0};
+  if(config.flow) data.flowIds=config.flow.map(s=>s.id);
   for(const key of ['keyboard','reducedMotion','primaryAction','visual','copy'])
     data[key]={pass:null,evidence:''};
   try {
@@ -99,6 +113,12 @@ export async function capture(config,destination) {
           const file=width+'-'+name+'.png';
           const bytes=await page.screenshot({path:join(destination,file),animations:'disabled',caret:'hide'});
           const observation=await page.evaluate(probe);
+          const initial=messages.slice();
+          if(!await page.locator(state.ready).isVisible()) throw Error(name+' disappeared during capture');
+          if(config.flow&&name==='default'){
+            screen.flow=await playFlow(page,config.flow,width,destination,probe,messages);
+            screen.overflow ||= screen.flow.some(s=>s.overflow);
+          }
           if(state.interaction){
             const after=width+'-'+name+'-after.png';
             const check=await exercise(page,state.interaction,join(destination,after));
@@ -106,10 +126,9 @@ export async function capture(config,destination) {
             screen.interaction={...check,file:after,consoleErrors:messages.length,overflow:post.overflow,issues:post.issues};
             screen.overflow ||= post.overflow;
           }
-          if(!await page.locator(state.ready).isVisible()) throw Error(name+' disappeared during capture');
           screen.states[name]='Visible: '+state.ready;
           screen.captures[name]={file,sha256:digest(bytes),overflow:observation.overflow,
-            consoleErrors:messages.length,messages,issues:observation.issues,reducedMotion:observation.reducedMotion};
+            consoleErrors:initial.length,messages:initial,issues:observation.issues,reducedMotion:observation.reducedMotion};
           screen.consoleErrors+=messages.length;
           screen.overflow ||= observation.overflow;
         } finally {await page.close();}
@@ -117,7 +136,7 @@ export async function capture(config,destination) {
     }
     const manifest=join(destination,'review.json');
     writeFileSync(manifest,JSON.stringify(data,null,2)+'\n');
-    return {manifest,captures:data.screens.reduce((n,s)=>n+entries.length+Number(!!s.interaction),0),review:'pending',
-      pass:data.screens.every(s=>!s.overflow && !s.consoleErrors && s.interaction?.pass!==false)};
+    return {manifest,captures:data.screens.reduce((n,s)=>n+entries.length+Number(!!s.interaction)+(s.flow?.length??0),0),review:'pending',
+      pass:data.screens.every(s=>!s.overflow && !s.consoleErrors && s.interaction?.pass!==false&&(!config.flow||s.flow.length===config.flow.length&&s.flow.every(f=>f.pass)))};
   } finally {await browser.close();}
 }

@@ -26,6 +26,7 @@ async function run() {
     'find "terms" | routes | show R22',
     'diff baseline candidate [--map new.png] [--tolerance 0] [--budget 0]',
     'contrast "#111" "#fff" | scale minPx maxPx fromPx toPx [rootPx]',
+    'summary review.json',
     'capture config.json new-directory | review review.json --verify',
     'tokens file.json | review file.json (use - for stdin)'
   ].join('\n');
@@ -83,6 +84,11 @@ async function run() {
     case 'diff': return (await import('./diff.mjs')).diffCommand(args);
     case 'contrast': count(2); return (await import('./quality.mjs')).contrast(...args);
     case 'scale': count(4,5); return (await import('./quality.mjs')).scale(...args.map(Number));
+    case 'summary': {
+      count(1);
+      const {summary}=await import('./flow.mjs');
+      return summary(JSON.parse(readFileSync(args[0],'utf8').replace(/^\uFEFF/,'')));
+    }
     case 'capture': {
       count(2);
       const {capture}=await import('./evidence.mjs');
