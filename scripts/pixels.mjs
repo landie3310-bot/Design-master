@@ -159,3 +159,84 @@ export async function references({files,candidate,threshold=.88}){
   return {distinct:layouts.length,excludedDuplicates:files.length-layouts.length,...common(layouts),matches,
     scope:'Normalized block overlap and color similarity only. Inspect original frames before making a design decision.'};
 }
+
+import {spawnSync} from 'node:child_process';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+// Fixed program. No path, language or image text is interpolated into shell code.
+const recognize=String.raw`
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$asTask=[System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Length -eq 1 -and $_.GetGenericArguments().Length -eq 1 } | Select-Object -First 1
+function Read-Operation($op,[Type]$type) {
+  $task=$asTask.MakeGenericMethod($type).Invoke($null,@($op))
+  $task.GetAwaiter().GetResult()
+}
+$engineType=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]
+$lang=[Windows.Globalization.Language,Windows.Globalization,ContentType=WindowsRuntime]::new($env:DM_OCR_LANG)
+$engine=$engineType::TryCreateFromLanguage($lang)
+if(!$engine){throw 'Missing language'}
+$fileType=[Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime]
+$file=Read-Operation ($fileType::GetFileFromPathAsync($env:DM_OCR_INPUT)) $fileType
+$stream=Read-Operation ($file.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType,Windows.Storage.Streams,ContentType=WindowsRuntime])
+try {
+  $decoderType=[Windows.Graphics.Imaging.BitmapDecoder,Windows.Graphics.Imaging,ContentType=WindowsRuntime]
+  $decoder=Read-Operation ($decoderType::CreateAsync($stream)) $decoderType
+  $bitmap=Read-Operation ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap,Windows.Graphics.Imaging,ContentType=WindowsRuntime])
+  $result=Read-Operation ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult,Windows.Foundation,ContentType=WindowsRuntime])
+  $lines=@(foreach($line in $result.Lines){
+    $words=@(foreach($word in $line.Words){
+      $b=$word.BoundingRect
+      ,@($b.X,$b.Y,$b.Width,$b.Height)
+    })
+    ,$words
+  })
+  ConvertTo-Json -InputObject $lines -Compress -Depth 5
+} finally { $stream.Dispose() }
+`;
+function readWindows(png,language){
+  if(process.platform!=='win32')throw Error('Use OCR line boxes or Windows with an installed language');
+  const dir=mkdtempSync(join(tmpdir(),'dm-ocr-'));
+  try{
+    const path=join(dir,'frame.png');
+    writeFileSync(path,png,{flag:'wx'});
+    const exe=join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
+    const r=spawnSync(exe,['-NoProfile','-NonInteractive','-Command',recognize],{
+      env:{...process.env,DM_OCR_LANG:language,DM_OCR_INPUT:path},encoding:'utf8',timeout:30000,windowsHide:true});
+    if(r.status!==0)throw Error('Windows OCR failed. Check image size and installed language: '+language);
+    return JSON.parse(r.stdout);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+}
+export async function typography({file,language='en-US',lines,limit=8}){
+  if(!/^[a-z]{2,3}(-[a-zA-Z]{2,4})?$/.test(language)||typeof language!=='string'||
+    !Number.isInteger(limit)||limit<1||limit>30)throw Error('Expected language tag and limit 1–30');
+  const image=source(file),meta=await image.metadata();
+  if(!['png','jpeg','webp','heif'].includes(meta.format))throw Error('Use a raster screenshot');
+  const {data,info:{width,height}}=await image.png().toBuffer({resolveWithObject:true});
+  const input=lines===undefined?readWindows(data,language):lines;
+  if(!Array.isArray(input)||input.length>2000)throw Error('Expected up to 2000 OCR lines');
+  const median=values=>{
+    const a=values.slice().sort((x,y)=>x-y);
+    return (a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;
+  };
+  const rows=input.map(words=>{
+    if(!Array.isArray(words)||!words.length||words.length>250||words.some(b=>!Array.isArray(b)||b.length!==4||
+      !b.every(Number.isFinite)||b[0]<0||b[1]<0||b[2]<1||b[3]<1||b[0]+b[2]>width||b[1]+b[3]>height))
+      throw Error('Invalid OCR word box');
+    const x=Math.min(...words.map(w=>w[0])),y=Math.min(...words.map(w=>w[1]));
+    return {box:[x,y,Math.max(...words.map(w=>w[0]+w[2]))-x,Math.max(...words.map(w=>w[1]+w[3]))-y],
+      inkHeight:median(words.map(w=>w[3])),words:words.length};
+  });
+  const body=rows.filter(r=>r.words>=3);
+  const baseline=body.length>=2?median(body.map(r=>r.inkHeight)):null;
+  const levels={small:0,body:0,display:0,unknown:0};
+  for(const row of rows){
+    row.ratio=baseline?round(row.inkHeight/baseline):null;
+    row.level=!baseline?'unknown':row.ratio>=1.35?'display':row.ratio<.8?'small':'body';
+    levels[row.level]++;
+  }
+  return {width,height,engine:lines===undefined?'windows':'provided',baseline,levels,count:rows.length,
+    largest:rows.sort((a,b)=>b.inkHeight-a.inkHeight).slice(0,limit)};
+}

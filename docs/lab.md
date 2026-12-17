@@ -19,6 +19,7 @@ echo '{"brands":{"ember":"#b44223"},"out":"new-themes"}' | node scripts/dm.mjs l
 | drift / restore | root and file. Restore requires absent history. Drift checks the three defaults and saved watch list. |
 | layout / visual | file, optional out for layout. Analyze a screenshot locally or through the built-in visual MCP profile. |
 | references | files, optional candidate and threshold. Infer common composition and flag structural similarity. |
+| typography | file, optional language, limit and lines. Estimate text hierarchy from local OCR word boxes. |
 | critique / compare | file or before and after plus optional reference. Raster images only. Regional edge density and color statistics cannot establish visual quality. |
 | board / duplicates | files plus out for a PNG board, or threshold for normalized similarity. No deletion. |
 | crop | file, out, width and height. Inspect attention crop before use. |
@@ -207,3 +208,26 @@ Choose automotive, portfolio, commerce or travel for a small bilingual vocabular
 ## Sibling overlap repair
 
 Run lab repair with a trusted local URL, ready selector and fresh output directory. The scanner compares adjacent static or relatively positioned children of common containers. With simple IDs it can try clearing negative inline margins, negative block margins or relative offsets on one axis. Protected peers are excluded. Candidates must clear the target's detected intersections across all seven widths and pass the existing regression checks. Transforms, intentional layering, vertical writing and nonadjacent pairs require manual inspection. Review candidate.css and steps.json before applying any change.
+
+## Screenshot type hierarchy
+
+```sh
+echo '{"file":"phone.png","language":"ru","limit":4}' | node scripts/dm.mjs lab typography -
+```
+
+On Windows the command uses the installed OCR language through Windows PowerShell. Default language is en-US. A normalized PNG is removed after recognition. No text is returned. On any platform supply your own OCR geometry with `lines`, one array per line containing [x,y,width,height] word boxes in the oriented image's pixel coordinates. For example `"lines":[[[10,12,42,18],[60,12,35,17]]]` describes two words. Omit lines to run recognition. An empty array means no detections.
+
+Each line uses the median word box height. The baseline uses the median of lines containing at least three words and requires two such lines. Below 0.8 times baseline is small, at least 1.35 is display. Fewer qualifying lines yield unknown levels. The largest list defaults to eight rows, with a maximum of 30. These measurements depend on language, case and raster scale. Use DOM measurements for CSS font sizes.
+
+## Calibration on separate sources
+
+Pass `observations` and `holdout` to lab calibrate. Each example requires a brief, expected route and group identifying its source. Give translations, paraphrases and variations of one task the same group. Overlapping groups or duplicate normalized prompts are rejected. Compose also rejects observations repeating its current brief or a subtask.
+
+```json
+{
+  "observations":[{"brief":"Coffee landing page","expected":"R1","group":"coffee"}],
+  "holdout":[{"brief":"Travel landing page","expected":"R1","group":"travel"}]
+}
+```
+
+This small example returns a null Brier score. Each match band needs ten calibration examples before its hit rate can be used as a probability. The holdout report counts all hits, separates scored and unscored examples and reports mean squared probability error only for scored rows. A positive gap means overconfidence. Check sample counts and coverage before interpreting the result. Source labels cannot prove independence. Reserve fresh tasks for evaluation.

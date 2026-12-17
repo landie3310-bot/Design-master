@@ -650,3 +650,37 @@ test('Removing a relative offset is rejected if the transform still overlaps',op
   assert.equal(r.steps[0].keep,false);
   assert.equal(existsSync(join(config.out,'candidate.css')),false);
 });
+
+test('Held-out calibration separates sources and scores only supported bands',async()=>{
+  const observations=Array.from({length:10},(_,i)=>({brief:'Landing '+i,expected:i?'R1':'R2',group:'train'}));
+  const holdout=[{brief:'Landing 22',expected:'R1',group:'eval'},{brief:'Landing 23',expected:'R2',group:'eval'}];
+  const r=await lab('calibrate',{observations,holdout});
+  assert.equal(r.holdout.scored,2);
+  assert.equal(r.holdout.hits,1);
+  assert.ok(Math.abs(r.holdout.brier-.41)<1e-8);
+  assert.equal(Object.values(r.holdout.byBand)[0].gap,.4);
+  const sparse=await lab('calibrate',{observations:observations.slice(1),holdout});
+  assert.equal(sparse.holdout.brier,null);
+  assert.equal(sparse.holdout.unscored,2);
+  for(const change of [{group:' Train '},{brief:'landing 1'},{group:''}]){
+    await assert.rejects(lab('calibrate',{observations,holdout:[{...holdout[0],...change}]}),/group|duplicate/);
+  }
+  await assert.rejects(lab('compose',{brief:'Dashboard; Landing 1',observations}),/current request/);
+});
+
+test('Screenshot typography measures ink, caps output and rejects impossible coordinates',async t=>{
+  const file=join(temp(t),'screen.png');
+  await req('sharp')({create:{width:200,height:100,channels:3,background:'white'}}).png().toFile(file);
+  const line=y=>[[0,y,15,10],[20,y,20,12],[44,y,30,10]];
+  const lines=[line(40),line(60),[[0,0,120,30]],[[0,80,40,7]]];
+  const r=await lab('typography',{file,lines,limit:1});
+  assert.equal(r.baseline,10);
+  assert.deepEqual(r.levels,{small:1,body:2,display:1,unknown:0});
+  assert.equal(r.largest.length,1);
+  assert.equal(r.largest[0].ratio,3);
+  assert.equal((await lab('typography',{file,lines:[line(0)]})).baseline,null);
+  assert.equal((await lab('typography',{file,lines:[]})).count,0);
+  for(const box of [[0,0,201,1],[0,95,10,6],[-1,0,2,2],[0,1,1,0],[0,0,NaN,10]])
+    await assert.rejects(lab('typography',{file,lines:[[box]]}),/box/);
+  await assert.rejects(lab('typography',{file,language:'ru;echo',lines}),/language/);
+});

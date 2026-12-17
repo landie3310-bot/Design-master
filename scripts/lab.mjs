@@ -7,7 +7,7 @@ import { inspect } from './diagnostics.mjs';
 import { graph,normalize } from './planner.mjs';
 
 export const groups={lab:['handoff','compose','calibrate','retrieve','usage','snapshot','restore','archive','drift'],
-  pixels:['layout','references','visual','critique','compare','duplicates','board','crop'],
+  pixels:['typography','layout','references','visual','critique','compare','duplicates','board','crop'],
   systems:['system','components','breaking','stories','audit','migrate','resources','optimize'],
   stress:['theme','zoom','keyboard','focusRepair','interact','consistency','stress','repair','trace','report'],
   adapters:['discover','invoke','profiles','connect','tools']};
@@ -32,18 +32,46 @@ const concepts=[
 ];
 const enrich=s=>concepts.reduce((x,[re,v])=>x.replace(re,v),s);
 function band(p){return !p.sequence?'unknown':p.otherMatches.length?'competing':p.sequence.length>1?'multiple':'single';}
-function calibrate({observations}){
-  if(!Array.isArray(observations)||!observations.length)throw Error('Include labeled observations');
-  const bins={},seen=new Set();
-  for(const {brief,expected} of observations){
-    if(!Object.hasOwn(graph.routes,expected)||seen.has(normalize(brief))) throw Error('Unknown label or duplicate');
-    seen.add(normalize(brief));
-    const p=dispatch(enrich(brief));
-    const row=bins[band(p)]??={n:0,hits:0};
-    row.n++;row.hits+=Number(p.sequence?.[0]===expected);
+function calibrationKey(brief){
+  if(typeof brief!=='string'||brief.length>6000||!normalize(brief).trim())throw Error('Invalid calibration brief');
+  return normalize(enrich(brief)).trim();
+}
+function calibrate({observations,holdout}){
+  const bins={},seen=new Set(),groups=new Set();
+  function evaluate(list,test){
+    if(!Array.isArray(list)||!list.length||list.length>2000)throw Error('Include 1–2000 labeled observations');
+    return list.map(({brief,expected,group})=>{
+      const key=calibrationKey(brief);
+      if(!Object.hasOwn(graph.routes,expected)||seen.has(key))throw Error('Unknown label or duplicate');
+      seen.add(key);
+      if(holdout!==undefined){
+        if(typeof group!=='string'||!group.trim()||group.length>120)throw Error('Supply a source group per example');
+        const id=group.trim().toLowerCase().normalize('NFC');
+        if(test&&groups.has(id))throw Error('Overlapping calibration and holdout groups');
+        if(!test)groups.add(id);
+      }
+      const p=dispatch(enrich(brief));
+      return {key:band(p),hit:Number(p.sequence?.[0]===expected)};
+    });
+  }
+  for(const {key,hit} of evaluate(observations,false)){
+    const row=bins[key]??={n:0,hits:0};
+    row.n++;row.hits+=hit;
     row.empirical=row.hits/row.n;
   }
-  return bins;
+  if(holdout===undefined)return bins;
+  const rows=evaluate(holdout,true),byBand={};
+  let scored=0,loss=0,hits=0;
+  for(const {key,hit} of rows){
+    const row=byBand[key]??={n:0,hits:0,predicted:bins[key]?.n>=10?bins[key].empirical:null};
+    row.n++;row.hits+=hit;hits+=hit;
+    if(row.predicted!==null){scored++;loss+=(row.predicted-hit)**2;}
+  }
+  for(const row of Object.values(byBand)){
+    row.observed=row.hits/row.n;
+    row.gap=row.predicted===null?null:row.predicted-row.observed;
+  }
+  return {bins,holdout:{n:rows.length,hits,scored,unscored:rows.length-scored,brier:scored?loss/scored:null,byBand}};
 }
 // Keep task identities even when independent jobs share a route.
 function schedule(tasks,dependencies){
@@ -215,6 +243,10 @@ function compose({brief,project,previous=[],observations,dependencies=[],fixTypo
   const calibration=observations?calibrate({observations}):{};
   const parts=brief.split(/\s*(?:\n+|;|\bseparately\b|отдельно[: ]+)\s*/iu).map(s=>s.trim()).filter(Boolean);
   if(!parts.length)throw Error('Empty request');
+  if(observations){
+    const targets=new Set([source,brief,...parts].map(calibrationKey));
+    if(observations.some(o=>targets.has(calibrationKey(o.brief))))throw Error('Calibration includes the current request');
+  }
   const tasks=parts.map(part=>{
     const p=dispatch(enrich(part)),confidence=calibration[band(p)];
     return {...p,...(passive?{mode:base.mode,policy:'No file edits'}:{}),band:band(p),
