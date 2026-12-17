@@ -8,7 +8,7 @@ import { graph,normalize } from './planner.mjs';
 
 export const groups={lab:['handoff','compose','calibrate','retrieve','usage','snapshot','restore','archive','drift'],
   pixels:['layout','references','visual','critique','compare','duplicates','board','crop'],
-  systems:['system','components','breaking','stories','audit','resources','optimize'],
+  systems:['system','components','breaking','stories','audit','migrate','resources','optimize'],
   stress:['interact','consistency','stress','repair','trace','report'],
   adapters:['discover','invoke','profiles','connect','tools']};
 export async function lab(action,input={}){
@@ -91,9 +91,80 @@ function correct(text,fixTypos,changes){
     return fixTypos===true?matches[0]:token;
   });
 }
-function handoff({brief,dependencies,bytes=2048,notes=[]}){
+// Shared concept labels bridge brief vocabulary and English specialist pages.
+// Use observed page co-occurrence for expansion. Never discard a page on similarity alone.
+const topics=[
+  ['vehicle','car','cars','automotive','vehicle','авто','автомобил*','машин*','транспорт*'],
+  ['detail','finish','texture','material','tactile','фактур*','материал*','текстур*'],
+  ['type','typeface','font','typography','lettering','типограф*','шрифт*','кегль'],
+  ['motion','movement','animation','timing','движени*','анимац*','моушен'],
+  ['scale','size','sizing','scale','размер*','масштаб*'],
+  ['hierarchy','priority','hierarchy','dominant','focal','акцент*','иерархи*','доминант*'],
+  ['space','whitespace','spacing','margin','padding','gutters','отступ*','поля','воздух'],
+  ['access','accessibility','a11y','accessible','доступност*','доступн*'],
+  ['focus','keyboard','focus','tabbing','клавиатур*','фокус*'],
+  ['screen','viewport','screen','breakpoint','экрана','экран','адаптив*'],
+  ['color','colour','color','palette','цвет*','палитр*'],
+  ['image','photograph','photo','image','picture','фото*','изображени*'],
+  ['action','cta','action','button','кнопк*','действи*'],
+  ['price','pricing','cost','price','цен*','стоимост*'],
+  ['product','product','item','товар*','продукт*'],
+  ['reference','reference','references','inspiration','референс*','образец'],
+  ['test','testing','test','verify','verification','check','audit','проверк*','проверь','тест*'],
+  ['retain','keep','preserve','retain','сохрани*','остав*'],
+  ['use','use','apply','использу*','примен*']
+];
+const ignored=new Set('the for with and this that those which from into have your only when each как или для при что его это эти'.split(' '));
+function features(text){
+  const words=new Set();
+  for(const word of terms(enrich(text))){
+    if(ignored.has(word))continue;
+    const topic=topics.find(row=>row.some(v=>v.endsWith('*')?word.startsWith(v.slice(0,-1)):word===v));
+    words.add(topic?'@'+topic[0]:word);
+  }
+  return words;
+}
+function related(query,items){
+  const q=features(query),freq=new Map(),pages=[...items.values()];
+  const docs=pages.map(item=>{
+    const words=features(item.body);
+    for(const word of words)freq.set(word,(freq.get(word)??0)+1);
+    return words;
+  });
+  const weight=w=>Math.log(1+pages.length/(freq.get(w)??1));
+  const connections=new Map();
+  const links=docs.map(words=>{
+    const anchors=[...q].filter(w=>words.has(w));
+    if(anchors.length)for(const w of words){
+      if(q.has(w)||freq.get(w)<2||freq.get(w)>pages.length*.5||w.length<4)continue;
+      connections.set(w,(connections.get(w)??0)+anchors.length/Math.sqrt(words.size));
+    }
+    return anchors;
+  });
+  const bridges=[...connections].sort((a,b)=>b[1]*weight(b[0])-a[1]*weight(a[0])).slice(0,12);
+  for(const [i,item] of pages.entries()){
+    const anchors=links[i],shared=bridges.filter(([w])=>docs[i].has(w)).map(([w])=>w);
+    if(!anchors.length&&!item.score&&shared.length<3)continue;
+    const direct=anchors.reduce((n,w)=>n+weight(w),0);
+    item.basis=item.score?'literal':anchors.length?'concept':'related';
+    item.score+=direct+(anchors.length ? .08 : .025)*shared.length;
+  }
+}
+function nearNotes(notes){
+  const sets=notes.map(s=>s.length>4096?new Set():features(s)),pairs=[];
+  for(let i=0;i<notes.length;i++)for(let j=0;j<i;j++){
+    const a=sets[i],b=sets[j];
+    if(Math.min(a.size,b.size)<3||notes[i].trim()===notes[j].trim())continue;
+    const qualifiers=note=>normalize(note).split(' ').filter(x=>/^(?:not|never|no|without|avoid|не|нет|без|нельзя)$|[0-9]/.test(x)).join(' ');
+    if(qualifiers(notes[i])!==qualifiers(notes[j]))continue;
+    const common=[...a].filter(k=>b.has(k)).length,score=common/(a.size+b.size-common);
+    if(score>=.75)pairs.push({indexes:[j,i],similarity:+score.toFixed(3)});
+  }
+  return pairs.sort((a,b)=>b.similarity-a.similarity).slice(0,10);
+}
+function handoff({brief,dependencies,bytes=2048,notes=[],reviewDuplicates=false}){
   if(!Number.isInteger(bytes)||bytes<128||bytes>65536||!Array.isArray(notes)||notes.length>100||
-    notes.some(x=>typeof x!=='string'||!x.trim()))throw Error('Expected 128–65536 bytes and up to 100 text notes');
+    notes.some(x=>typeof x!=='string'||!x.trim()||x.length>65536))throw Error('Expected 128–65536 bytes and up to 100 text notes');
   const plan=compose({brief,dependencies});
   const payload={brief,status:plan.status,policy:plan.policy,waves:plan.waves,conflicts:plan.conflicts,
     constraints:plan.tasks.map(({mode,policy,preserve,excluded,scopes,migrations,gates})=>
@@ -108,7 +179,7 @@ function handoff({brief,dependencies,bytes=2048,notes=[]}){
     payload.notes.push(note);
     if(size()>bytes){payload.notes.pop();pending.push(index);}
   }
-  return {payload,used:size(),pending};
+  return {payload,used:size(),pending,...(reviewDuplicates?{review:nearNotes(notes)}:{})};
 }
 function compose({brief,project,previous=[],observations,dependencies=[],fixTypos=false}){
   if(typeof brief!=='string'||!brief.trim()||brief.length>6000)throw Error('Provide a brief');
@@ -138,7 +209,7 @@ function compose({brief,project,previous=[],observations,dependencies=[],fixTypo
   return {tasks,sequence,waves,corrections,paths,removed:previous.filter(k=>!sequence.includes(k)),added:sequence.filter(k=>!previous.includes(k)),
     status:blocked?'triage':'planned',policy:passive||blocked?'No file edits':'Respect each task mode',conflicts:base.conflicts};
 }
-function retrieve({query,keys,bytes=4096,known=[]}){
+function retrieve({query,keys,bytes=4096,known=[],semantic=false}){
   if(!query?.trim()||!Array.isArray(keys)||!keys.length||keys.length>5||!Number.isInteger(bytes)||bytes<128||bytes>65536)throw Error('Use 1–5 keys and 128–65536 bytes');
   const q=terms(enrich(query)),index=new Map(),items=new Map(),retained=new Set(known);
   for(const key of new Set(keys)){
@@ -162,15 +233,20 @@ function retrieve({query,keys,bytes=4096,known=[]}){
     const item=items.get(id);
     item.score+=(terms(item.title).has(word)?3:1)*Math.log(1+items.size/index.get(word).length);
   }
+  if(semantic===true)related(query,items);
   let used=0;
-  const pages=[],pending=[];
+  const pages=[],pending=[],suggestions=[];
   for(const {body,score,...meta} of [...items.values()].sort((a,b)=>b.score-a.score)){
     if(!score||retained.has(meta.id))continue;
+    if(meta.basis==='related'){
+      if(suggestions.length<2&&!/Preamble/i.test(meta.title))suggestions.push({key:meta.key,section:meta.section,page:meta.page});
+      continue;
+    }
     const size=Buffer.byteLength(body);
     if(used+size<=bytes){pages.push({...meta,body});used+=size;}
     else pending.push({...meta,size});
   }
-  return {used,pages,remaining:pending.length,next:pending.slice(0,3),requiresPrerequisiteReview:true};
+  return {used,pages,...(suggestions.length?{suggestions}:{}),remaining:pending.length,next:pending.slice(0,3),requiresPrerequisiteReview:true};
 }
 function usage({turns,limit,imageLimit,previous=[]}){
   if(!Array.isArray(turns)||!turns.length||![limit,imageLimit].every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Specify measured turns and token budgets');

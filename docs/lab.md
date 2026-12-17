@@ -23,10 +23,11 @@ echo '{"brands":{"ember":"#b44223"},"out":"new-themes"}' | node scripts/dm.mjs l
 | board / duplicates | files plus out for a PNG board, or threshold for normalized similarity. No deletion. |
 | crop | file, out, width and height. Inspect attention crop before use. |
 | system | brands mapping slugs to hex colors, out, optional base and unit in px, ratio. Exports CSS, theme JSON and a Tailwind preset. |
-| audit | file, themeFile, optional out. Exact known CSS values only. Review proposed substitutions separately. |
+| audit | file, themeFile, optional out. Optional strict, external and fallback. Review proposed substitutions separately. |
+| migrate | root, themeFile, out. Propose a separate tree of CSS files with a manifest. |
 | components / stories | root and optional query, out for inventory JSON or required new stories directory. Scans exported JSX/TSX functions and simple local prop types. Check unresolved props and replace placeholder values. |
 | breaking | before and after inventory paths. Conservative comparison, including type spelling. |
-| resources | root, optional budget in bytes, licenses keyed by relative filename with source and license. These are declarations. Static filename matches miss dynamic usage. |
+| resources | root, optional budget in bytes, licenses keyed by relative filename with source and license. Optional reports, allowedLicenses and requireHashes. Review the evidence before removing any files. |
 | stress | url (trusted local file), ready selector, out, optional step, longText, dialogTrigger and previousHeroes. Uses Chromium safe area variables. Simulated keyboard space and reflow require device follow-up. |
 | interact | url, ready, out, steps and optional width. Checks component states offline. |
 | repair | url, ready, out, optional protectedIds. Tests each candidate on seven widths in Chromium. Inspect the generated candidate, dependent layouts and all protected content manually. |
@@ -133,3 +134,30 @@ The optional visual profile adds dm_frame to the three core tools. The visual co
 Stress verifies CSS env(safe-area-inset-*) with Chromium overrides of 44, 20, 34 and 20 CSS pixels in clockwise order. It flags controls crossing those boundaries. A missing override fails the run. Review partially scrolled items manually. Check typeScale for median sizes and ratios to paragraph text. Alignment hints compare vertically stacked siblings against a shared leading edge in either text direction. Repeated focus on a single non-modal element fails the sample. Reverse-order gaps and truncated runs need manual checks.
 
 Pass `"gaps":{"rail":16}` to stress or repair for a grid or column flex container with id rail. The value is the required row-gap in CSS pixels. Use up to 20 IDs and integer values from 0 to 128. Repair skips protected containers and checks for protected descendants during discovery. Inspect responsive overrides and all seven widths before accepting candidate.css.
+
+## Design tokens and CSS
+
+The theme reader supports a subset of the [DTCG format](https://www.designtokens.org/tr/2025.10/format/). Use explicit `{brand.$root}` aliases and local group inheritance via `"$extends":"{base}"`. Root names become the CSS suffix -root. The reader rejects missing references, cycles and CSS name collisions. Supported values include opaque sRGB, px and rem, numbers, durations in ms or s, cubic Bézier curves, numeric font weights and simple family lists. JSON Pointer references, external references, composite values and other color spaces are outside this subset.
+
+```sh
+echo '{"file":"app/main.css","themeFile":"themes/one-light.json","strict":true}' | node scripts/dm.mjs lab audit -
+echo '{"root":"app","themeFile":"themes/one-light.json","out":"proposal"}' | node scripts/dm.mjs lab migrate -
+```
+
+Audit uses css-tree to inspect declaration values. It recognizes opaque short and long hex, integer RGB, px, rem, ms and s. It leaves selectors, comments, strings, URLs, custom property definitions and var() fallback expressions untouched. Only an unambiguous exact match gets a replacement. The font and space groups are reserved for corresponding property families. Use external for known custom property names supplied elsewhere. Strict mode fails on any reported literal or unresolved variable. This is a token check, not a complete CSS validator.
+
+Migration accepts up to 1,000 UTF-8 CSS files totaling 16 MiB. Use a new folder outside the source tree. Hidden, dependency and build folders are excluded. Existing theme declarations in the project stop migration. Inspect styles/, tokens.css and manifest.json. Paths in styles/ mirror the input, so apply reviewed changes at the original relative paths. No other assets are copied. Source files stay unchanged. Fallbacks preserve literals by default. Check the theme selector and compare rendered states on the target site.
+
+## Asset evidence
+
+Set assetRoot to the project folder in an interact run. The report records completed local asset requests inside that folder as relative paths. Supply one or more reports to resources.
+
+```sh
+echo '{"root":"app","reports":["run/interactions.json"],"licenses":{"logo.svg":{"source":"design team","license":"own"}},"allowedLicenses":["own","MIT"]}' | node scripts/dm.mjs lab resources -
+```
+
+Loaded assets override static guesses. Dynamic lists observed assets without a static reference. Unseen means absent from these runs. PossiblyUnused means neither source references nor these runs established use. Test additional routes, viewport sizes and lazy loading before deleting anything. Missing declarations, disallowed licenses and incorrect supplied sha256 values fail the check. Use requireHashes for mandatory fingerprints. Files above 32 MiB cannot pass a supplied digest check. These checks cannot verify legal ownership or license compatibility.
+
+## Optional retrieval controls
+
+Set semantic to true in retrieve for bilingual design concepts and ranking by terms shared across the selected pages. Related pages with only indirect evidence are returned as at most two pointers. The original byte limit and known page IDs still apply. The method is local and uses no model service. For handoff, reviewDuplicates returns at most ten overlapping pairs of note indexes. It compares short notes up to 4,096 characters with at least three distinct terms, excluding different numeric and negation markers. Review these pairs manually. Only whitespace-normalized duplicates are removed automatically.

@@ -12,34 +12,91 @@ function literal(type,v){
       return '#'+v.components.map(c=>Math.round(c*255).toString(16).padStart(2,'0')).join('');
   }
   if(type==='dimension'&&Number.isFinite(v?.value)&&['px','rem'].includes(v.unit)) return v.value+v.unit;
+  if(type==='duration'&&Number.isFinite(v?.value)&&v.value>=0&&['ms','s'].includes(v.unit))return v.value+v.unit;
+  if(type==='fontWeight'&&Number.isInteger(v)&&v>=1&&v<=1000)return String(v);
+  if(type==='fontFamily'){
+    const families=typeof v==='string'?[v]:v;
+    if(Array.isArray(families)&&families.length&&families.every(s=>typeof s==='string'&&/^[\p{L}\d][\p{L}\d ._-]{0,99}$/u.test(s)))
+      return families.map(s=>['serif','sans-serif','monospace','system-ui','cursive','fantasy'].includes(s)?s:JSON.stringify(s)).join(', ');
+  }
+  if(type==='cubicBezier'&&Array.isArray(v)&&v.length===4&&v.every(Number.isFinite)&&[v[0],v[2]].every(x=>x>=0&&x<=1))
+    return 'cubic-bezier('+v.join(', ')+')';
   if(type==='number'&&Number.isFinite(v)) return String(v);
   throw Error('Unsupported or invalid '+type);
 }
 
-export function theme({tokens,pairs=[],name='root'}){
+// Expand local group inheritance before resolving token aliases. Never dereference a URL.
+function expand(tokens){
+  const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const stack=new Set(),cache=new Map();
+  let budget=50000;
+  function merge(base,override,depth){
+    if(depth>64||--budget<0)throw Error('Excessive group expansion');
+    if(!record(base)||!record(override)||Object.hasOwn(base,'$value')||Object.hasOwn(override,'$value'))return override;
+    const out=Object.assign(Object.create(null),base);
+    for(const [k,v] of Object.entries(override))out[k]=k.startsWith('$')?v:merge(out[k],v,depth+1);
+    return out;
+  }
+  function visit(node,depth){
+    if(!record(node)||depth>64||--budget<0)throw Error('Invalid or excessive token tree');
+    if(stack.has(node))throw Error('Cyclic group extension');
+    if(cache.has(node))return cache.get(node);
+    if(Object.hasOwn(node,'$ref'))throw Error('JSON pointers are not supported');
+    if(Object.hasOwn(node,'$value')){
+      if(Object.hasOwn(node,'$root')||Object.hasOwn(node,'$extends'))throw Error('A token cannot extend a group');
+      return node;
+    }
+    stack.add(node);
+    let base;
+    if(Object.hasOwn(node,'$extends')){
+      const match=typeof node.$extends==='string'&&node.$extends.match(/^\{([a-zA-Z0-9_.-]+)\}$/);
+      if(!match)throw Error('Expected local group reference');
+      let target=tokens;
+      for(const key of match[1].split('.')){
+        if(!key||!record(target)||!Object.hasOwn(target,key))throw Error('Missing extended group');
+        target=target[key];
+      }
+      if(!record(target)||Object.hasOwn(target,'$value'))throw Error('Expected a group');
+      base=visit(target,depth+1);
+    }
+    const local=Object.create(null);
+    for(const [k,v] of Object.entries(node)){
+      if(k==='$extends')continue;
+      if(k==='$root'&&(!record(v)||!Object.hasOwn(v,'$value')))throw Error('Expected a root token');
+      local[k]=k.startsWith('$')&&k!=='$root'?v:visit(v,depth+1);
+    }
+    const result=merge(base,local,depth);
+    stack.delete(node);cache.set(node,result);
+    return result;
+  }
+  return visit(tokens,0);
+}
+
+export function theme({tokens,pairs=[],name='root'},catalog){
   const valid=k=>typeof k==='string'&&/^[a-zA-Z0-9_-]+$/.test(k);
   if(!valid(name)||!Array.isArray(pairs)) throw Error('Invalid theme');
   const leaves=new Map(),names=new Set(),cache=new Map(),groups=new Map();
+  let visits=0;
   function walk(group,path=[],kind){
+    if(++visits>20000||path.length>64)throw Error('Excessive token expansion');
     if(!group||typeof group!=='object'||Array.isArray(group)) throw Error('Invalid token group');
-    if(Object.hasOwn(group,'$extends')||Object.hasOwn(group,'$root')) throw Error('Unsupported group feature');
     const type=group.$type??kind;
     if(Object.hasOwn(group,'$value')){
-      const css=path.join('-');
+      const css=path.map(k=>k==='$root'?'root':k).join('-');
       if(!css||names.has(css)||Object.keys(group).some(k=>!k.startsWith('$'))) throw Error('Ambiguous token '+css);
       leaves.set(path.join('.'),{type,v:group.$value,css}); names.add(css);return;
     }
     for(const [k,v] of Object.entries(group)){
-      if(k.startsWith('$')) continue;
-      if(!valid(k)) throw Error('Invalid token key');
+      if(k.startsWith('$')&&k!=='$root')continue;
+      if(k!=='$root'&&!valid(k))throw Error('Invalid token key');
       walk(v,[...path,k],type);
     }
   }
-  walk(tokens);
+  walk(expand(tokens));
   if(!leaves.size) throw Error('No tokens');
   function get(k,path=[]){
     if(cache.has(k)) return cache.get(k);
-    if(!leaves.has(k)||path.includes(k)) throw Error('Missing or cyclic token '+k);
+    if(path.length>256||!leaves.has(k)||path.includes(k)) throw Error('Missing or cyclic token '+k);
     const {type,v,css}=leaves.get(k);
     const ref=typeof v==='string'&&v.match(/^\{([^{}]+)\}$/);
     const source=ref?get(ref[1],[...path,k]):null;
@@ -47,6 +104,7 @@ export function theme({tokens,pairs=[],name='root'}){
     const value=source?.value??literal(type,v);
     const result={type:type??source.type,css,value,declaration:source?'var(--'+source.css+')':value};
     cache.set(k,result);
+    if(catalog instanceof Map)catalog.set(k,{...result,alias:!!source});
     if(!source){
       const id=type+':'+value;
       if(!groups.has(id)) groups.set(id,[]);

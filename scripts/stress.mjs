@@ -1,6 +1,8 @@
 import {chromium} from 'playwright';
 import { mkdirSync,writeFileSync,readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join,relative,isAbsolute,sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 import { preview,frameStats,gapHints } from './matrix.mjs';
 import { contrast } from './quality.mjs';
 const write=(file,data)=>writeFileSync(file,JSON.stringify(data,null,2),{flag:'wx'});
@@ -369,6 +371,19 @@ export async function interact(config){
   }
   return local(config,async(page,open)=>{
     mkdirSync(out);
+    const assets=new Set();
+    if(config.assetRoot!==undefined){
+      const base=realpathSync(config.assetRoot);
+      page.on('requestfinished',request=>{
+        if(!request.url().startsWith('file:'))return;
+        try{
+          const path=relative(base,realpathSync(fileURLToPath(request.url())));
+          if(path&&!isAbsolute(path)&&path!=='..'&&!path.startsWith('..'+sep)&&
+            /\.(?:png|jpe?g|svg|webp|avif|gif|glb|gltf|woff2?|ttf|ktx2|mp4|webm)$/i.test(path))
+            assets.add(path.replaceAll('\\','/'));
+        }catch{/* Ignore transient files or unresolvable paths. */}
+      });
+    }
     await page.setViewportSize({width,height:844});
     await open();
     const rows=[];
@@ -402,6 +417,7 @@ export async function interact(config){
       if(!pass)break;
     }
     const result={pass:rows.every(r=>!r.blockers.length&&!r.overflow),rows,remaining:steps.length-rows.length};
+    if(config.assetRoot!==undefined)result.assets=[...assets].sort();
     write(join(out,'interactions.json'),result);
     return {pass:result.pass,completed:rows.length,remaining:result.remaining,failed:rows.filter(r=>r.blockers.length||r.overflow).map(r=>r.mode)};
   });

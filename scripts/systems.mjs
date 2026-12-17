@@ -1,5 +1,7 @@
 import { readFileSync,writeFileSync,readdirSync,mkdirSync } from 'node:fs';
-import { join,relative,basename } from 'node:path';
+import { createHash } from 'node:crypto';
+import { realpathSync,statSync } from 'node:fs';
+import { join,relative,basename,resolve,dirname,isAbsolute,sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { contrast } from './quality.mjs';
 import { inventory,theme,model } from './design.mjs';
@@ -43,25 +45,130 @@ export function system({brands,out,ratio=1.25,base=16,unit=4}){
     colors:vars(results[0].tokens.color,'color'),spacing:vars(space,'space'),fontSize:vars(font,'font')}}},null,2));
   return {themes:results.map(x=>x.name),sizes:Object.keys(font).length,spaces:Object.keys(space).length};
 }
-export function audit({file,themeFile,out}){
-  const source=read(file),approved=theme(JSON.parse(read(themeFile)));
+function themeIndex(themeFile){
+  const catalog=new Map(),approved=theme(JSON.parse(read(themeFile)),catalog);
   if(!approved.pass)throw Error('Resolve theme contrast first');
-  const lookup=new Map(),findings=[];
-  for(const [,name,value] of approved.css.matchAll(/--([\w-]+): (#[a-f0-9]+|[\d.]+rem);/gi)){
-    const k=value.toLowerCase();
-    lookup.set(k,lookup.has(k)?null:name);
+  const values=new Map(),names=new Set();
+  for(const [path,t] of catalog){
+    names.add('--'+t.css);
+    if(t.alias)continue;
+    const key=t.value.toLowerCase();
+    if(!values.has(key))values.set(key,[]);
+    values.get(key).push({...t,path});
   }
-  const candidate=source.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|url\([^)]*\)|([:;,{\s])(#(?:[\da-f]{6}|[\da-f]{3})|(?:\d*\.)?\d+rem)(?=[\s;,)}!]|$)/gi,(raw,head,val,i)=>{
-    if(!val)return raw;
-    const key=(val.startsWith('#')&&val.length===4?'#'+[...val.slice(1)].map(k=>k+k).join(''):val).toLowerCase();
-    const prefix=source.slice(0,i+1).split(/[;{}]/).at(-1);
-    if(!/^\s*[a-z-]+\s*:/i.test(prefix)||prefix.trimStart().startsWith('--'))return raw;
-    const token=lookup.get(key);
-    findings.push({line:source.slice(0,i).split('\n').length,val,token:token??null});
-    return token?head+'var(--'+token+')':raw;
-  });
+  return {values,names,css:approved.css};
+}
+
+function normalizeCss(raw){
+  const s=raw.toLowerCase();
+  if(/^#[\da-f]{3}$/.test(s))return '#'+[...s.slice(1)].map(k=>k+k).join('');
+  if(/^#[\da-f]{6}$/.test(s))return s;
+  const dim=s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(px|rem|ms|s)$/);
+  if(dim&&Number.isFinite(+dim[1]))return Number(dim[1])+dim[2];
+  const rgb=s.match(/^rgb\(\s*(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})\s*\)$/);
+  if(rgb&&rgb.slice(1).every(n=>+n<=255))return '#'+rgb.slice(1).map(n=>(+n).toString(16).padStart(2,'0')).join('');
+  return null;
+}
+function role(property){
+  if(/^(?:font(?:-size)?|line-height|letter-spacing|word-spacing)$/.test(property))return 'font';
+  if(/^(?:margin|padding|gap|row-gap|column-gap|inset)(?:-|$)/.test(property))return 'space';
+}
+function inspectCss(source,index,{external=[],fallback=false}={}){
+  const css=req('css-tree');
+  if(!Array.isArray(external)||external.some(k=>typeof k!=='string'||!/^--[\w-]+$/.test(k))||typeof fallback!=='boolean')
+    throw Error('Expected external CSS property names and boolean fallback');
+  const ast=css.parse(source,{positions:true,onParseError(err){throw err;}});
+  const declarations=new Set(external),edits=[],findings=[];
+  css.walk(ast,{visit:'Declaration',enter(node){
+    if(node.property.startsWith('--'))declarations.add(node.property);
+  }});
+  css.walk(ast,{visit:'Declaration',enter(decl){
+    const property=decl.property.toLowerCase();
+    if(property.startsWith('--')||!this.rule||decl.value.type!=='Value')return;
+    css.walk(decl.value,{enter(node){
+      if(node.type==='Function'&&node.name.toLowerCase()==='var'){
+        const name=node.children.first?.name;
+        if(name&&name.startsWith('--')&&!declarations.has(name)&&!index.names.has(name))
+          findings.push({property,line:node.loc.start.line,column:node.loc.start.column,val:name,token:null,reason:'unresolved-variable'});
+        return css.walk.skip;
+      }
+      if(node.type==='Function'&&!/^rgb$/i.test(node.name)){
+        if(/^(?:url|attr|env|element|paint)$/i.test(node.name))return css.walk.skip;
+        return;
+      }
+      if(!['Hash','Dimension','Function'].includes(node.type))return;
+      const {start,end}=node.loc;
+      const val=source.slice(start.offset,end.offset),value=normalizeCss(val);
+      if(!value)return;
+      const matches=index.values.get(value)??[],domain=role(property);
+      const compatible=matches.filter(t=>{
+        if(t.type!=='dimension')return true;
+        const family=t.path.split('.')[0];
+        return !['space','font'].includes(family)||family===domain;
+      });
+      const chosen=compatible.length===1?compatible[0]:null;
+      const reason=chosen?(declarations.has('--'+chosen.css)?'shadowed':'matched'):
+        compatible.length?'ambiguous':matches.length?'different-role':'unmapped';
+      const token=reason==='matched'?chosen.css:null;
+      findings.push({property,line:start.line,column:start.column,val,token,reason});
+      if(token)edits.push({start:start.offset,end:end.offset,text:'var(--'+token+(fallback?', '+val:'')+')'});
+      return css.walk.skip;
+    }});
+  }});
+  let candidate='',offset=0;
+  for(const edit of edits){
+    if(edit.start<offset)throw Error('Overlapping changes');
+    candidate+=source.slice(offset,edit.start)+edit.text;
+    offset=edit.end;
+  }
+  candidate+=source.slice(offset);
+  if(edits.length)css.parse(candidate,{onParseError(err){throw err;}});
+  return {candidate,findings,replacements:edits.length};
+}
+export function audit({file,themeFile,out,strict=false,...options}){
+  const {candidate,findings,replacements}=inspectCss(read(file),themeIndex(themeFile),options);
   if(out)put(out,candidate);
-  return {findings,changed:source!==candidate,preview:out};
+  return {pass:!strict||!findings.length,findings,replacements,changed:!!replacements,preview:out};
+}
+const digest=source=>createHash('sha256').update(source).digest('hex');
+export function migrate({root,themeFile,out,...options}){
+  const base=realpathSync(root),dest=join(realpathSync(dirname(resolve(out))),basename(resolve(out)));
+  const rel=relative(base,dest);
+  if(!rel||(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep)))throw Error('Use a fresh destination outside the source tree');
+  const index=themeIndex(themeFile);
+  const files=scan(base,/\.css$/i);
+  if(!files.length||files.length>1000)throw Error('Expected 1–1000 CSS files');
+  let total=0;
+  const defined=new Set(),css=req('css-tree');
+  const inputs=files.map(file=>{
+    if((total+=statSync(file).size)>16*1024*1024)throw Error('CSS migration limit is 16 MiB');
+    const bytes=readFileSync(file);
+    const source=bytes.toString('utf8');
+    if(!Buffer.from(source).equals(bytes))throw Error('Expected UTF-8 CSS');
+    const ast=css.parse(source,{onParseError(err){throw err;}});
+    css.walk(ast,{visit:'Declaration',enter({property}){
+      if(property.startsWith('--'))defined.add(property);
+    }});
+    return {path:relative(base,file),source,bytes};
+  });
+  const conflicts=[...defined].filter(k=>index.names.has(k));
+  if(conflicts.length)throw Error('Existing theme properties require review: '+conflicts.join(', '));
+  const changes=inputs.map(({path,source,bytes})=>{
+    const {candidate,findings,replacements}=inspectCss(source,index,{fallback:true,...options,external:[...defined,...(options.external??[])]});
+    return {path,candidate,findings,replacements,before:digest(bytes),after:digest(candidate)};
+  });
+  // Parse the entire input before creating any files. The original tree is never edited.
+  mkdirSync(dest);
+  for(const {path,candidate} of changes){
+    const target=join(dest,'styles',path);
+    mkdirSync(dirname(target),{recursive:true});put(target,candidate);
+  }
+  put(join(dest,'tokens.css'),index.css+'\n');
+  const records=changes.map(({candidate,...x})=>x);
+  put(join(dest,'manifest.json'),JSON.stringify(records,null,2));
+  return {out,files:records.length,changed:records.filter(r=>r.replacements).length,
+    replacements:records.reduce((n,r)=>n+r.replacements,0),
+    review:records.reduce((n,r)=>n+r.findings.filter(f=>!f.token).length,0)};
 }
 export function components({root,query='',out,requiredStates={}}){
   if(!requiredStates||typeof requiredStates!=='object'||Array.isArray(requiredStates)||
@@ -143,17 +250,57 @@ export function stories({root,out}){
   put(join(out,'README.md'),docs.join('\n'));
   return {stories,unsupported};
 }
-export function resources({root,licenses={},budget}){
-  const totals=inventory(root),usage=scan(root,/\.(?:css|[jt]sx?|html|vue|svelte|scss)$/).map(read).join('\n');
-  const files=scan(root,/\.(?:png|jpe?g|svg|webp|avif|glb|gltf|woff2?|ttf|mp4)$/i);
-  const missing=[],possiblyUnused=[];
-  for(const file of files){
-    const name=relative(root,file).replaceAll('\\','/');
-    if(!usage.includes(basename(file)))possiblyUnused.push(name);
-    if(!licenses[name]?.source||!licenses[name]?.license)missing.push(name);
-  }
+export function resources({root,licenses={},budget,reports=[],allowedLicenses,requireHashes=false}){
+  if(!Array.isArray(reports)||reports.length>32||
+     (allowedLicenses!==undefined&&(!Array.isArray(allowedLicenses)||!allowedLicenses.every(s=>typeof s==='string'&&s.trim())))||
+     typeof requireHashes!=='boolean'||!licenses||Array.isArray(licenses)||typeof licenses!=='object')throw Error('Invalid asset policy');
   if(budget!==undefined&&(!Number.isSafeInteger(budget)||budget<0))throw Error('Invalid byte limit');
-  return {...totals,possiblyUnused,missing,pass:!missing.length&&(budget===undefined||totals.bytes<=budget)};
+  const totals=inventory(root),observed=new Set(),referenced=new Set(),names=new Map();
+  for(const path of reports){
+    const run=JSON.parse(read(path));
+    if(!Array.isArray(run.assets)||!run.assets.every(s=>typeof s==='string')||!Array.isArray(run.rows)||!run.rows.length)
+      throw Error('Expected interactions.json recorded with assetRoot');
+    for(const name of run.assets)observed.add(name);
+  }
+  const files=scan(root,/\.(?:png|jpe?g|svg|webp|avif|gif|glb|gltf|woff2?|ttf|ktx2|mp4|webm)$/i);
+  const slash=s=>s.replaceAll('\\','/');
+  for(const file of files){
+    const key=basename(file);
+    if(!names.has(key))names.set(key,[]);
+    names.get(key).push(slash(relative(root,file)));
+  }
+  for(const file of scan(root,/\.(?:css|[cm]?[jt]sx?|html|vue|svelte|scss|gltf)$/i)){
+    for(const [literal] of read(file).matchAll(/[^\s"'<>(),;=?#\x60]+/g)){
+      if(!/\.(?:png|jpe?g|svg|webp|avif|gif|glb|gltf|woff2?|ttf|ktx2|mp4|webm)$/i.test(literal))continue;
+      if(/^(?:[a-z]+:|\/\/)/i.test(literal))continue;
+      let path;
+      try{path=decodeURIComponent(literal);}catch{continue;}
+      const resolved=path.startsWith('/')?resolve(root,'.'+path):resolve(dirname(file),path);
+      const key=slash(relative(root,resolved)),candidates=names.get(basename(path))??[];
+      if(candidates.includes(key))referenced.add(key);
+      else if(candidates.length===1)referenced.add(candidates[0]);
+    }
+  }
+  const missing=[],possiblyUnused=[],blocked=[],mismatch=[],unverified=[],loaded=[],unseen=[],dynamic=[];
+  const valid=s=>typeof s==='string'&&s.trim().length>0;
+  for(const file of files){
+    const name=slash(relative(root,file)),row=licenses[name];
+    if(observed.has(name)){
+      loaded.push(name);
+      if(!referenced.has(name))dynamic.push(name);
+    }else{
+      if(reports.length)unseen.push(name);
+      if(!referenced.has(name))possiblyUnused.push(name);
+    }
+    if(!valid(row?.source)||!valid(row?.license))missing.push(name);
+    else if(allowedLicenses&&!allowedLicenses.includes(row.license))blocked.push(name);
+    if(!row?.sha256)unverified.push(name);
+    else if(!/^[a-f0-9]{64}$/.test(row.sha256)||statSync(file).size>32*1024*1024||
+      digest(readFileSync(file))!==row.sha256)mismatch.push(name);
+  }
+  return {...totals,possiblyUnused,loaded,dynamic,unseen,missing,blocked,mismatch,unverified,
+    pass:!missing.length&&!blocked.length&&!mismatch.length&&(!requireHashes||!unverified.length)&&
+      (budget===undefined||totals.bytes<=budget)};
 }
 export async function optimize({file,out,ratio=.6,maxTexture=1024}){
   if(!(ratio>0&&ratio<=1&&Number.isFinite(ratio))||!Number.isInteger(maxTexture)||maxTexture<64||maxTexture>8192)throw Error('Invalid quality bounds');

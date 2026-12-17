@@ -375,3 +375,133 @@ test('Example controls remain inside the emulated safe area',optional,async t=>{
     assert.deepEqual(problems,[],name);
   }
 });
+
+import {theme} from '../scripts/design.mjs';
+test('Local group inheritance, explicit root aliases and timing tokens',()=>{
+  const v={$type:'dimension',$root:{$value:{value:12,unit:'px'}},small:{$value:{value:8,unit:'px'}}};
+  const tokens={base:v,compact:{$extends:'{base}',small:{$value:{value:6,unit:'px'}}},
+    edge:{$value:'{compact.$root}'},time:{$type:'duration',$value:{value:120,unit:'ms'}},
+    curve:{$type:'cubicBezier',$value:[.1,-.2,.7,1]},weight:{$type:'fontWeight',$value:600},
+    family:{$type:'fontFamily',$value:['Work Sans','sans-serif']}};
+  const css=theme({tokens}).css;
+  for(const s of ['--base-small: 8px','--compact-small: 6px','--edge: var(--compact-root)',
+    '--time: 120ms','--curve: cubic-bezier(0.1, -0.2, 0.7, 1)','--weight: 600','--family: "Work Sans", sans-serif'])
+    assert.ok(css.includes(s),s);
+  assert.throws(()=>theme({tokens:{base:v,alias:{$value:'{base}'}}}),/Missing/);
+  assert.throws(()=>theme({tokens:{a:{$extends:'{b}'},b:{$extends:'{a}'}}}),/Cyclic/);
+  assert.throws(()=>theme({tokens:{a:{$extends:'{missing}'}}}),/Missing/);
+  assert.throws(()=>theme({tokens:{a:{$type:'fontFamily',$value:'bad";}'}}}));
+  assert.throws(()=>theme({tokens:{a:{$type:'cubicBezier',$value:[2,0,1,1]}}}));
+  assert.throws(()=>theme({tokens:{a:{$ref:'https://example.invalid'}}}));
+});
+function cssFixture(t){
+  const dir=temp(t),root=join(dir,'input'),themeFile=join(dir,'theme.json');
+  mkdirSync(root);
+  const dim=value=>({$type:'dimension',$value:{value,unit:'px'}});
+  const data={tokens:{space:{sm:dim(12)},font:{sm:dim(12)},ink:{$type:'color',$value:'#f53'},
+    fast:{$type:'duration',$value:{value:120,unit:'ms'}}}};
+  writeFileSync(themeFile,JSON.stringify(data));
+  return {dir,root,themeFile,data};
+}
+test('CSS AST avoids selectors, literals, fallback values, URLs and ambiguous tokens',optional,async t=>{
+  const {dir,root,themeFile,data}=cssFixture(t);
+  const file=join(root,'a.css'),out=join(dir,'new.css');
+  const css='#f53{color:rgb(255 85 51);padding:12.0px;font-size:12px;width:12px;transition:opacity 120ms;'+
+    'background:url("logo.svg#f53");content:"color:#f53";--own:#f53;outline:var(--unknown,#f53)}/* #f53 */';
+  writeFileSync(file,css);
+  const r=await lab('audit',{file,themeFile,out,strict:true});
+  assert.equal(r.pass,false);assert.equal(r.replacements,4);
+  assert.equal(readFileSync(out,'utf8'),css.replace('rgb(255 85 51)','var(--ink)').replace('12.0px','var(--space-sm)')
+    .replace('font-size:12px','font-size:var(--font-sm)').replace('120ms','var(--fast)'));
+  assert.ok(r.findings.some(f=>f.reason==='unresolved-variable'&&f.val==='--unknown'));
+  assert.ok(r.findings.some(f=>f.reason==='different-role'&&f.property==='width'));
+  data.tokens.second=data.tokens.ink;writeFileSync(themeFile,JSON.stringify(data));
+  assert.equal((await lab('audit',{file,themeFile})).findings[0].reason,'ambiguous');
+  delete data.tokens.second;writeFileSync(themeFile,JSON.stringify(data));
+  writeFileSync(file,':root{--ink:#123}p{color:#f53}');
+  assert.equal((await lab('audit',{file,themeFile})).findings[0].reason,'shadowed');
+});
+test('CSS migration preserves computed rendering with and without tokens, original bytes and output paths',optional,async t=>{
+  const {dir,root,themeFile}=cssFixture(t),out=join(dir,'proposal');
+  mkdirSync(join(root,'nested'));
+  const file=join(root,'nested','site.css');
+  const css='/* scoped */\r\n@media(min-width:300px){p{padding:12px;color:#ff5533;font-size:12px!important}}';
+  writeFileSync(file,css);
+  const r=await lab('migrate',{root,themeFile,out});
+  assert.equal(r.replacements,3);assert.equal(readFileSync(file,'utf8'),css);
+  const candidate=readFileSync(join(out,'styles','nested','site.css'),'utf8');
+  assert.match(candidate,/var\(--ink, #ff5533\)/);
+  assert.match(candidate,/\r\n/);
+  const [record]=JSON.parse(readFileSync(join(out,'manifest.json')));
+  assert.notEqual(record.before,record.after);
+  await assert.rejects(lab('migrate',{root,themeFile,out}));
+  await assert.rejects(lab('migrate',{root,themeFile,out:join(root,'nested','generated')}),/outside/);
+  const browser=await req('playwright').chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({offline:true});
+  const render=async style=>{
+    await page.setContent('<style>'+style+'</style><p>Preview</p>');
+    return page.screenshot();
+  };
+  const expected=await render(css);
+  assert.ok(expected.equals(await render(candidate)));
+  assert.ok(expected.equals(await render(readFileSync(join(out,'tokens.css'),'utf8')+candidate)));
+});
+
+test('Project migration stops before writing on cross-file token collisions',optional,async t=>{
+  const {root,dir,themeFile}=cssFixture(t),out=join(dir,'proposal');
+  writeFileSync(join(root,'a.css'),'p{color:#f53}');
+  writeFileSync(join(root,'b.css'),':root{--ink:#345}');
+  await assert.rejects(lab('migrate',{root,themeFile,out}),/Existing theme/);
+  assert.equal(existsSync(out),false);
+});
+test('Asset audit checks license policy and byte changes across all inventory formats',async t=>{
+  const root=temp(t);
+  const {createHash}=await import('node:crypto');
+  const hash=s=>createHash('sha256').update(s).digest('hex');
+  for(const name of ['a','b']){mkdirSync(join(root,name));writeFileSync(join(root,name,'same.svg'),name);}
+  for(const name of ['bg.ktx2','loop.gif','demo.webm'])writeFileSync(join(root,name),'demo');
+  writeFileSync(join(root,'app.css'),'p{background:url("./a/same.svg?v=3")}');
+  const licenses={'a/same.svg':{license:'own',source:'author',sha256:hash('a')},
+    'b/same.svg':{license:'unknown',source:'author',sha256:hash('old')}};
+  const r=await lab('resources',{root,licenses,allowedLicenses:['own'],requireHashes:true});
+  assert.equal(r.pass,false);assert.equal(r.count,5);
+  assert.deepEqual(r.blocked,['b/same.svg']);assert.deepEqual(r.mismatch,['b/same.svg']);
+  assert.deepEqual(r.missing,['bg.ktx2','demo.webm','loop.gif']);
+  assert.ok(r.possiblyUnused.includes('b/same.svg')&&!r.possiblyUnused.includes('a/same.svg'));
+});
+test('Browser records dynamic images by path without leaking other local requests',optional,async t=>{
+  const dir=temp(t),root=join(dir,'site'),out=join(dir,'run'),html=join(root,'index.html');
+  mkdirSync(root);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect width="50" height="50"/></svg>';
+  writeFileSync(join(root,'dynamic.svg'),svg);writeFileSync(join(dir,'external.svg'),svg);
+  writeFileSync(html,'<!doctype html><main><img src="../external.svg"><img id="icon" alt="icon"><script>document.getElementById("icon").src=["dynamic","svg"].join(".")</script></main>');
+  const run=await lab('interact',{url:pathToFileURL(html).href,ready:'main',assetRoot:root,out,
+    steps:[{action:'inspect',target:'#icon',expect:{selector:'#icon',state:'visible'}}]});
+  assert.ok(run.pass);
+  const report=join(out,'interactions.json');
+  assert.deepEqual(JSON.parse(readFileSync(report)).assets,['dynamic.svg']);
+  const before=await lab('resources',{root});
+  assert.deepEqual(before.possiblyUnused,['dynamic.svg']);
+  const after=await lab('resources',{root,reports:[report]});
+  assert.deepEqual(after.dynamic,['dynamic.svg']);assert.deepEqual(after.possiblyUnused,[]);
+});
+
+test('Bilingual concepts find specialist pages without loading indirect matches',async()=>{
+  const keys=['dm-automotive','dm-luxury','dm-kinetic'],query='отступы автомобилю';
+  assert.equal((await lab('retrieve',{query,keys})).pages.length,0);
+  const input={query,keys,semantic:true,bytes:500};
+  const r=await lab('retrieve',input);
+  assert.equal(r.pages[0].key,'dm-automotive');assert.equal(r.pages[0].section,'3');
+  assert.ok(r.used<=input.bytes);
+  assert.ok(r.pages.every(p=>p.basis==='concept'));
+  assert.ok((r.suggestions??[]).every(x=>!Object.hasOwn(x,'body')));
+  const again=await lab('retrieve',{...input,known:r.pages.map(p=>p.id)});
+  assert.ok(!again.pages.some(p=>r.pages.find(x=>x.id===p.id)));
+});
+test('Paraphrase review preserves notes and distinguishes exclusions and amounts',async()=>{
+  const notes=['Use product image','Apply product photo','Never use product image','Use product image 2'];
+  const r=await lab('handoff',{brief:'Landing',notes,reviewDuplicates:true});
+  assert.deepEqual(r.payload.notes,notes);
+  assert.deepEqual(r.review,[{indexes:[0,1],similarity:1}]);
+});
