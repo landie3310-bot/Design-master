@@ -358,3 +358,20 @@ test('Repeated rows recover tracks and gutters, unrelated blocks do not',()=>{
   const r=composition(swatch([...cells,...second]),960,480);
   assert.deepEqual(r.grid,{columns:3,rows:[40,200],tracks:[[40,240],[360,240],[680,240]],gutters:[80,80]});
 });
+
+test('Example controls remain inside the emulated safe area',optional,async t=>{
+  const browser=await req('playwright').chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({offline:true,viewport:{width:390,height:844}});
+  const cdp=await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:44,right:20,bottom:34,left:20}});
+  for(const name of ['gallery','lab','motion']){
+    await page.goto(new URL('../examples/'+name+'.html',import.meta.url).href);
+    const problems=await page.evaluate(()=>[...document.querySelectorAll('a,button,input,select')].filter(e=>{
+      const r=e.getBoundingClientRect();
+      return r.top<innerHeight&&r.bottom>0&&(r.left<20||r.top<44||r.right>innerWidth-20||r.bottom>innerHeight-34||
+        r.width<24||r.height<24);
+    }).map(e=>e.id||e.localName));
+    assert.deepEqual(problems,[],name);
+  }
+});

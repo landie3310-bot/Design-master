@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
 <title>Motion studies · Design Master</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#191918;color:#eee9df;font:16px system-ui}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:#191918;color:#eee9df;font:16px system-ui}
 header,main{max-width:1120px;margin:auto;padding:20px}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 button,select{font:inherit;background:#262725;color:white;border:1px solid #aaa;padding:10px 14px}
 main{overflow:hidden}article{position:relative;isolation:isolate;min-height:65vh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:5%;background:#eee9df;color:#22231f}
 h1{font:normal clamp(40px,8vw,112px)/.93 Georgia;letter-spacing:-.06em;margin:0}span{display:inline-block}
 svg{position:absolute;width:58%;right:2%;bottom:6%;z-index:-1;max-height:80%}
 article button{align-self:flex-start}p{letter-spacing:.12em;font-size:12px}
-body.scroll{padding-bottom:90vh}body.scroll main{margin-top:42vh}
+body.scroll{padding-bottom:calc(90vh + env(safe-area-inset-bottom,0px))}body.scroll main{margin-top:42vh}
 @media(max-width:600px){svg{width:85%;bottom:19%}article{min-height:66vh}}
 </style>
 <header><strong>DM / Motion studies</strong><select aria-label="Study"></select><button id="restart">Replay</button></header>
