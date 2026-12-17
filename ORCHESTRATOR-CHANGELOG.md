@@ -1,5 +1,9 @@
 # ORCHESTRATOR-CHANGELOG — behavior diffs
 
+## 4.0.0-alpha.4
+
+Choose one of eight opt-in MCP catalogs. The default continues to expose three tools. The full catalog adds eight read-only operations.
+
 ## 4.0.0-alpha.3
 
 Add a 50-task blind study, paired analysis, raster and vector processing, glTF validation and editorial-state disambiguation.

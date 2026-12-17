@@ -54,7 +54,7 @@ async function run() {
   if(command==='doctor'){count(0);return doctor();}
   if(command==='inspect'){count(0,1);return inspect(args[0]);}
   if(command==='probe'){count(1);return (await import('./capabilities.mjs')).probe(args[0]);}
-  if(command==='mcp-config'){count(0);return (await import('./capabilities.mjs')).config();}
+  if(command==='mcp-config'){count(0,1);return (await import('./capabilities.mjs')).config(args[0]);}
   const {graph,plan,find}=await import('./planner.mjs');
   const {focus,read}=await import('./context.mjs');
   const help = [
@@ -72,7 +72,7 @@ async function run() {
     'plan "brief" [--route R2+R8] [--domain tweak] [--maturity greenfield|existing|ds-present]',
     'check-update | doctor | inspect [directory] | why "brief" | tools "brief" [--project directory]',
     'page key [index|section] [page] [--known hash]',
-    'mcp-config | probe browser|mcp|playwright-mcp|chrome-devtools',
+    'mcp-config [core|lite|web|product|motion|3d|studio|full] | probe browser|mcp|playwright-mcp|chrome-devtools',
     'find "terms" | routes | show R22',
     'diff baseline candidate [--map new.png] [--tolerance 0] [--budget 0]',
     'contrast "#111" "#fff" | scale minPx maxPx fromPx toPx [rootPx]',

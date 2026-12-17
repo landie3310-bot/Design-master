@@ -4,12 +4,15 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { versions } from './mcp.mjs';
+import { versions,profileNames } from './mcp.mjs';
 import { graph } from './planner.mjs';
 
 const server=fileURLToPath(new URL('./mcp.mjs',import.meta.url));
 const root=dirname(dirname(server));
-export const config=()=>({mcpServers:{'design-master':{command:process.execPath,args:[server]}}});
+export const config=(profile='core')=>{
+  profileNames(profile);
+  return {mcpServers:{'design-master':{command:process.execPath,args:profile==='core'?[server]:[server,profile]}}};
+};
 const probes={
   mcp:{needed:['dm_focus','dm_read','dm_contrast']},
   'playwright-mcp':{pkg:'@playwright/mcp',needed:['browser_navigate','browser_snapshot']},

@@ -2,7 +2,7 @@
 name: design-master-full
 description: Route UI design, critique, Figma, web and native builds, motion, GSAP, Three.js, charts, accessibility, UX copy, design systems and web performance.
 metadata:
-  version: 4.0.0-alpha.3
+  version: 4.0.0-alpha.4
   license: MIT core. See SOURCES.lock.md for third-party licenses.
 ---
 

@@ -24,7 +24,7 @@
 
 ## Студия 4.0 · предварительная сборка
 
-[**Скачать v4.0.0-alpha.3**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.3) · [Команды и форматы](docs/studio.md) · [Пример темы](examples/studio-theme.json)
+[**Скачать v4.0.0-alpha.4**](https://github.com/landie3310-bot/Design-master/releases/tag/v4.0.0-alpha.4) · [Команды и форматы](docs/studio.md) · [Пример темы](examples/studio-theme.json)
 
 Откройте [30 примеров GSAP](examples/motion.html), подберите одно из десяти направлений через `direction "Сайт Porsche с Three.js"` или [проверьте CSS-правку](docs/studio.md#repair-preview) на семи ширинах. Исходный HTML останется без изменений.
 
@@ -37,6 +37,8 @@
 | Найти тяжёлые файлы и копии | `assets ./public` |
 | Посчитать треугольники | `model ./public/lamp.glb` |
 | Сравнить два прогона | `delta before/matrix.json after/matrix.json` |
+
+**8 профилей MCP** · Выберите набор инструментов через `node scripts/dm.mjs mcp-config motion`. Базовый профиль открывает три функции, полный — одиннадцать. [Сравнить профили](docs/studio.md#local-mcp-profiles)
 
 **Лаборатория** · [50 заданий](examples/study-50.json) · [Слепое сравнение](docs/studio.md#independent-evaluation) · [Изображения и GLB](docs/studio.md#asset-processing)
 

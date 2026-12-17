@@ -1,6 +1,23 @@
-# Design Master 4.0.0-alpha.3 · Studio
+# Design Master 4.0.0-alpha.4 · Studio
 
 This preview adds a local design workflow. Stable 3.9 remains available. Use a fresh checkout with Node 22+. Run all examples from the library directory. Replace example paths with your own trusted project paths. Generated evidence can contain page text and images. Keep private captures local.
+
+## Local MCP profiles
+
+Use `node scripts/dm.mjs mcp-config web` to print the local stdio configuration. Choose one profile per connection. Restart the client after switching. These are tool catalogs on the same server. They do not download external servers or install smaller copies of the repository.
+
+| Profile | Tools beyond focus, read and contrast |
+|---|---|
+| core (default) | None |
+| lite | Fluid CSS scale |
+| web | Scale, theme, direction, review summary |
+| product | Theme, direction, review summary |
+| motion | Motion studies, frame timing, direction |
+| 3d | glTF JSON inspection, frame timing, direction |
+| studio | All of the above |
+| full | Studio plus route search |
+
+All optional tools are read-only. For dm_theme, dm_model, dm_timing and dm_summary pass serialized data in the json string field (24,000 characters maximum). The server accepts no project path, external URL or shell command for these tools. The local CLI handles file operations separately.
 
 ## Art direction and motion
 

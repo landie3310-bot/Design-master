@@ -192,3 +192,24 @@ test('CLI page receipts match MCP and reject ambiguous arguments',()=>{
   assert.equal(cli('page','protocol','--known','bogus').status,2);
   assert.equal(cli('page','protocol','1','2','3').status,2);
 });
+
+for(const [profile,names] of Object.entries({
+  core:[],lite:['scale'],web:['scale','theme','direction','summary'],product:['theme','direction','summary'],
+  motion:['motion','timing','direction'],'3d':['model','timing','direction'],
+  studio:['scale','theme','direction','motion','timing','model','summary'],
+  full:['scale','theme','direction','motion','timing','model','summary','search']
+})){
+  test('MCP catalog '+profile,()=>{
+    const s=session(profile);
+    s(init());s(ready);
+    const list=s(rpc('tools/list')).result.tools;
+    assert.deepEqual(new Set(list.map(t=>t.name)),new Set(['focus','contrast','read',...names].map(k=>'dm_'+k)));
+    const args=config(profile).mcpServers['design-master'].args;
+    assert.deepEqual(args.slice(1),profile==='core'?[]:[profile]);
+    if(!names.includes('motion')) assert.equal(s(call('dm_motion',{})).error.code,-32602);
+    if(names.includes('direction')) assert.equal(s(call('dm_direction',{brief:'Porsche landing',root:'/'})).error.code,-32602);
+  });
+}
+test('Unknown profiles fail closed',()=>{
+  for(const name of ['unknown','constructor','__proto__','--full']) assert.throws(()=>config(name));
+});
