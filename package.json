@@ -13,7 +13,8 @@
     "codex": "node scripts/start.mjs codex",
     "claude": "node scripts/start.mjs claude",
     "check": "node scripts/start.mjs check",
-    "test": "node scripts/validate.mjs"
+    "test": "node scripts/validate.mjs",
+    "wizard": "node scripts/wizard.mjs"
   },
   "dependencies": {
     "sharp": "0.34.3",
@@ -24,6 +25,10 @@
     "playwright": "1.62.1",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@playwright/mcp": "0.0.81",
-    "chrome-devtools-mcp": "1.16.0"
+    "chrome-devtools-mcp": "1.16.0",
+    "typescript": "5.8.3",
+    "@gltf-transform/core": "4.2.1",
+    "@gltf-transform/functions": "4.2.1",
+    "meshoptimizer": "0.23.0"
   }
 }

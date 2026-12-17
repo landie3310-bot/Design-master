@@ -68,7 +68,7 @@ test('Sharp decodes both formats without upscaling',optional,async t=>{
   const r=await picture(src,join(path,'output'));
   assert.equal(r.variants.length,4);
   for(const image of r.variants){
-    const meta=await sharp(join(path,'output',image.name)).metadata();
+    const meta=await sharp(readFileSync(join(path,'output',image.name))).metadata();
     assert.equal(meta.width,image.width);assert.equal(meta.height,image.width/2);
   }
 });

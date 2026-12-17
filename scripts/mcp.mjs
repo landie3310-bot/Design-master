@@ -17,6 +17,7 @@ import { scenes } from '../examples/motion.mjs';
 
 const profiles={
   core:[],
+  assets:['theme','model','summary','svg','assets'],
   lite:['scale'],
   web:['scale','theme','direction','summary'],
   product:['theme','direction','summary'],
@@ -49,6 +50,8 @@ const coreTools=[
 
 const jsonTool=(name,description)=>tool('dm_'+name,description,{json:string(24000)},['json']);
 const optional=[
+  tool('dm_svg','Inspect inline SVG metadata without rendering or opening URLs.',{source:string(16000)},['source']),
+  jsonTool('assets','Summarize supplied asset manifest [{name,bytes,sha256?}].'),
   tool('dm_scale','Compute a fluid CSS clamp in px and rem.',{min:positive,max:positive,from:positive,to:positive},['min','max','from','to']),
   jsonTool('theme','Check a theme JSON string and emit CSS variables.'),
   tool('dm_direction','Suggest layout directions for a brief. No project access.',{brief:string(3000)},['brief']),
@@ -83,6 +86,23 @@ export function readPage({key,section,page=1,known}){
 }
 
 function call(name,args){
+  if(name==='dm_svg'){
+    const s=args.source;
+    if(!/<svg[\s>]/i.test(s))throw Error('Expected SVG');
+    return {bytes:Buffer.byteLength(s),viewBox:s.match(/\bviewBox=["']([^"']+)["']/)?.[1]??null,
+      paths:(s.match(/<path\b/gi)??[]).length,activeContent:/<script\b|\son\w+=|<foreignObject/i.test(s),
+      externalRefs:(s.match(/\bhref\s*=\s*['"](?!#)/gi)??[]).length};
+  }
+  if(name==='dm_assets'){
+    const files=JSON.parse(args.json);
+    if(!Array.isArray(files)||files.some(x=>typeof x?.name!=='string'||!Number.isSafeInteger(x.bytes)||x.bytes<0))throw Error('Bad manifest');
+    const seen=new Set(),duplicates=[];
+    for(const file of files)if(/^[a-f0-9]{64}$/.test(file.sha256)){
+      if(seen.has(file.sha256))duplicates.push(file.name);
+      seen.add(file.sha256);
+    }
+    return {bytes:files.reduce((n,f)=>n+f.bytes,0),duplicates,largest:files.sort((a,b)=>b.bytes-a.bytes).slice(0,3).map(f=>f.name)};
+  }
   if(name==='dm_scale') return scale(args.min,args.max,args.from,args.to);
   if(name==='dm_theme') return theme(JSON.parse(args.json));
   if(name==='dm_direction') return direction(args.brief);

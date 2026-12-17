@@ -118,6 +118,7 @@ export async function preview(config,dir){
   const {rules,protectedIds=[]}=config;
   const valid=id=>typeof id==='string'&&/^[a-zA-Z][\w-]{0,80}$/.test(id);
   const patches={
+    ink:'color:#000;',paper:'color:#fff;',
     wrap:'min-inline-size:0;overflow-wrap:anywhere;',
     fit:'box-sizing:border-box;max-inline-size:100%;',
     media:'max-inline-size:100%;block-size:auto;',

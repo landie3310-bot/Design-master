@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 export async function picture(file,dest){
   const sharp=require('sharp');
-  const source=sharp(file,{limitInputPixels:50000000,failOn:'warning'});
+  const source=sharp(readFileSync(file),{limitInputPixels:50000000,failOn:'warning'});
   const meta=await source.metadata();
   if(!['jpeg','png','webp','avif','heif'].includes(meta.format)||meta.pages>1||!meta.width||!meta.height)
     throw Error('Expected a static raster image');

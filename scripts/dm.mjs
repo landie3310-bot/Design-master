@@ -8,6 +8,11 @@ function count(lo,hi=lo) {
   if (args.length<lo || args.length>hi) throw Error('Wrong argument count. See --help');
 }
 async function run() {
+  if(command==='lab'){
+    count(1,2);
+    const {lab}=await import('./lab.mjs');
+    return lab(args[0],args[1]?JSON.parse(readFileSync(args[1]==='-'?0:args[1],'utf8').replace(/^\uFEFF/,'')):{});
+  }
   if(command==='study'){
     count(2,4);
     const {prepare,scoreDir}=await import('./study.mjs');
@@ -60,6 +65,7 @@ async function run() {
   const help = [
     'Design Master '+graph.orchestrator_version,
     'picture IMAGE NEW_DIR | vector SVG NEW_SVG | validate-model MODEL',
+    'lab list | lab ACTION config.json (or - for stdin) · docs/lab.md',
     'study prepare NEW_DIR [briefs] [repeats] | study score DIR',
     'direction "brief" [project]',
     'preview repairs.json NEW_DIR',
