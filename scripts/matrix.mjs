@@ -119,6 +119,7 @@ export async function matrix(config,dir,patch=''){
       await page.evaluate(()=>document.fonts.ready);
       const screen=await page.evaluate(probe);
       const hints=await page.evaluate(layout);
+      hints.push(...await page.evaluate(offsetHints));
       if(config.gaps)hints.push(...await gapHints(page,config.gaps));
       const aria=await page.locator('body').ariaSnapshot();
       const image=await page.screenshot({path:join(dir,width+'.png'),animations:'disabled',caret:'hide'});
@@ -155,6 +156,8 @@ export async function preview(config,dir){
   const valid=id=>typeof id==='string'&&/^[a-zA-Z][\w-]{0,80}$/.test(id);
   const patches={
     separate:'margin-block-start:0;',
+    'inline-start':'margin-inline-start:0;','inline-end':'margin-inline-end:0;',
+    'block-end':'margin-block-end:0;','reset-x':'left:auto;right:auto;','reset-y':'top:auto;bottom:auto;',
     ink:'color:#000;',paper:'color:#fff;',
     wrap:'min-inline-size:0;overflow-wrap:anywhere;',
     fit:'box-sizing:border-box;max-inline-size:100%;',
@@ -183,7 +186,11 @@ export async function preview(config,dir){
       const folder='step-'+(index+1),trial=join(dir,folder);
       await matrix(config,trial,[...accepted,style].join('\n'));
       const next=report(trial),delta=compareMatrix(current,next);
-      const keep=delta.pass&&delta.rows.every((r,i)=>!r.ariaChanged&&r.hintsDelta<=0&&
+      const {id,fix}=rules[index];
+      const intersects=row=>row.hints.some(h=>h.rule==='sibling-intersection'&&(h.id===id||h.peer===id));
+      const resolved=!['inline-start','inline-end','block-end','reset-x','reset-y','separate'].includes(fix)||
+        (current.rows.some(intersects)&&!next.rows.some(intersects));
+      const keep=resolved&&delta.pass&&delta.rows.every((r,i)=>!r.ariaChanged&&r.hintsDelta<=0&&
         noNewHints(current.rows[i].hints,next.rows[i].hints))&&
         delta.rows.some(r=>r.resolved.length||r.hintsDelta<0);
       steps.push({folder,rule:rules[index],keep,delta});
@@ -204,7 +211,7 @@ export async function preview(config,dir){
 }
 
 function noNewHints(before,after){
-  const key=h=>JSON.stringify([h.rule??h.kind,h.tag,h.id]);
+  const key=h=>JSON.stringify([h.rule??h.kind,h.tag,h.id,h.peer]);
   const counts=new Map();
   for(const h of before)counts.set(key(h),(counts.get(key(h))??0)+1);
   for(const h of after){
@@ -213,4 +220,32 @@ function noNewHints(before,after){
     counts.set(key(h),left-1);
   }
   return true;
+}
+
+export function offsetHints(){
+  const hints=[];
+  for(const parent of document.querySelectorAll('main,section,nav,form,article,div,ul,ol')){
+    const children=[...parent.children].filter(e=>e.getClientRects().length&&
+      ['static','relative'].includes(getComputedStyle(e).position)&&getComputedStyle(e).visibility==='visible');
+    for(let i=1;i<children.length;i++){
+      const a=children[i-1],b=children[i],x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+      const dx=Math.min(x.right,y.right)-Math.max(x.left,y.left);
+      const dy=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);
+      if(dx<1||dy<1)continue;
+      hints.push({rule:'sibling-intersection',id:b.id,peer:a.id,tag:b.localName,intersection:[dx,dy].map(Math.round)});
+      for(const [el,edge] of [[a,'end'],[b,'start']]){
+        const css=getComputedStyle(el),r=el.getBoundingClientRect();
+        if(css.writingMode!=='horizontal-tb')continue;
+        const add=rule=>hints.push({rule,id:el.id,tag:el.localName,peer:(el===a?b:a).id,
+          box:[r.x+scrollX,r.y+scrollY,r.width,r.height].map(Math.round),intersection:[dx,dy].map(Math.round)});
+        if(parseFloat(css.getPropertyValue('margin-inline-'+edge))<0)add('inline-'+edge);
+        if(edge==='end'&&parseFloat(css.marginBlockEnd)<0)add('block-end');
+        if(css.position==='relative'){
+          if(parseFloat(css.left)||parseFloat(css.right))add('reset-x');
+          if(parseFloat(css.top)||parseFloat(css.bottom))add('reset-y');
+        }
+      }
+    }
+  }
+  return hints;
 }

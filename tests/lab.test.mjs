@@ -606,3 +606,47 @@ test('Accessibility summary rejects mixed pages, missing states and modified evi
   writeFileSync(join(root,'stress','phone.png'),'changed');
   await assert.rejects(lab('report',paths),/Changed evidence/);
 });
+
+test('Creative direction uses positive bilingual cues and flags competing goals',async()=>{
+  const {direction}=await import('../scripts/direction.mjs');
+  assert.equal(direction('Спокойный лендинг без анимации').emotion.options[0].goal,'calm');
+  assert.equal(direction('Warm landing without playful motion').emotion.options.length,1);
+  assert.equal(direction('Calm but energetic landing').emotion.status,'review');
+  assert.equal(direction('Landing without playful motion').emotion,undefined);
+});
+
+test('Topic check uses rendered main copy, whole words and mobile differences',optional,async t=>{
+  const root=temp(t),html=join(root,'topic.html');
+  writeFileSync(html,'<style>@media(max-width:500px){strong{display:none}}</style><nav>Car</nav><main>Cart <b style="opacity:0">Engine</b><strong>Тест-драйв</strong> C++</main>');
+  const config={url:pathToFileURL(html).href,ready:'main',topic:'automotive',required:['C++'],avoid:['Car']};
+  const r=await lab('theme',config);
+  assert.equal(r.pass,false);
+  assert.deepEqual(r.rows.map(x=>x.pass),[false,true]);
+  assert.deepEqual(r.rows[1].matched,['тест-драйв']);
+  assert.ok((await lab('theme',{...config,topic:'commerce'})).pass);
+  await assert.rejects(lab('theme',{...config,avoid:['c++']}),/Conflicting/);
+  await assert.rejects(lab('theme',{...config,topic:'constructor'}),/Unknown/);
+});
+
+test('Offset repair validates sibling intersections and respects protected peers',optional,async t=>{
+  const root=temp(t),html=join(root,'offset.html');
+  const source='<!doctype html><html lang="en"><title>Row</title><style>main{display:flex}article{width:90px;height:80px}#second{margin-inline-start:-12px}</style><main><article id="first">Alpha</article><article id="second">Beta</article></main></html>';
+  writeFileSync(html,source);
+  const config={url:pathToFileURL(html).href,ready:'main',out:join(root,'result')};
+  assert.deepEqual((await lab('repair',{...config,protectedIds:['first']})).rules,[]);
+  const r=await lab('repair',config);
+  assert.equal(r.steps[0].keep,true);
+  assert.equal(r.steps[0].delta.rows.length,7);
+  assert.match(readFileSync(join(config.out,'candidate.css'),'utf8'),/margin-inline-start:0/);
+  assert.equal(readFileSync(html,'utf8'),source);
+});
+
+test('Removing a relative offset is rejected if the transform still overlaps',optional,async t=>{
+  const root=temp(t),html=join(root,'relative.html');
+  writeFileSync(html,'<!doctype html><html lang="en"><title>Row</title><style>main{display:flex}article{width:90px;height:80px}#second{position:relative;left:-10px;transform:translateX(-5px)}</style><main><article id="first">Alpha</article><article id="second">Beta</article></main></html>');
+  const config={url:pathToFileURL(html).href,ready:'main',out:join(root,'result')};
+  const r=await lab('repair',config);
+  assert.equal(r.steps[0].rule.fix,'reset-x');
+  assert.equal(r.steps[0].keep,false);
+  assert.equal(existsSync(join(config.out,'candidate.css')),false);
+});

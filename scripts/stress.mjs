@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { realpathSync,lstatSync,mkdtempSync,rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
-import { preview,frameStats,gapHints,widths } from './matrix.mjs';
+import { preview,offsetHints,frameStats,gapHints,widths } from './matrix.mjs';
 import { contrast } from './quality.mjs';
 const write=(file,data)=>writeFileSync(file,JSON.stringify(data,null,2),{flag:'wx'});
 async function local(config,run){
@@ -82,7 +82,9 @@ function examine({banned=[],approved=[],safe=false}={}){
       if(gap>=0)gaps.push(gap);
       if(gap<0&&prev.top<next.bottom){
         add('vertical-overlap',children[i],-gap);
-        if(parseFloat(getComputedStyle(children[i]).marginBlockStart)<0)add('separate',children[i],-gap);
+        if(parseFloat(getComputedStyle(children[i]).marginBlockStart)<0){
+          add('separate',children[i],-gap);hints.at(-1).peer=children[i-1].id;
+        }
       }
     }
     if(gaps.length>=3&&new Set(gaps).size>=3&&Math.max(...gaps)-Math.min(...gaps)>8)add('spacing-rhythm',parent,gaps);
@@ -168,6 +170,7 @@ async function scan(page,config={}){
     return [...new Set(list.map(s=>s.toLowerCase().replace(/\s+/g,' ').trim()))];
   };
   const row=await page.evaluate(examine,{safe:config.checkInsets===true,banned:normalize(config.banned??[]),approved:normalize(config.approved??[])});
+  row.hints.push(...await page.evaluate(offsetHints));
   if(config.gaps)row.hints.push(...await gapHints(page,config.gaps));
   for(const {fg,bg,id} of row.colors)if(!contrast(fg,bg).aa)row.hints.push({id,rule:'text-contrast',fg,bg});
   return row;
@@ -235,10 +238,11 @@ export async function repair(config){
     for(const width of [320,390,768,1440]){
       await page.setViewportSize({width,height:900});await open();
       const row=await scan(page,config);
-      for(const {id,rule,bg} of row.hints){
+      for(const {id,rule,bg,peer} of row.hints){
+        if(peer!==undefined&&protectedIds.includes(peer))continue;
         if(rule==='row-gap'&&await page.locator('#'+id).evaluate((el,ids)=>ids.some(key=>el.contains(document.getElementById(key))),protectedIds))continue;
         if(!/^[a-zA-Z][\w-]{0,80}$/.test(id)||protectedIds.includes(id)||seen.has(id))continue;
-        if(!['wrap','expand','fit','target','text-contrast','separate','row-gap'].includes(rule))continue;
+        if(!['wrap','expand','fit','target','text-contrast','separate','row-gap','inline-start','inline-end','block-end','reset-x','reset-y'].includes(rule))continue;
         const fix=rule==='text-contrast'?(contrast('#000',bg).ratio>contrast('#fff',bg).ratio?'ink':'paper'):rule;
         seen.add(id);rules.push({id,fix});
       }
@@ -706,5 +710,51 @@ export async function focusRepair(config){
       '\nexport const dispose = restoreDialogFocus('+JSON.stringify({trigger,dialog})+');\n',{flag:'wx'});
     write(join(out,'focus.json'),{source,pass:pass||status==='already working',status,rows});
     return {pass:pass||status==='already working',status};
+  });
+}
+
+const topics={
+  automotive:['vehicle','car','engine','torque','range','test drive','автомобиль','двигатель','тест-драйв','запас хода'],
+  portfolio:['project','projects','case study','selected work','проекты','проект','портфолио','мои работы'],
+  commerce:['cart','checkout','basket','buy','корзина','купить','в корзину','оформить заказ'],
+  travel:['destination','itinerary','flights','отель','маршрут','авиабилеты','путешествия']
+};
+export async function theme(config){
+  const {topic,required=[],avoid=[]}=config;
+  if(topic!==undefined&&(typeof topic!=='string'||!Object.hasOwn(topics,topic)))throw Error('Unknown topic');
+  const clean=s=>s.normalize('NFC').toLowerCase().replaceAll('ё','е').replace(/\s+/gu,' ').trim();
+  const phrases=list=>{
+    if(!Array.isArray(list)||list.length>24||list.some(x=>typeof x!=='string'||x.length>100||!clean(x)))
+      throw Error('Expected up to 24 nonempty phrases');
+    return [...new Set(list.map(clean))];
+  };
+  const must=phrases(required),deny=phrases(avoid);
+  if(!topic&&!must.length)throw Error('Supply topic or required phrases');
+  if(must.some(k=>deny.includes(k)))throw Error('Conflicting theme phrases');
+  const anchors=topic?topics[topic]:[];
+  const patterns=new Map([...anchors,...must,...deny].map(key=>[key,new RegExp(
+    '(?:^|[^\\p{L}\\p{N}])'+key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^\\p{L}\\p{N}])','u')]));
+  return local(config,async(page,open)=>{
+    const rows=[];
+    for(const width of [390,1440]){
+      await page.setViewportSize({width,height:900});await open();
+      const copy=await page.evaluate(()=>{
+        const root=document.querySelector('main')||document.body;
+        const texts=[];
+        const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+        while(walker.nextNode()){
+          const node=walker.currentNode,e=node.parentElement;
+          if(!node.textContent.trim()||!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+          const range=document.createRange();range.selectNodeContents(node);
+          if([...range.getClientRects()].some(r=>r.width&&r.height&&r.right>0&&r.left<innerWidth&&r.bottom+scrollY>0))
+            texts.push(node.textContent);
+        }
+        return texts.join(' ');
+      });
+      const value=clean(copy),has=k=>patterns.get(k).test(value);
+      const matched=anchors.filter(has),missing=must.filter(k=>!has(k)),blocked=deny.filter(has);
+      rows.push({width,matched,missing,blocked,pass:!!value&&(!topic||!!matched.length)&&!missing.length&&!blocked.length});
+    }
+    return {pass:rows.every(r=>r.pass),scope:'rendered copy only',rows};
   });
 }

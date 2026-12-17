@@ -28,6 +28,7 @@ echo '{"brands":{"ember":"#b44223"},"out":"new-themes"}' | node scripts/dm.mjs l
 | components / stories | root and optional query, out for inventory JSON or required new stories directory. Scans exported JSX/TSX functions and simple local prop types. Check unresolved props and replace placeholder values. |
 | breaking | before and after inventory paths. Conservative comparison, including type spelling. |
 | resources | root, optional budget in bytes, licenses keyed by relative filename with source and license. Optional reports, allowedLicenses and requireHashes. Review the evidence before removing any files. |
+| theme | url, ready, topic or required, optional avoid. Checks rendered text at 390 and 1440 CSS pixels. |
 | stress | url (trusted local file), ready selector, out, optional step, longText, dialogTrigger and previousHeroes. Uses Chromium safe area variables. Simulated keyboard space and reflow require device follow-up. |
 | interact | url, ready, out, steps and optional width. Checks component states offline. |
 | repair | url, ready, out, optional protectedIds. Tests each candidate on seven widths in Chromium. Inspect the generated candidate, dependent layouts and all protected content manually. |
@@ -192,3 +193,17 @@ echo '{"matrix":"matrix/matrix.json","stress":"stress/stress.json","zoom":"magni
 ```
 
 Run the matrix and stress checks on the same local URL and ready selector. Zoom and keyboard reports are optional. Keep the original frames and ARIA files beside their JSON. The report compares URL, selector and entry HTML fingerprints and checks evidence hashes. Linked styles, dependencies and browser state can still change. Regenerate all captures after edits. Older reports without hashes are unverified. A passing result means the sampled automated checks found no blocking failures. Review manual and untested items separately before making any accessibility claim.
+
+## Brief and theme checks
+
+The direction command adds an optional `emotion` field for explicit Russian and English cues. Calm, energy, trust, play, warmth and awe each include a design check and the word that triggered it. Review competing or contradicted goals before picking a treatment. These are suggestions. Preserve the approved direction and motion restrictions.
+
+```sh
+echo '{"url":"file:///tmp/product.html","ready":"main","topic":"automotive","required":["test drive"],"avoid":["coming soon"]}' | node scripts/dm.mjs lab theme -
+```
+
+Choose automotive, portfolio, commerce or travel for a small bilingual vocabulary, or omit topic and supply your own required phrases. Both widths must include at least one topic anchor when selected, all required phrases and no forbidden phrases. The scan uses main or falls back to body. It checks case-insensitive whole phrases, including below the fold. Review missing, matched and blocked phrases per width. Occlusion, image relevance, meaning and emotional effect still need visual review.
+
+## Sibling overlap repair
+
+Run lab repair with a trusted local URL, ready selector and fresh output directory. The scanner compares adjacent static or relatively positioned children of common containers. With simple IDs it can try clearing negative inline margins, negative block margins or relative offsets on one axis. Protected peers are excluded. Candidates must clear the target's detected intersections across all seven widths and pass the existing regression checks. Transforms, intentional layering, vertical writing and nonadjacent pairs require manual inspection. Review candidate.css and steps.json before applying any change.
