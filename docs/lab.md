@@ -163,7 +163,9 @@ Loaded assets override static guesses. Dynamic lists observed assets without a s
 
 ## Optional retrieval controls
 
-Set semantic to true in retrieve for bilingual design concepts and ranking by terms shared across the selected pages. Related pages with only indirect evidence are returned as at most two pointers. The original byte limit and known page IDs still apply. The method is local and uses no model service. For handoff, reviewDuplicates returns at most ten overlapping pairs of note indexes. It compares short notes up to 4,096 characters with at least three distinct terms, excluding different numeric and negation markers. Review these pairs manually. Only whitespace-normalized duplicates are removed automatically.
+Set semantic to true in retrieve for bilingual design concepts and ranking by terms shared across the selected pages. Related pages with only indirect evidence are returned as at most two pointers. The original byte limit and known page IDs still apply. The method is local and uses no model service. For handoff, reviewDuplicates returns at most ten overlapping pairs of note indexes. It compares short notes up to 4,096 characters with at least three distinct terms, excluding different numeric and negation markers. Review these pairs manually. Only identical strings are removed automatically. Line breaks, indentation and literal spaces are significant.
+
+To consolidate reviewed notes, rerun handoff with the same brief, dependencies and notes and set `approvedDuplicates` to an array of selected `review[].id` values. Each ID binds the ordered pair to that input. The first note stays, the second is omitted only if the first fits. Check `merged` for applied index pairs and `pending` for deferred notes. Changed inputs, unknown IDs and chains of merges invalidate approvals.
 
 ## Browser zoom and focus
 

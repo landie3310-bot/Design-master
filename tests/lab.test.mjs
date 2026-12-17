@@ -503,7 +503,24 @@ test('Paraphrase review preserves notes and distinguishes exclusions and amounts
   const notes=['Use product image','Apply product photo','Never use product image','Use product image 2'];
   const r=await lab('handoff',{brief:'Landing',notes,reviewDuplicates:true});
   assert.deepEqual(r.payload.notes,notes);
-  assert.deepEqual(r.review,[{indexes:[0,1],similarity:1}]);
+  assert.deepEqual(r.review.map(({indexes,similarity})=>({indexes,similarity})),[{indexes:[0,1],similarity:1}]);
+  const approvedDuplicates=[r.review[0].id];
+  const result=await lab('handoff',{brief:'Landing',notes,approvedDuplicates});
+  assert.deepEqual(result.payload.notes,[notes[0],...notes.slice(2)]);
+  assert.deepEqual(result.merged,[[0,1]]);
+  assert.ok(result.used<r.used);
+  await assert.rejects(lab('handoff',{brief:'Landing',notes:[...notes,'new'],approvedDuplicates}),/stale/);
+  await assert.rejects(lab('handoff',{brief:'Landing',notes,approvedDuplicates:approvedDuplicates.concat(approvedDuplicates)}),/Conflicting/);
+});
+
+test('Handoff preserves indentation and never merges into a deferred note',async()=>{
+  const notes=['a\\nb','a b','a  b','a b','Use product image'+' '.repeat(1300),'Apply product photo'];
+  const input={brief:'Landing',notes,bytes:1024};
+  const r=await lab('handoff',{...input,reviewDuplicates:true});
+  const result=await lab('handoff',{...input,approvedDuplicates:[r.review[0].id]});
+  assert.deepEqual(result.payload.notes,[...notes.slice(0,3),notes[5]]);
+  assert.deepEqual(result.pending,[4]);
+  assert.deepEqual(result.merged,[]);
 });
 
 test('Zoom uses fixed-size screenshots, real DPR and detects only the narrow failure',optional,async t=>{

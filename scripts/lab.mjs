@@ -162,7 +162,7 @@ function nearNotes(notes){
   }
   return pairs.sort((a,b)=>b.similarity-a.similarity).slice(0,10);
 }
-function handoff({brief,dependencies,bytes=2048,notes=[],reviewDuplicates=false}){
+function handoff({brief,dependencies,bytes=2048,notes=[],reviewDuplicates=false,approvedDuplicates=[]}){
   if(!Number.isInteger(bytes)||bytes<128||bytes>65536||!Array.isArray(notes)||notes.length>100||
     notes.some(x=>typeof x!=='string'||!x.trim()||x.length>65536))throw Error('Expected 128–65536 bytes and up to 100 text notes');
   const plan=compose({brief,dependencies});
@@ -171,15 +171,34 @@ function handoff({brief,dependencies,bytes=2048,notes=[],reviewDuplicates=false}
       ({mode,policy,preserve,excluded,scopes,migrations,gates})),notes:[]};
   const size=()=>Buffer.byteLength(JSON.stringify(payload));
   if(size()>bytes)throw Error('Constraints require at least '+size()+' bytes');
-  const seen=new Set(),pending=[];
-  for(const [index,note] of notes.entries()){
-    const key=note.trim().replace(/\s+/g,' ');
-    if(seen.has(key))continue;
-    seen.add(key);
-    payload.notes.push(note);
-    if(size()>bytes){payload.notes.pop();pending.push(index);}
+  if(!Array.isArray(approvedDuplicates)||approvedDuplicates.length>10)
+    throw Error('Expected up to ten duplicate approvals');
+  const review=reviewDuplicates||approvedDuplicates.length?nearNotes(notes):[];
+  const approvals=new Map(),merged=[],retained=new Set();
+  if(review.length){
+    const revision=hash(JSON.stringify([brief,dependencies,notes]));
+    for(const pair of review)pair.id=hash(revision+':'+pair.indexes.join(':'));
   }
-  return {payload,used:size(),pending,...(reviewDuplicates?{review:nearNotes(notes)}:{})};
+  for(const id of approvedDuplicates){
+    const pair=review.find(x=>x.id===id);
+    if(!pair)throw Error('Unknown or stale duplicate approval');
+    const [keep,drop]=pair.indexes;
+    if(approvals.has(drop)||approvals.has(keep)||retained.has(drop))
+      throw Error('Conflicting duplicate approvals');
+    retained.add(keep);
+    approvals.set(drop,keep);
+  }
+  const seen=new Set(),pending=[],included=new Set(),deferred=new Set();
+  for(const [index,note] of notes.entries()){
+    if(seen.has(note)){included.add(index);continue;}
+    if(deferred.has(note))continue;
+    const keep=approvals.get(index);
+    if(included.has(keep)){merged.push([keep,index]);continue;}
+    payload.notes.push(note);
+    if(size()>bytes){payload.notes.pop();deferred.add(note);pending.push(index);}
+    else{seen.add(note);included.add(index);}
+  }
+  return {payload,used:size(),pending,...(reviewDuplicates?{review}:{}),...(approvedDuplicates.length?{merged}:{})};
 }
 function compose({brief,project,previous=[],observations,dependencies=[],fixTypos=false}){
   if(typeof brief!=='string'||!brief.trim()||brief.length>6000)throw Error('Provide a brief');
