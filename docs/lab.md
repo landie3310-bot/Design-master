@@ -65,3 +65,14 @@ npm run wizard
 ```
 
 Blender creates an original fluted vessel, a studio file, a poster and three GLB levels. Font subsetting needs Python fontTools and a licensed local font. The wizard registers or restores one entry and prints an MCP configuration for your client. Keep both library directories for rollback. Tool profiles share one checkout.
+
+## Lighthouse CI
+
+Run from the checkout after setup. Set CHROME_PATH to a local Chrome executable or use an installed Playwright Chromium. Use new directories outside the project for tools and output.
+
+```sh
+npm install --prefix ../lh-tools --ignore-scripts --no-audit --no-fund @lhci/cli@0.17.0
+node scripts/lighthouse-ci.mjs ../lh-tools ../gallery-audit
+```
+
+[This fixture check](../scripts/lighthouse-ci.mjs) serves only the gallery on loopback. Three temporary Chrome profiles produce raw reports under .lighthouseci and a compact summary.json. Lighthouse CI checks median LCP ≤ 2500 ms, CLS ≤ 0.1 and total blocking time ≤ 200 ms, plus a minimum accessibility score of 0.95. A failed gate returns a nonzero exit code. There is no upload step. Scores apply only to the fixture under lab conditions. Check keyboard navigation, target devices and real user flows separately.

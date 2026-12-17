@@ -60,6 +60,12 @@ jobs:
           zip -q -r design-master-demo-4.0.0.zip matrix
           cd demo-390/captures
           zip -q ../../design-master-demo-4.0.0.zip *.png review.json summary.json
+      - name: Check gallery performance and accessibility budgets
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lh-tools" --ignore-scripts --no-audit --no-fund @lhci/cli@0.17.0
+          node scripts/lighthouse-ci.mjs "$RUNNER_TEMP/lh-tools" "$RUNNER_TEMP/gallery-audit"
       - name: Build and verify both distributions
         env:
           DM_CHROMIUM: /usr/bin/google-chrome
