@@ -846,3 +846,25 @@ test('Local token pointers preserve aliases and reject cycles, network and proto
     assert.throws(()=>theme({tokens:{...tokens,bad:{$ref:ref}}}));
   }
 });
+
+test('Responsive art requires approved crops, clear samples and the specified relationship to a heading',optional,async t=>{
+  const dir=temp(t),html=join(dir,'product.html');
+  const paint=async r=>req('sharp')({create:{width:160,height:120,channels:3,background:{r,g:40,b:60}}}).png().toFile(join(dir,'item.png'));
+  await paint(180);
+  const source='<!doctype html><main><h1 id="name">Product</h1><img id="photo" src="item.png" alt="Sample"></main>';
+  writeFileSync(html,source);
+  const policy=()=>({position:'below',minShare:.01,approved:[]});
+  const config={url:pathToFileURL(html).href,ready:'main',required:['Product'],art:{image:'photo',heading:'name',390:policy(),1440:policy()}};
+  const scan=await lab('theme',config);
+  assert.equal(scan.pass,false);
+  for(const row of scan.rows)config.art[row.width].approved.push(row.visual.digest);
+  assert.equal((await lab('theme',config)).pass,true);
+  config.art[390].position='left';
+  const moved=await lab('theme',config);
+  assert.deepEqual(moved.rows.map(x=>x.pass),[false,true]);
+  config.art[390].position='below';
+  await paint(45);
+  assert.equal((await lab('theme',config)).pass,false);
+  writeFileSync(html,source+'<style>img{display:none}</style>');
+  assert.equal((await lab('theme',config)).pass,false);
+});

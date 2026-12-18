@@ -303,3 +303,17 @@ Optional access points to a lab report file. The report must pass and every unsa
 ### GPU memory counters
 
 Use `lab gpuMemory` with `{"pid":1234}` on Linux for the process owning the graphics context. Alternatively supply `{"files":["fdinfo.txt"]}` with saved text from /proc/PID/fdinfo/FD. Keep files from one sampling instant. See the [kernel counter definitions](https://docs.kernel.org/gpu/drm-usage-stats.html). The report keeps resident bytes per region and client. Multiple handles to the same client count once. Conflicting readings require a fresh capture. Only an explicit vram region populates vramBytes. System memory, estimated texture sizes and GPU timer samples are separate. A browser GPU process can include other tabs. Use an isolated browser and compare the same client at rest and under load.
+
+### Approved imagery and layout
+
+Use this optional art object with the existing theme input. The first run deliberately fails until the rendered images have been reviewed.
+
+```json
+{
+  "image":"product-photo","heading":"product-title","out":"first-review",
+  "390":{"position":"below","minShare":0.08,"approved":[]},
+  "1440":{"position":"right","minShare":0.12,"approved":[]}
+}
+```
+
+Use unique IDs without the # prefix. Inspect the 390 and 1440 frame and crop PNGs. Add reviewed visual.digest values to the corresponding approved arrays and omit out or use a new directory. Each width checks the rendered image pixels, the relative position (above, below, left or right), the minimum fraction of viewport area and nine hit-test points on each element. Both must fit inside the initial 900px-high viewport. This checks approved rendering in a fixed browser setup. It cannot judge the relevance of a new subject, sample every occlusion or evaluate canvas imagery.

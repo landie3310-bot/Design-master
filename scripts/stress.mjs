@@ -720,7 +720,16 @@ const topics={
   travel:['destination','itinerary','flights','отель','маршрут','авиабилеты','путешествия']
 };
 export async function theme(config){
-  const {topic,required=[],avoid=[]}=config;
+  const {topic,required=[],avoid=[],art}=config;
+  if(art!==undefined){
+    const id=s=>typeof s==='string'&&/^[a-zA-Z][\w-]{0,80}$/.test(s);
+    if(!id(art?.image)||!id(art.heading)||![390,1440].every(w=>{
+      const r=art[w];
+      return ['above','below','left','right'].includes(r?.position)&&
+        Number.isFinite(r.minShare)&&r.minShare>0&&r.minShare<=1&&
+        Array.isArray(r.approved)&&r.approved.length<=12&&r.approved.every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x));
+    }))throw Error('Invalid responsive art contract');
+  }
   if(topic!==undefined&&(typeof topic!=='string'||!Object.hasOwn(topics,topic)))throw Error('Unknown topic');
   const clean=s=>s.normalize('NFC').toLowerCase().replaceAll('ё','е').replace(/\s+/gu,' ').trim();
   const phrases=list=>{
@@ -731,6 +740,7 @@ export async function theme(config){
   const must=phrases(required),deny=phrases(avoid);
   if(!topic&&!must.length)throw Error('Supply topic or required phrases');
   if(must.some(k=>deny.includes(k)))throw Error('Conflicting theme phrases');
+  if(art?.out)mkdirSync(art.out);
   const anchors=topic?topics[topic]:[];
   const patterns=new Map([...anchors,...must,...deny].map(key=>[key,new RegExp(
     '(?:^|[^\\p{L}\\p{N}])'+key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^\\p{L}\\p{N}])','u')]));
@@ -753,10 +763,43 @@ export async function theme(config){
       });
       const value=clean(copy),has=k=>patterns.get(k).test(value);
       const matched=anchors.filter(has),missing=must.filter(k=>!has(k)),blocked=deny.filter(has);
-      rows.push({width,matched,missing,blocked,pass:!!value&&(!topic||!!matched.length)&&!missing.length&&!blocked.length});
+      const visual=art?await checkArt(page,art,width):undefined;
+      rows.push({width,matched,missing,blocked,visual,pass:(!visual||visual.pass)&&!!value&&(!topic||!!matched.length)&&!missing.length&&!blocked.length});
     }
-    return {pass:rows.every(r=>r.pass),scope:'rendered copy only',rows};
+    return {pass:rows.every(r=>r.pass),scope:art?'rendered copy and approved artwork':'rendered copy only',rows};
   });
 }
 
 export {pinpoint} from './matrix.mjs';
+
+async function checkArt(page,art,width){
+  const policy=art[width];
+  const image=page.locator('#'+art.image),heading=page.locator('#'+art.heading);
+  if(await image.count()!==1||await heading.count()!==1)return {pass:false,reason:'missing or ambiguous subject'};
+  const ok=await image.evaluate(el=>el instanceof HTMLImageElement&&el.complete&&el.naturalWidth>0);
+  if(!ok)return {pass:false,reason:'image unavailable'};
+  await settle(page);
+  const state=await page.evaluate(({image,heading})=>{
+    const a=document.getElementById(image),h=document.getElementById(heading);
+    const visible=e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true});
+    if(!visible(a)||!visible(h)||!h.innerText.trim())return null;
+    const r=a.getBoundingClientRect(),b=h.getBoundingClientRect();
+    const inView=t=>t.width>0&&t.height>0&&t.left>=0&&t.top>=0&&t.right<=innerWidth&&t.bottom<=innerHeight;
+    if(!inView(r)||!inView(b))return null;
+    const clear=e=>{
+      const t=e.getBoundingClientRect();
+      return [.2,.5,.8].every(x=>[.2,.5,.8].every(y=>e.contains(document.elementFromPoint(t.x+x*t.width,t.y+y*t.height))));
+    };
+    return {clear:clear(a)&&clear(h),share:r.width*r.height/(innerWidth*innerHeight),
+      positions:[r.bottom<=b.top&&'above',r.top>=b.bottom&&'below',r.right<=b.left&&'left',r.left>=b.right&&'right'].filter(Boolean)};
+  },{image:art.image,heading:art.heading});
+  if(!state)return {pass:false,reason:'missing or outside viewport'};
+  const bytes=await image.screenshot({animations:'disabled',caret:'hide'});
+  if(art.out){
+    writeFileSync(join(art.out,width+'-crop.png'),bytes,{flag:'wx'});
+    writeFileSync(join(art.out,width+'-frame.png'),await page.screenshot({animations:'disabled',caret:'hide'}),{flag:'wx'});
+  }
+  const digest=hash(bytes);
+  const approved=policy.approved.includes(digest);
+  return {...state,digest,approved,pass:approved&&state.clear&&state.share>=policy.minShare&&state.positions.includes(policy.position)};
+}
