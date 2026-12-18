@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,mkdirSync,statSync,realpathSync,lstatSync} from 'node:fs';
+import {readdirSync,readFileSync,writeFileSync,mkdirSync,statSync,realpathSync,lstatSync} from 'node:fs';
 import {join,resolve,relative,isAbsolute,sep} from 'node:path';
 import {createHash} from 'node:crypto';
 import {scoreDir} from './study.mjs';
@@ -196,4 +196,48 @@ export function studyReport({dir,gallery,manifest,out,reviewer,operator}){
   const report={...score,manifest,scope:'Paired samples, blind ratings supplied by operator. Independence requires external confirmation.'};
   if(out)write(out,report);
   return report;
+}
+
+// https://docs.kernel.org/gpu/drm-usage-stats.html
+// Keep clients separate: different clients can account for shared buffers.
+export function gpuMemory({pid,files}){
+  if((pid===undefined)===(files===undefined))throw Error('Choose a Linux PID or saved fdinfo files');
+  const live=pid!==undefined;
+  if(live&&(process.platform!=='linux'||!Number.isSafeInteger(pid)||pid<1))throw Error('Expected a positive Linux PID');
+  if(!live&&(!Array.isArray(files)||!files.length||files.length>256))throw Error('Expected 1–256 fdinfo snapshots');
+  const dir=live?'/proc/'+pid+'/fdinfo':null;
+  const paths=live?readdirSync(dir).filter(x=>/^\d+$/.test(x)).map(x=>join(dir,x)):files;
+  const clients=new Map();
+  let unreadable=0;
+  for(const path of paths){
+    let body;
+    try{
+      const meta=lstatSync(path);
+      if(!meta.isFile()||meta.size>1048576)throw Error('Invalid snapshot');
+      body=readFileSync(path,'utf8');
+    }catch(error){
+      if(!live)throw error;
+      unreadable++;continue;
+    }
+    const driver=body.match(/^drm-driver:[ \t]*([\w.-]+)[ \t]*$/m)?.[1];
+    const client=body.match(/^drm-client-id:[ \t]*(\d+)[ \t]*$/m)?.[1];
+    const device=body.match(/^drm-pdev:[ \t]*([\da-f:.]+)[ \t]*$/mi)?.[1]??null;
+    if(!driver||!client)continue;
+    const key=JSON.stringify([driver,device,client]);
+    const regions=new Map();
+    for(const [,kind,region,value,unit] of body.matchAll(/^drm-(resident|memory)-([\w.-]+):[ \t]*(\d+)(?:[ \t]+(KiB|MiB))?[ \t]*$/gm)){
+      if(kind==='memory'&&(driver!=='amdgpu'||regions.has(region)))continue;
+      const bytes=Number(value)*(unit==='MiB'?1048576:unit==='KiB'?1024:1);
+      if(!Number.isSafeInteger(bytes))throw Error('Invalid memory counter');
+      regions.set(region,bytes);
+    }
+    if(!regions.size)continue;
+    const record={driver,client,device,resident:Object.fromEntries(regions),vramBytes:regions.get('vram')??null};
+    const prior=clients.get(key);
+    if(prior&&JSON.stringify(prior.resident)!==JSON.stringify(record.resident))throw Error('Conflicting counters, retry with one snapshot per client');
+    clients.set(key,record);
+  }
+  const rows=[...clients.values()];
+  return {source:live?'linux-fdinfo':'saved-fdinfo',unreadable,clients:rows,
+    vramAvailable:rows.some(r=>r.vramBytes!==null),scope:'Per DRM client, including shared buffers. Not page-specific.'};
 }

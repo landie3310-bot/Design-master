@@ -76,7 +76,10 @@ function expand(tokens){
     if(!record(node)||depth>64||--budget<0)throw Error('Invalid or excessive token tree');
     if(stack.has(node))throw Error('Cyclic group extension');
     if(cache.has(node))return cache.get(node);
-    if(Object.hasOwn(node,'$ref'))throw Error('JSON pointers are not supported');
+    if(Object.hasOwn(node,'$ref')){
+      if(Object.keys(node).some(k=>!['$ref','$type','$description'].includes(k)))throw Error('Ambiguous pointer');
+      return {$type:node.$type,$value:{$ref:node.$ref}};
+    }
     if(Object.hasOwn(node,'$value')){
       if(Object.hasOwn(node,'$root')||Object.hasOwn(node,'$extends'))throw Error('A token cannot extend a group');
       return node;
@@ -127,7 +130,7 @@ export function theme({tokens,pairs=[],name='root'},catalog){
       walk(v,[...path,k],type);
     }
   }
-  walk(expand(tokens));
+  walk(pointers(expand(tokens)));
   if(!leaves.size) throw Error('No tokens');
   function get(k,path=[]){
     if(cache.has(k)) return cache.get(k);
@@ -227,4 +230,44 @@ export function model(bytes){
   return {bytes:bytes.length,triangles,primitives,nonTrianglePrimitives:other,
     ...Object.fromEntries(['meshes','textures','materials','animations','nodes','skins','cameras'].map(k=>[k,doc[k]?.length??0])),
     external:[...(doc.buffers??[]),...(doc.images??[])].filter(x=>x.uri&&!x.uri.startsWith('data:')).length};
+}
+
+// Resolve local value pointers after inheritance. Preserve whole-token aliases.
+function pointers(root){
+  let remaining=100000;
+  const stack=new Set();
+  function visit(node,depth,whole=false){
+    if(depth>96||--remaining<0)throw Error('Excessive pointer expansion');
+    if(!node||typeof node!=='object')return node;
+    if(stack.has(node))throw Error('Cyclic pointer');
+    stack.add(node);
+    let result;
+    if(Object.hasOwn(node,'$ref')){
+      if(Object.keys(node).length!==1||typeof node.$ref!=='string'||!node.$ref.startsWith('#/'))
+        throw Error('Expected local JSON pointer');
+      const path=decodeURIComponent(node.$ref.slice(2)).split('/').map(k=>{
+        if(/~(?![01])/.test(k))throw Error('Invalid pointer escape');
+        return k.replaceAll('~1','/').replaceAll('~0','~');
+      });
+      const at=path.indexOf('$value');
+      if(at<1||path.length>96||!path.slice(0,at).every(k=>k==='$root'||/^[\w-]+$/.test(k)))
+        throw Error('Expected token value pointer');
+      let value=root;
+      for(const k of path){
+        if(!value||typeof value!=='object'||!Object.hasOwn(value,k)||
+           (Array.isArray(value)&&!/^(0|[1-9]\d*)$/.test(k)))throw Error('Missing pointer target');
+        value=value[k];
+      }
+      result=whole&&at===path.length-1?'{'+path.slice(0,at).join('.')+'}':visit(value,depth+1);
+    }else if(Array.isArray(node))result=node.map(v=>visit(v,depth+1));
+    else{
+      result=Object.create(null);
+      for(const [key,value] of Object.entries(node)){
+        result[key]=key.startsWith('$')&&!['$value','$root'].includes(key)?value:visit(value,depth+1,key==='$value');
+      }
+    }
+    stack.delete(node);
+    return result;
+  }
+  return visit(root,0);
 }

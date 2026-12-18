@@ -790,3 +790,59 @@ test('Blind gallery covers twelve triples and never scores empty ratings',async 
   writeFileSync(join(out,tasks[0].id+'-390.png'),'replaced');
   await assert.rejects(lab('studyReport',config),/digest/);
 });
+
+test('GPU accounting separates clients, deduplicates handles and never treats system RAM as VRAM',async t=>{
+  const dir=temp(t);
+  const sample=(name,id,data)=>{
+    const file=join(dir,name);
+    writeFileSync(file,'drm-driver: amdgpu\ndrm-client-id: '+id+'\ndrm-pdev: 0000:01:00.0\n'+data+'\n');
+    return file;
+  };
+  const shared=sample('a',1,'drm-memory-vram: 3 MiB\ndrm-resident-vram: 2048 KiB');
+  const ram=sample('b',2,'drm-resident-memory: 1024');
+  const r=await lab('gpuMemory',{files:[shared,shared,ram]});
+  assert.equal(r.clients.length,2);
+  assert.equal(r.clients[0].vramBytes,2097152);
+  assert.equal(r.clients[1].vramBytes,null);
+  assert.equal((await lab('gpuMemory',{files:[ram]})).vramAvailable,false);
+  await assert.rejects(lab('gpuMemory',{files:[shared,sample('c',1,'drm-resident-vram: 42')]}),/Conflicting/);
+  await assert.rejects(lab('gpuMemory',{pid:-1}),/Linux PID/);
+});
+test('Phone probe runs in Chromium and exports timing without input values',optional,async t=>{
+  const dir=temp(t),out=join(dir,'probe.mjs'),file=join(dir,'capture.json');
+  await lab('deviceKit',{revision:'test',out});
+  const browser=await req('playwright').chromium.launch({executablePath:process.env.DM_CHROMIUM||undefined});
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+    await page.setContent('<canvas></canvas><input value="private-value">');
+    await page.addScriptTag({content:readFileSync(out,'utf8').replace('export const probe=', 'window.probe=')});
+    await page.locator('input').focus();
+    await page.waitForTimeout(120);
+    await page.setViewportSize({width:390,height:450});
+    await page.evaluate(()=>new Promise(resolve=>{
+      let n=0;
+      function tick(){if(++n>70)resolve();else requestAnimationFrame(tick);}
+      requestAnimationFrame(tick);
+    }));
+    await page.waitForTimeout(810);
+    const download=page.waitForEvent('download');
+    await page.evaluate(()=>window.probe.finish('emulated'));
+    await (await download).saveAs(file);
+    assert.ok(!readFileSync(file,'utf8').includes('private-value'));
+    const r=await lab('deviceReport',{files:[file],revision:'test'});
+    assert.equal(r.rows[0].keyboard,'visible');
+    assert.ok(r.rows[0].fps>0);
+  }finally{await browser.close();}
+});
+
+test('Local token pointers preserve aliases and reject cycles, network and prototype paths',async()=>{
+  const {theme}=await import('../scripts/design.mjs');
+  const tokens={base:{$type:'dimension',$value:{value:8,unit:'px'}},alias:{$ref:'#/base/$value'},
+    inset:{$type:'dimension',$value:{unit:{$ref:'#/base/$value/unit'},value:12}},
+    ease:{$type:'cubicBezier',$value:[0,0.5,1,1]},half:{$type:'number',$value:{$ref:'#/ease/$value/1'}}};
+  const {css}=theme({tokens});
+  for(const s of ['--alias: var(--base)','--inset: 12px','--half: 0.5'])assert.ok(css.includes(s));
+  for(const ref of ['#/base/$value/constructor','#/ease/$value/length','https://invalid.test','#/bad/$value']){
+    assert.throws(()=>theme({tokens:{...tokens,bad:{$ref:ref}}}));
+  }
+});
