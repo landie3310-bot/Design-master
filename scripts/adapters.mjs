@@ -103,3 +103,21 @@ async function exchange({service,tool,args={},limit=20},invoke){
 export const connect=input=>exchange(input,false);
 export const invoke=input=>exchange(input,true);
 export const discover=()=>({supported:Object.keys(adapters),connected:[],hint:'Use connect with a configured service.'});
+
+export async function connections({services}){
+  if(!Array.isArray(services)||!services.length||services.length>9||new Set(services).size!==services.length||
+    services.some(s=>typeof s!=='string'||!Object.hasOwn(adapters,s)))throw Error('Select distinct supported services');
+  const results=[];
+  for(const service of services){
+    try{
+      const r=await connect({service,limit:100});
+      results.push({service,state:r.matched?'matched':'no-match',count:r.count,matched:r.matched,
+        readOnly:r.tools.filter(t=>t.readOnly).map(t=>t.name).slice(0,8)});
+    }catch(error){
+      const state=/not configured|Set up/.test(error.message)?'unconfigured':
+        /Missing configured/.test(error.message)?'credentials-missing':'unreachable';
+      results.push({service,state});
+    }
+  }
+  return {pass:results.every(r=>r.state==='matched'),scope:'tool discovery only',results};
+}

@@ -3,7 +3,42 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
 
-function literal(type,v){
+function literal(type,v,resolve){
+  const part=(kind,value)=>{
+    const ref=typeof value==='string'&&value.match(/^\{([^{}]+)\}$/);
+    if(!ref)return literal(kind,value,resolve);
+    const item=resolve(ref[1]);
+    if(item.type!==kind)throw Error('Composite alias type mismatch');
+    return item.value;
+  };
+  if(type==='strokeStyle'&&['solid','dashed','dotted','double','groove','ridge','inset','outset'].includes(v))return v;
+  if(type==='border'&&v)return [part('dimension',v.width),part('strokeStyle',v.style),part('color',v.color)].join(' ');
+  if(type==='transition'&&v)return [part('duration',v.duration),part('cubicBezier',v.timingFunction),part('duration',v.delay)].join(' ');
+  if(type==='shadow'){
+    const layers=Array.isArray(v)?v:[v];
+    if(!layers.length||layers.length>32)throw Error('Invalid shadow');
+    return layers.map(layer=>{
+      if(!layer||typeof layer!=='object'||layer.inset!==undefined&&typeof layer.inset!=='boolean')throw Error('Invalid shadow');
+      const blur=part('dimension',layer.blur);
+      if(parseFloat(blur)<0)throw Error('Negative blur');
+      return (layer.inset?'inset ':'')+[part('dimension',layer.offsetX),part('dimension',layer.offsetY),
+        blur,part('dimension',layer.spread),part('color',layer.color)].join(' ');
+    }).join(', ');
+  }
+  if(type==='gradient'&&Array.isArray(v)&&v.length>=2&&v.length<=256){
+    let last=-1;
+    return 'linear-gradient('+v.map(stop=>{
+      const position=Number(part('number',stop.position));
+      if(position<0||position>1||position<last)throw Error('Invalid gradient stop');
+      last=position;
+      return part('color',stop.color)+' '+(position*100)+'%';
+    }).join(', ')+')';
+  }
+  if(type==='typography'&&v){
+    const size=part('dimension',v.fontSize),height=part('number',v.lineHeight);
+    if(parseFloat(size)<=0||+height<=0)throw Error('Invalid type scale');
+    return part('fontWeight',v.fontWeight)+' '+size+'/'+height+' '+part('fontFamily',v.fontFamily);
+  }
   if(type==='color'){
     if(typeof v==='string'&&/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(v))
       return v.length===4?'#'+[...v.slice(1)].map(c=>c+c).join('').toLowerCase():v.toLowerCase();
@@ -101,7 +136,23 @@ export function theme({tokens,pairs=[],name='root'},catalog){
     const ref=typeof v==='string'&&v.match(/^\{([^{}]+)\}$/);
     const source=ref?get(ref[1],[...path,k]):null;
     if(source&&type&&source.type!==type) throw Error('Alias type mismatch');
-    const value=source?.value??literal(type,v);
+    const resolve=key=>get(key,[...path,k]);
+    const value=source?.value??literal(type,v,resolve);
+    if(type==='typography'&&!source){
+      const tracking=css+'-letter-spacing';
+      if(names.has(tracking))throw Error('Ambiguous token '+tracking);
+      names.add(tracking);
+      const ref=typeof v.letterSpacing==='string'&&v.letterSpacing.match(/^\{([^{}]+)\}$/);
+      const spacing=ref?resolve(ref[1]):{type:'dimension',value:literal('dimension',v.letterSpacing)};
+      if(spacing.type!=='dimension')throw Error('Invalid letter spacing');
+      extra.push('  --'+tracking+': '+spacing.value+';');
+    }
+    if(source?.type==='typography'){
+      const tracking=css+'-letter-spacing';
+      if(names.has(tracking))throw Error('Ambiguous token '+tracking);
+      names.add(tracking);
+      extra.push('  --'+tracking+': var(--'+source.css+'-letter-spacing);');
+    }
     const result={type:type??source.type,css,value,declaration:source?'var(--'+source.css+')':value};
     cache.set(k,result);
     if(catalog instanceof Map)catalog.set(k,{...result,alias:!!source});
@@ -112,7 +163,9 @@ export function theme({tokens,pairs=[],name='root'},catalog){
     }
     return result;
   }
+  const extra=[];
   const lines=[...leaves.keys()].map(k=>{const t=get(k);return '  --'+t.css+': '+t.declaration+';'});
+  lines.push(...extra);
   const checks=pairs.map(pair=>{
     if(!Array.isArray(pair)||![2,3].includes(pair.length)) throw Error('Bad contrast pair');
     const [fg,bg,min=4.5]=pair;

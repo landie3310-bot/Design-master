@@ -143,7 +143,7 @@ Pass `"gaps":{"rail":16}` to stress or repair for a grid or column flex containe
 
 ## Design tokens and CSS
 
-The theme reader supports a subset of the [DTCG format](https://www.designtokens.org/tr/2025.10/format/). Use explicit `{brand.$root}` aliases and local group inheritance via `"$extends":"{base}"`. Root names become the CSS suffix -root. The reader rejects missing references, cycles and CSS name collisions. Supported values include opaque sRGB, px and rem, numbers, durations in ms or s, cubic Bézier curves, numeric font weights and simple family lists. JSON Pointer references, external references, composite values and other color spaces are outside this subset.
+The theme reader supports a subset of the [DTCG format](https://www.designtokens.org/tr/2025.10/format/). Use explicit `{brand.$root}` aliases and local group inheritance via `"$extends":"{base}"`. Root names become the CSS suffix -root. The reader rejects missing references, cycles and CSS name collisions. Supported values include opaque sRGB, px and rem, numbers, durations in ms or s, cubic Bézier curves, numeric font weights and simple family lists. Composite values include borders, ordered gradient stops, shadows, transitions and typography with separate letter spacing. Composite fields resolve local aliases to literals. Rebuild after changing source tokens. JSON Pointer references, external references, custom dash arrays and other color spaces are outside this subset.
 
 ```sh
 echo '{"file":"app/main.css","themeFile":"themes/one-light.json","strict":true}' | node scripts/dm.mjs lab audit -
@@ -257,3 +257,45 @@ await lab('pinpoint',{url:'file:///tmp/product.html',ready:'main',width:390,
 A trial can wrap clipped text, expand a clipped block, constrain width, enlarge a small control or test a 12px minimum for small text. The 12px threshold is a design heuristic. No arbitrary CSS is accepted. A changed screenshot, different target or protected subtree stops the trial. A missing or changed target at another width fails verification. Compare the before and after directories and inspect trial.json for the selected defect, new issues, blockers and accessibility tree changes. Only successful trials write candidate.css. Review the structural selector before integrating it into a component. DOM reordering can invalidate it. Application files remain untouched.
 
 Scope is the light DOM in the main document. Screenshot checks cover the viewport. Dynamic pages may need a stable test fixture. Canvas content, pseudo-elements, shadow roots and complex layering require manual inspection. Keep reports local when screenshots or accessibility snapshots contain sensitive content.
+
+## Project vocabulary and field verification
+
+Commands below accept JSON from a file or stdin. They are opt-in. Reports and recordings should stay outside source control.
+
+### Routing
+
+Pass `examples` to compose as 2–500 distinct {brief,expected} pairs spanning two or more routes. Use at least two examples per project term. The learner estimates each concept's smoothed log likelihood relative to other routes and needs two corroborating terms. It abstains on seen requests and small margins. Inspect tasks[].learned for disagreements. Suggestions never override scope, exclusions or the write policy. Keep training and holdout sources separate. Calibrate evaluates dispatch, not this additional recommendation.
+
+### Connectors
+
+```sh
+echo '{"services":["blender","storybook","penpot","figma","context7","shadcn","github"]}' | node scripts/dm.mjs lab connections -
+```
+
+Select only trusted servers previously registered in servers.json. This starts configured processes or connects to configured endpoints, then lists tools. A match confirms discovery only. Use invoke separately for an allowed read-only operation. No tokens or endpoint strings appear in the report.
+
+### Phone and GPU
+
+```sh
+echo '{"revision":"build-42","out":"probe.mjs"}' | node scripts/dm.mjs lab deviceKit -
+```
+
+Import the generated module in the test build after mounting the scene. Wrap a synchronous WebGL2 render with `probe.measure(gl, () => render())`. Leave the page in the foreground for at least 60 frames. Tap an input and wait one second. Call `probe.finish("device-alias")` from a button to download device.json. Do not include personal data in the alias. Only the first canvas is monitored. The optional timer extension measures GPU draw duration. Unsupported timers produce no samples. Visual viewport shrink is a keyboard proxy.
+
+```sh
+echo '{"revision":"build-42","files":["device.json"],"minFps":30}' | node scripts/dm.mjs lab deviceReport -
+```
+
+A frame budget alone does not establish keyboard usability or low-end hardware. Confirm hardware, orientation and interactions separately. This module does not measure video memory.
+
+### Human review and documents
+
+Pass reviewPacket a local root, distinct author and reviewer identifiers, a frame reference and decisions. Every file reference uses a relative file name and a SHA-256 digest. Decisions are keyed by subject, composition and final. Each value needs status accept or reject, a reason and frame equal to the screenshot digest. Run once with empty decisions to list pending keys.
+
+Optional access points to a lab report file. The report must pass and every unsampled criterion needs a decision. A recorded failure remains blocking. Optional assets is an array of file references with source, license and document reference. Use the pending license key for the document review. Optional client contains project, outcome and a permission reference. The permission review is a separate decision. Verify reviewer identity, permission scope and the connection between documents and artifacts outside the tool.
+
+### Blind comparison
+
+1. Run `node scripts/dm.mjs study prepare study-dir 12 1`. Keep private/key.json away from reviewers. Generate each assignment in a fresh session with matching model and settings. Preserve control, 3.9.0 and current conditions. Record actual usage.
+2. Save two PNGs per assignment in private/screens using ID-390.png and ID-1440.png with height 900. Run lab blindGallery with dir set to study-dir and out set to a fresh folder. It re-encodes screenshots and writes an offline index. Inspect visible text for identifying details before sharing privately. Retain the returned manifest digest.
+3. Have a separate reviewer complete blind/ratings.json using the gallery. Run lab studyReport with dir, gallery directory, manifest digest, reviewer and operator identifiers and optional fresh out file. Repeated or altered images stop scoring. Compare the paired deltas and intervals. The tool does not verify identities or publish files.

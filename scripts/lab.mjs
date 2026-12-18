@@ -9,8 +9,9 @@ import { graph,normalize } from './planner.mjs';
 export const groups={lab:['handoff','compose','calibrate','retrieve','usage','snapshot','restore','archive','drift'],
   pixels:['typography','layout','references','visual','critique','compare','duplicates','board','crop'],
   systems:['system','components','breaking','stories','audit','migrate','resources','optimize'],
+  fieldwork:['blindGallery','deviceKit','deviceReport','reviewPacket','studyReport'],
   stress:['pinpoint','theme','zoom','keyboard','focusRepair','interact','consistency','stress','repair','trace','report'],
-  adapters:['discover','invoke','profiles','connect','tools']};
+  adapters:['connections','discover','invoke','profiles','connect','tools']};
 export async function lab(action,input={}){
   if(action==='list')return groups;
   const name=Object.keys(groups).find(k=>groups[k].includes(action));
@@ -228,7 +229,7 @@ function handoff({brief,dependencies,bytes=2048,notes=[],reviewDuplicates=false,
   }
   return {payload,used:size(),pending,...(reviewDuplicates?{review}:{}),...(approvedDuplicates.length?{merged}:{})};
 }
-function compose({brief,project,previous=[],observations,dependencies=[],fixTypos=false}){
+function compose({brief,project,previous=[],observations,dependencies=[],fixTypos=false,examples}){
   if(typeof brief!=='string'||!brief.trim()||brief.length>6000)throw Error('Provide a brief');
   const corrections=[],paths=[];
   // A file named motion.tsx must not activate or exclude motion.
@@ -247,9 +248,11 @@ function compose({brief,project,previous=[],observations,dependencies=[],fixTypo
     const targets=new Set([source,brief,...parts].map(calibrationKey));
     if(observations.some(o=>targets.has(calibrationKey(o.brief))))throw Error('Calibration includes the current request');
   }
+  const predict=examples===undefined?null:learn(examples);
   const tasks=parts.map(part=>{
     const p=dispatch(enrich(part)),confidence=calibration[band(p)];
-    return {...p,...(passive?{mode:base.mode,policy:'No file edits'}:{}),band:band(p),
+    const learned=predict?.(part);
+    return {...p,...(learned?{learned:{...learned,disagrees:learned.route!==p.sequence?.[0]}}:{}),...(passive?{mode:base.mode,policy:'No file edits'}:{}),band:band(p),
       confidence:confidence?.n>=10?confidence:null,
       reuse:stack?Object.keys(stack.declared).filter(k=>!['three','gsap'].includes(k)||
         p.sequence?.includes(k==='three'?'R32':'R14')):[]};
@@ -366,4 +369,40 @@ function restore({root,file}){
   mkdirSync(dir,{recursive:true,mode:0o700});
   writeFileSync(join(dir,'decisions.jsonl'),text,{flag:'wx',mode:0o600});
   return {restored:data.rows.length};
+}
+
+// Learn per-route terms from local examples. Suggestions cannot grant write access.
+function learn(examples){
+  if(!Array.isArray(examples)||examples.length<2||examples.length>500)throw Error('Provide 2–500 examples');
+  const docs=new Map(),frequency=new Map(),seen=new Set();
+  for(const {brief,expected} of examples){
+    const key=calibrationKey(brief);
+    if(!Object.hasOwn(graph.routes,expected)||seen.has(key))throw Error('Unknown label or duplicate');
+    seen.add(key);
+    const words=features(brief);
+    const row=docs.get(expected)??{n:0,counts:new Map()};
+    for(const word of words){
+      row.counts.set(word,(row.counts.get(word)??0)+1);
+      frequency.set(word,(frequency.get(word)??0)+1);
+    }
+    row.n++;docs.set(expected,row);
+  }
+  if(docs.size<2)throw Error('Provide contrasting routes');
+  return brief=>{
+    if(seen.has(calibrationKey(brief)))return null;
+    const words=features(brief),scores=[];
+    for(const [route,{n,counts}] of docs){
+      let score=0,support=0;
+      for(const word of words){
+        const hits=counts.get(word)??0,all=frequency.get(word)??0;
+        if(hits<2)continue;
+        const lift=Math.log(((hits+1)/(n+2))/((all-hits+1)/(examples.length-n+2)));
+        if(lift>0){score+=lift;support++;}
+      }
+      if(support>=2)scores.push({route,support,score});
+    }
+    scores.sort((a,b)=>b.score-a.score);
+    if(!scores.length||scores[0].score-(scores[1]?.score??0)<.5)return null;
+    return {route:scores[0].route,support:scores[0].support};
+  };
 }

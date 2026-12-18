@@ -714,3 +714,79 @@ test('Pinpoint rejects arbitrary CSS and invalid budgets before capture',async()
   for(const options of [{trial:1,selector:'body>button{display:none}'},{width:1},{limit:21},{protectedIds:[false]}])
     await assert.rejects(lab('pinpoint',options),/Invalid/);
 });
+
+test('Project routing learns local vocabulary and never changes the plan policy',async()=>{
+  const examples=['opera curtain red','opera curtain blue','ledger totals red','ledger totals blue']
+    .map((brief,i)=>({brief,expected:i<2?'R1':'R2'}));
+  const brief='/plan Landing opera curtain evening';
+  const r=await lab('compose',{brief,examples});
+  assert.equal(r.tasks[0].learned.route,'R1');
+  assert.equal(r.policy,'No file edits');
+  assert.deepEqual(r.sequence,(await lab('compose',{brief})).sequence);
+  assert.equal((await lab('compose',{brief:'Landing opera',examples})).tasks[0].learned,undefined);
+  await assert.rejects(lab('compose',{brief,examples:[examples[0],examples[0]]}),/duplicate/);
+});
+test('Composite tokens resolve nested aliases, tracking, gradients and multiple shadows',async()=>{
+  const {theme}=await import('../scripts/design.mjs');
+  const dim=value=>({unit:'px',value}),token=($type,$value)=>({$type,$value});
+  const shade={color:'{ink}',offsetX:dim(0),offsetY:dim(1),blur:dim(2),spread:dim(0)};
+  const tokens={ink:token('color','#111'),gap:token('dimension',dim(2)),
+    line:token('border',{width:'{gap}',style:'solid',color:'{ink}'}),
+    depth:token('shadow',[shade,{...shade,inset:true}]),
+    ramp:token('gradient',[{color:'{ink}',position:0},{color:'#fff',position:1}]),
+    ease:token('transition',{duration:{value:1,unit:'s'},delay:{value:0,unit:'ms'},timingFunction:[0,0,1,1]}),
+    title:token('typography',{fontSize:dim(22),fontFamily:'serif',fontWeight:600,letterSpacing:'{gap}',lineHeight:1.2}),
+    alias:{$value:'{title}'}};
+  const {css}=theme({tokens});
+  for(const s of ['2px solid #111111','inset 0px','linear-gradient','cubic-bezier','600 22px/1.2 serif',
+    '--title-letter-spacing: 2px','--alias-letter-spacing: var(--title-letter-spacing)'])assert.ok(css.includes(s),s);
+  assert.throws(()=>theme({tokens:{...tokens,line:token('border',{width:'{ink}'})}}),/mismatch/);
+  assert.throws(()=>theme({tokens:{...tokens,depth:token('shadow',{...shade,blur:dim(-1)})}}),/blur/);
+});
+test('Connection inventory uses a real local handshake and rejects repeated or unknown servers',async()=>{
+  for(const services of [['local','local'],['constructor'],[]])await assert.rejects(lab('connections',{services}),/distinct/);
+  const r=await lab('connections',{services:['local']});
+  assert.equal(r.results[0].state,'matched');
+});
+test('Device kit and reports preserve missing GPU data and reject duplicate and stale samples',async t=>{
+  const dir=temp(t),file=join(dir,'device.json'),out=join(dir,'kit.mjs'),revision='test-1';
+  await lab('deviceKit',{revision,out});
+  assert.match(readFileSync(out,'utf8'),/EXT_disjoint_timer_query_webgl2/);
+  const data={revision,device:'fixture',frames:Array(60).fill(20),gpu:[],canvas:null,losses:0,hidden:false,
+    initial:{width:360,height:800,visible:800},focus:[{before:800,after:400,covered:true}]};
+  writeFileSync(file,JSON.stringify(data));
+  const {rows}=await lab('deviceReport',{files:[file],revision});
+  assert.equal(rows[0].fps,50);assert.equal(rows[0].gpuP95,null);assert.equal(rows[0].keyboard,'covered');
+  await assert.rejects(lab('deviceReport',{files:[file,file],revision}),/duplicate/);
+  await assert.rejects(lab('deviceReport',{files:[file],revision:'other'}),/Invalid/);
+});
+test('Review packets detect missing decisions, same reviewer and altered evidence',async t=>{
+  const root=temp(t),file='frame.png';
+  const bytes=await req('sharp')({create:{width:50,height:50,channels:3,background:'white'}}).png().toBuffer();
+  writeFileSync(join(root,file),bytes);
+  const sha256=req('node:crypto').createHash('sha256').update(bytes).digest('hex');
+  const config={root,frame:{file,sha256},author:'A',reviewer:'B'};
+  assert.equal((await lab('reviewPacket',config)).pending.length,3);
+  const decisions=Object.fromEntries(['subject','composition','final'].map(k=>[k,{status:'accept',reason:'fixture',frame:sha256}]));
+  assert.equal((await lab('reviewPacket',{...config,decisions})).pass,true);
+  await assert.rejects(lab('reviewPacket',{...config,reviewer:'a'}),/reviewer/);
+  writeFileSync(join(root,file),'changed');
+  await assert.rejects(lab('reviewPacket',config),/digest/);
+});
+test('Blind gallery covers twelve triples and never scores empty ratings',async t=>{
+  const {prepare}=await import('../scripts/study.mjs');
+  const root=temp(t),dir=join(root,'study'),out=join(root,'gallery');
+  prepare(dir,12,1);
+  const screens=join(dir,'private','screens');mkdirSync(screens);
+  const {tasks}=JSON.parse(readFileSync(join(dir,'private','key.json')));
+  for(const [i,{id}] of tasks.entries())for(const width of [390,1440]){
+    await req('sharp')({create:{width,height:900,channels:3,background:{r:i,g:20,b:30}}}).png()
+      .toFile(join(screens,id+'-'+width+'.png'));
+  }
+  const {count,manifest}=await lab('blindGallery',{dir,out});
+  assert.equal(count,36);
+  const config={dir,gallery:out,manifest,operator:'A',reviewer:'B'};
+  await assert.rejects(lab('studyReport',config),/matching model/);
+  writeFileSync(join(out,tasks[0].id+'-390.png'),'replaced');
+  await assert.rejects(lab('studyReport',config),/digest/);
+});
