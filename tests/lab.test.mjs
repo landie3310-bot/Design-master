@@ -684,3 +684,33 @@ test('Screenshot typography measures ink, caps output and rejects impossible coo
     await assert.rejects(lab('typography',{file,lines:[[box]]}),/box/);
   await assert.rejects(lab('typography',{file,language:'ru;echo',lines}),/language/);
 });
+
+test('Pinpoint ties an anonymous target to its screenshot and checks all seven repairs',optional,async t=>{
+  const dir=temp(t),html=join(dir,'small.html');
+  const source='<!doctype html><html lang="en"><title>Control</title><style>button{padding:0;border:0;width:18px;height:18px}</style><main id="panel"><h1>Test</h1><button aria-label="Add">+</button></main></html>';
+  writeFileSync(html,source);
+  const config={url:pathToFileURL(html).href,ready:'main',out:join(dir,'before')};
+  const scan=await lab('pinpoint',config);
+  assert.equal(scan.count,1);
+  const {index:trial,selector,rule,fingerprint}=scan.issues[0];
+  assert.equal(rule,'target');
+  assert.match(selector,/button:nth-child/);
+  const opts={...config,trial,selector,rule,fingerprint,image:scan.image};
+  const fixed=await lab('pinpoint',{...opts,out:join(dir,'fixed')});
+  assert.equal(fixed.pass,true);
+  assert.equal(fixed.results.length,7);
+  assert.ok(fixed.results.every(r=>r.box[2]>=24&&r.box[3]>=24&&r.after.length===0));
+  assert.match(readFileSync(join(dir,'fixed','candidate.css'),'utf8'),/min-inline-size:24px/);
+  assert.equal(readFileSync(html,'utf8'),source);
+  const protectedRun=await lab('pinpoint',{...opts,protectedIds:['panel'],out:join(dir,'guard')});
+  assert.equal(protectedRun.reason,'protected target');
+  assert.equal(existsSync(join(dir,'guard','candidate.css')),false);
+  writeFileSync(html,source.replace('Test','Changed'));
+  const stale=await lab('pinpoint',{...opts,out:join(dir,'stale')});
+  assert.match(stale.reason,/stale/);
+  assert.equal(existsSync(join(dir,'stale','candidate.css')),false);
+});
+test('Pinpoint rejects arbitrary CSS and invalid budgets before capture',async()=>{
+  for(const options of [{trial:1,selector:'body>button{display:none}'},{width:1},{limit:21},{protectedIds:[false]}])
+    await assert.rejects(lab('pinpoint',options),/Invalid/);
+});

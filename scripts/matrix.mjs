@@ -92,7 +92,7 @@ export async function gapHints(page,gaps){
   },gapContract(gaps));
 }
 
-export async function matrix(config,dir,patch=''){
+export async function matrix(config,dir,patch='',observe){
   const {url,ready}=config;
   if(new URL(url).protocol!=='file:'||!ready?.trim()) throw Error('Use a trusted local file URL and ready selector');
   const source=sha(new URL(url).href+'\n'+ready+'\n'+sha(readFileSync(fileURLToPath(url))));
@@ -123,6 +123,7 @@ export async function matrix(config,dir,patch=''){
       if(config.gaps)hints.push(...await gapHints(page,config.gaps));
       const aria=await page.locator('body').ariaSnapshot();
       const image=await page.screenshot({path:join(dir,width+'.png'),animations:'disabled',caret:'hide'});
+      if(observe)await observe(page,width);
       writeFileSync(join(dir,width+'.aria.yml'),aria);
       const intervals=await page.evaluate(()=>new Promise((resolve,reject)=>{
         const id=setTimeout(()=>reject(Error('Frame sample timeout')),5000);
@@ -248,4 +249,110 @@ export function offsetHints(){
     }
   }
   return hints;
+}
+
+function locateIssues({protectedIds,selector}){
+  const found=[];
+  const protectedNodes=[...document.querySelectorAll('[id]')].filter(e=>protectedIds.includes(e.id));
+  const path=el=>{
+    const parts=[];
+    for(let n=el;n!==document.body;n=n.parentElement){
+      if(!n?.parentElement||!/^[a-z][a-z0-9-]*$/.test(n.localName)||parts.length>=32)return null;
+      parts.unshift(n.localName+':nth-child('+([...n.parentElement.children].indexOf(n)+1)+')');
+    }
+    return 'body>'+parts.join('>');
+  };
+  const nodes=selector?document.querySelectorAll(selector):document.querySelectorAll('body *');
+  for(const el of nodes){
+    if(!(el instanceof HTMLElement)||!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+    const r=el.getBoundingClientRect(),c=getComputedStyle(el);
+    if(!r.width||!r.height)continue;
+    const issues=[];
+    const text=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+    if(text&&['hidden','clip'].includes(c.overflowX)&&el.scrollWidth>el.clientWidth+1)issues.push('wrap');
+    if(text&&['hidden','clip'].includes(c.overflowY)&&el.scrollHeight>el.clientHeight+1)issues.push('expand');
+    if(el.matches('button,a[href],input,select,textarea,[role=button]')&&!el.disabled&&Math.min(r.width,r.height)<24)issues.push('target');
+    if(r.left<-1||r.right>innerWidth+1)issues.push('fit');
+    if(text&&parseFloat(c.fontSize)<12)issues.push('small-type');
+    if(!selector&&!issues.length)continue;
+    const key=path(el);
+    if(!key)continue;
+    const identity=[el.localName,el.id,el.getAttribute('role'),el.getAttribute('name'),el.getAttribute('type'),
+      el.getAttribute('aria-label'),el.getAttribute('href'),el.textContent.trim()];
+    found.push({selector:key,identity,issues,protected:protectedNodes.some(p=>p.contains(el)||el.contains(p)),
+      box:[r.x,r.y,r.width,r.height].map(Math.round),visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth});
+    if(found.length===501)break;
+  }
+  return found;
+}
+
+const fixes={wrap:'min-inline-size:0;overflow-wrap:anywhere;',expand:'block-size:auto;max-block-size:none;',
+  target:'min-inline-size:24px;min-block-size:24px;',fit:'box-sizing:border-box;max-inline-size:100%;',
+  'small-type':'font-size:12px;'};
+async function observed(page,protectedIds,selector){
+  const items=await page.evaluate(locateIssues,{protectedIds,selector});
+  if(items.length>500)throw Error('More than 500 affected elements. Narrow the test page.');
+  return items.map(({identity,...item})=>({...item,fingerprint:sha(JSON.stringify(identity))}));
+}
+export async function pinpoint(config){
+  const {out,width=390,protectedIds=[],trial,limit=5}=config;
+  if(!widths.includes(width)||!Array.isArray(protectedIds)||protectedIds.length>100||
+    protectedIds.some(id=>typeof id!=='string'||!id||id.length>120)||!Number.isInteger(limit)||limit<1||limit>20||
+    (trial!==undefined&&(!Number.isInteger(trial)||trial<1||trial>2500)))throw Error('Invalid pinpoint options');
+  if(trial!==undefined&&(typeof config.selector!=='string'||config.selector.length>2048||
+    !/^body(?:>[a-z][a-z0-9-]*:nth-child\([1-9]\d*\)){1,32}$/.test(config.selector)))throw Error('Invalid issue selector');
+  const originals=new Map(),otherIssues=new Map();
+  const {critique}=await import('./pixels.mjs');
+  mkdirSync(out);
+  const before=join(out,'before'),after=join(out,'after'),captures=new Map();
+  await matrix(config,before,'',async(page,w)=>{
+    captures.set(w,await observed(page,protectedIds));
+    if(trial!==undefined)originals.set(w,await observed(page,protectedIds,config.selector));
+  });
+  const a=JSON.parse(read(join(before,'matrix.json')));
+  const frame=join(before,width+'.png'),image=a.rows.find(r=>r.width===width).image;
+  const {findings}=await critique({file:frame});
+  const candidates=captures.get(width).flatMap(({issues,...item})=>issues.map(rule=>{
+    const [x,y,w,h]=item.box;
+    const regions=findings.filter(({box:[left,top,bw,bh]})=>item.visible&&
+      x<left+bw&&x+w>left&&y<top+bh&&y+h>top).map(f=>f.rule);
+    return {...item,rule,regions};
+  })).sort((x,y)=>Number(y.visible)-Number(x.visible)||y.regions.length-x.regions.length);
+  const issues=candidates.map((item,i)=>({...item,index:i+1}));
+  const save=(file,data)=>writeFileSync(join(out,file),JSON.stringify(data,null,2),{flag:'wx'});
+  save('issues.json',{width,image,source:a.source,findings,issues});
+  const summary={width,image,count:issues.length,issues:issues.slice(0,limit)};
+  if(trial===undefined)return summary;
+  const selected=issues[trial-1];
+  if(!selected)throw Error('Unknown issue index');
+  const {selector,rule,fingerprint}=selected;
+  const reject=reason=>{
+    save('trial.json',{selected,pass:false,reason});
+    return {...summary,pass:false,reason};
+  };
+  if(selected.protected)return reject('protected target');
+  if(config.image!==image||config.fingerprint!==fingerprint||config.rule!==rule||config.selector!==selector)
+    return reject('stale or missing issue evidence');
+  // CSS comes only from this capture and fixed declarations, never caller input.
+  const css=selector+'{'+fixes[rule]+'}',targets=new Map();
+  await matrix(config,after,css,async(page,w)=>{
+    targets.set(w,await observed(page,protectedIds,selector));
+    otherIssues.set(w,await observed(page,protectedIds));
+  });
+  const b=JSON.parse(read(join(after,'matrix.json'))),delta=compareMatrix(a,b);
+  const results=widths.map((w,i)=>{
+    const original=originals.get(w)[0],items=targets.get(w),item=items[0];
+    const stable=items.length===1&&!item.protected&&item.fingerprint===fingerprint&&
+      !!original&&!original.protected&&original.fingerprint===fingerprint;
+    const remaining=item?.issues??[];
+    const noRegression=otherIssues.get(w).every(el=>captures.get(w).some(prev=>
+      el.selector===prev.selector&&prev.fingerprint===el.fingerprint&&el.issues.every(k=>prev.issues.includes(k))));
+    const pass=stable&&noRegression&&!remaining.includes(rule)&&remaining.every(k=>original?.issues.includes(k))&&
+      !delta.rows[i].ariaChanged&&noNewHints(a.rows[i].hints,b.rows[i].hints);
+    return {width:w,pass,stable,noRegression,before:original?.issues??[],after:remaining,box:item?.box};
+  });
+  const pass=a.source===b.source&&delta.pass&&results.every(r=>r.pass);
+  save('trial.json',{selected,pass,results,delta});
+  if(pass)writeFileSync(join(out,'candidate.css'),css+'\n',{flag:'wx'});
+  return {...summary,pass,results,decision:pass?'inspect candidate before applying':'discard'};
 }

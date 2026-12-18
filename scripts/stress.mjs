@@ -758,3 +758,5 @@ export async function theme(config){
     return {pass:rows.every(r=>r.pass),scope:'rendered copy only',rows};
   });
 }
+
+export {pinpoint} from './matrix.mjs';

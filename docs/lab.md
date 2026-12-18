@@ -32,6 +32,7 @@ echo '{"brands":{"ember":"#b44223"},"out":"new-themes"}' | node scripts/dm.mjs l
 | theme | url, ready, topic or required, optional avoid. Checks rendered text at 390 and 1440 CSS pixels. |
 | stress | url (trusted local file), ready selector, out, optional step, longText, dialogTrigger and previousHeroes. Uses Chromium safe area variables. Simulated keyboard space and reflow require device follow-up. |
 | interact | url, ready, out, steps and optional width. Checks component states offline. |
+| pinpoint | url, ready and fresh out. Map a screenshot to DOM issues, then verify one selected fix on seven widths. See below. |
 | repair | url, ready, out, optional protectedIds. Tests each candidate on seven widths in Chromium. Inspect the generated candidate, dependent layouts and all protected content manually. |
 | trace | url, ready, optional seconds, cpu slowdown and budget. fps is a minimum, p95ms, maxTask, conflicts, calls, triangles and textureBytes are maxima. Publish window.dmSceneMetrics from examples/adaptive.mjs for scene counters. |
 | zoom | url, ready and out. Captures Chromium at three verified browser zoom levels. |
@@ -231,3 +232,28 @@ Pass `observations` and `holdout` to lab calibrate. Each example requires a brie
 ```
 
 This small example returns a null Brier score. Each match band needs ten calibration examples before its hit rate can be used as a probability. The holdout report counts all hits, separates scored and unscored examples and reports mean squared probability error only for scored rows. A positive gap means overconfidence. Check sample counts and coverage before interpreting the result. Source labels cannot prove independence. Reserve fresh tasks for evaluation.
+
+## Pinpoint a repair
+
+Run on a trusted local page with a deterministic ready state. Each run needs a fresh output directory.
+
+```sh
+echo '{"url":"file:///tmp/product.html","ready":"main","width":390,"out":"inspection","protectedIds":["logo"]}' | node scripts/dm.mjs lab pinpoint -
+```
+
+Open `inspection/before/390.png` and `inspection/issues.json`. Boxes are [left, top, width, height] in viewport pixels. Regions indicate intersections with screenshot composition hints. They do not establish the cause of an issue. The command ranks visible items first and returns five by default. Set limit to 1–20 for the console. The complete file lists all detected issues at the selected width. Supported widths are 320, 390, 430, 768, 1024, 1440 and 1920.
+
+For a trial repeat the same input with a fresh out. Copy the report's image digest and the selected issue's selector, fingerprint and rule. Use its one-based index as trial. Example in Node from the checkout root:
+
+```js
+import {readFileSync} from 'node:fs';
+import {lab} from './scripts/lab.mjs';
+const {image,issues}=JSON.parse(readFileSync('inspection/issues.json','utf8'));
+const {index,selector,fingerprint,rule}=issues[0]; // choose a reviewed issue
+await lab('pinpoint',{url:'file:///tmp/product.html',ready:'main',width:390,
+  protectedIds:['logo'],out:'trial',trial:index,image,selector,fingerprint,rule});
+```
+
+A trial can wrap clipped text, expand a clipped block, constrain width, enlarge a small control or test a 12px minimum for small text. The 12px threshold is a design heuristic. No arbitrary CSS is accepted. A changed screenshot, different target or protected subtree stops the trial. A missing or changed target at another width fails verification. Compare the before and after directories and inspect trial.json for the selected defect, new issues, blockers and accessibility tree changes. Only successful trials write candidate.css. Review the structural selector before integrating it into a component. DOM reordering can invalidate it. Application files remain untouched.
+
+Scope is the light DOM in the main document. Screenshot checks cover the viewport. Dynamic pages may need a stable test fixture. Canvas content, pseudo-elements, shadow roots and complex layering require manual inspection. Keep reports local when screenshots or accessibility snapshots contain sensitive content.

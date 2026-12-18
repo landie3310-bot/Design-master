@@ -9,7 +9,7 @@ import { graph,normalize } from './planner.mjs';
 export const groups={lab:['handoff','compose','calibrate','retrieve','usage','snapshot','restore','archive','drift'],
   pixels:['typography','layout','references','visual','critique','compare','duplicates','board','crop'],
   systems:['system','components','breaking','stories','audit','migrate','resources','optimize'],
-  stress:['theme','zoom','keyboard','focusRepair','interact','consistency','stress','repair','trace','report'],
+  stress:['pinpoint','theme','zoom','keyboard','focusRepair','interact','consistency','stress','repair','trace','report'],
   adapters:['discover','invoke','profiles','connect','tools']};
 export async function lab(action,input={}){
   if(action==='list')return groups;
